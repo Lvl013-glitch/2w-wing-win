@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.9">
+<meta name="app-version" content="V1.10">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — เข้าสู่ระบบ / กรอกข้อมูล</title>
@@ -228,7 +228,6 @@ td .acts{flex-wrap:nowrap}
       <div class="card">
         <div class="bar">
           <div><label for="x-date">DATE (วันที่ในฟอร์ม)</label><input id="x-date" type="date"></div>
-          <div><label for="x-new">ป้ายสถานะ</label><select id="x-new"><option value="1">แสดงป้าย NEW</option><option value="0">ไม่แสดง</option></select></div>
           <div><label for="x-from">วันที่รับจอง ตั้งแต่</label><input id="x-from" type="date"></div>
           <div><label for="x-to">ถึงวันที่</label><input id="x-to" type="date"></div>
           <div><label for="x-prov">จังหวัด</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
@@ -313,7 +312,7 @@ var FD = (function () {
   function fmtDate(d) { return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
 
   /* data: {groups:[{dealerCode,dealerName,modelName,modelCode,colorCode,qty,remark,status}], dealers:[{code,name,qty}], total}
-     opt:  {date:Date, isNew:bool, days:[..], months:[..], periods:[..], periodList:[..], tier:[[..7]]|null} */
+     opt:  {date:Date}  (V1.10: ตัดป้าย NEW ออก) */
   function build(data, opt) {
     var d = new Doc(), r, i, c;
     var date = opt.date || new Date(), Y = date.getFullYear(), M = MON[date.getMonth()];
@@ -322,8 +321,7 @@ var FD = (function () {
     /* --- title --- */
     var r0 = d.addRow(40);
     d.box(r0, 0, r0, 10, { outer: MED });
-    d.text(r0, 0, r0, 7, '● ALLOCATION QUOTA APPROVAL FORM', { size: 21, align: 'left', pad: 6 });
-    if (opt.isNew !== false) d.text(r0, 8, r0, 9, 'NEW', { size: 15, bold: true, color: K.white, badge: K.red });
+    d.text(r0, 0, r0, 10, '● ALLOCATION QUOTA APPROVAL FORM', { size: 21, align: 'left', pad: 6 });
     d.text(r0, 11, r0, 14, 'DATE:', { size: 21, align: 'left', pad: 28 });
     d.fill(r0, 15, r0, 20, K.green);
     d.text(r0, 15, r0, 20, fmtDate(date), { size: 21, bold: true });
@@ -627,7 +625,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.9 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.10 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1160,7 +1158,7 @@ var FD = (function () {
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
   function buildDoc(rows) {
-    return FD.build(exportData(rows), { date: docDate(), isNew: $('#x-new').value === '1' });
+    return FD.build(exportData(rows), { date: docDate() });
   }
   function renderExportForm() {
     var xf = $('#x-from').value, xt = $('#x-to').value; $('#x-to').min = xf || '';
@@ -1190,7 +1188,7 @@ var FD = (function () {
   $('#x-from').addEventListener('change', renderExportForm); $('#x-to').addEventListener('change', renderExportForm);
   $('#x-prov').addEventListener('change', renderExportForm);
   $('#x-refresh').addEventListener('click', function () { refresh($('#x-refresh'), renderExportForm); });
-  $('#x-date').addEventListener('change', renderExportForm); $('#x-new').addEventListener('change', renderExportForm);
+  $('#x-date').addEventListener('change', renderExportForm);
 
   // ร้าน & PIN
   function renderDealers() {
