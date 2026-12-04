@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.2.1">
+<meta name="app-version" content="V1.2.2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -382,9 +382,7 @@ var FD = (function () {
       }
       d.overlays.push({ type: 'slicer', r1: r1, c1: c1, r2: r2, c2: c2, title: title, items: items, sel: selSet, perRow: perRow });
     }
-    slicer(s, 1, s + 4, 4, 'DAY NUMBER', days, opt.days, 11);
-    slicer(s + 5, 1, s + 9, 3, 'MONTH', months, opt.months, 6);
-    slicer(s, 5, s + 9, 7, 'PERIOD', plist, opt.periods, 3);
+    // V1.2.2: กล่อง DAY NUMBER / MONTH / PERIOD ถูกตัดออกจากฟอร์มตามที่ผู้ใช้ขอ (ตัวกรองยังใช้ได้บนหน้าเว็บ)
     d.box(s + 1, 8, s + 6, 9, { outer: MED });
     d.text(s + 1, 8, s + 6, 9, 'Service\nKPI INDEX\n(INCOMING)', { size: 13, bold: true, wrap: true, sub: 2 });
     d.text(s, 12, s, 17, 'TIER', { size: 9, bold: true });
