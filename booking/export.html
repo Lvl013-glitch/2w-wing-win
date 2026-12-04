@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.13">
+<meta name="app-version" content="V1.14">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -651,7 +651,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.13 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.14 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1177,7 +1177,7 @@ var FD = (function () {
     var g = {}, order = [], dl = {}, dorder = [];
     rows.forEach(function (b) {
       var k = [b.dealerCode, b.modelName, b.modelType, b.modelCode, b.colorCode, b.status || ''].join('\u0001');
-      if (!g[k]) { g[k] = { status: b.status ? stText(b.status) : '', dealerCode: b.dealerCode, dealerName: b.dealerName || '', modelName: b.modelName + (b.modelType ? ' ' + b.modelType : ''), modelCode: b.modelCode, colorCode: b.colorCode, qty: 0, cash: 0, fin: 0, ok: 0, wait: 0 }; order.push(k); }
+      if (!g[k]) { g[k] = { status: b.status ? stText(b.status) : '', dealerCode: b.dealerCode, dealerName: b.dealerName || '', modelName: b.modelName, modelCode: b.modelCode + (b.modelType ? ' ' + b.modelType : ''), colorCode: b.colorCode, qty: 0, cash: 0, fin: 0, ok: 0, wait: 0 }; order.push(k); }
       var x = g[k]; x.qty++; if (b.payType === 'FINANCE') { x.fin++; if (b.contract === 'PASSED') x.ok++; else x.wait++; } else x.cash++;
       if (!dl[b.dealerCode]) { dl[b.dealerCode] = { code: b.dealerCode, name: b.dealerName || '', qty: 0 }; dorder.push(b.dealerCode); }
       dl[b.dealerCode].qty++;
