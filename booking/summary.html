@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.4">
+<meta name="app-version" content="V1.4.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -156,7 +156,7 @@ td .acts{flex-wrap:nowrap}
         </div>
         <div id="lg-admin" hidden>
           <h1>เข้าสู่ระบบ · ผู้จัด (Organizer)</h1><p class="sub">Dashboard ทุกร้าน · Export Data · ร้าน &amp; PIN · Model Master</p>
-          <div class="fld"><label for="lg-apin">PIN ผู้จัด</label><input id="lg-apin" class="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password"></div>
+          <div class="fld"><label for="lg-apin">PIN ผู้จัด</label><input id="lg-apin" class="pin" type="password" inputmode="numeric" maxlength="20" autocomplete="current-password"></div>
         </div>
         <button class="btn" style="width:100%" id="lg-btn" type="submit">เข้าสู่ระบบ</button>
         <p class="err" id="lg-err" role="alert"></p>
@@ -653,7 +653,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.4 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.4.1 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
