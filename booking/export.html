@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.3">
+<meta name="app-version" content="V1.3.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -220,8 +220,7 @@ td .acts{flex-wrap:nowrap}
 
   <!-- หน้า 4: Export -->
   <section id="v-export" hidden>
-    <h1>Export Data</h1><p class="sub">Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)</p>
-    <div class="tabs" id="x-tabs"><button type="button" data-t="form" class="on">ฟอร์ม Export</button><button type="button" data-t="dealers">ร้าน &amp; PIN</button><button type="button" data-t="models">Model Master</button></div>
+    <h1 id="x-title">Export Data</h1><p class="sub" id="x-sub">Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)</p>
     <div id="x-form">
       <div class="card">
         <div class="bar">
@@ -655,7 +654,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.3 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.3.1 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -790,8 +789,9 @@ var FD = (function () {
     if (logged) {
       $('#who').textContent = isAdmin() ? 'ผู้จัด (Organizer)' : S.session.code + ' · ' + S.session.name;
       var nav = $('#nav'); nav.textContent = '';
-      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
-        nav.appendChild(el('button', { type: 'button', class: n[0] === view ? 'on' : '', text: n[1], onclick: function () { S.editing = null; show(n[0]); } }));
+      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data', 'form'], ['export', 'ร้าน & PIN', 'dealers'], ['export', 'Model Master', 'models']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
+        var on = n[0] === view && (!n[2] || n[2] === xTab);
+        nav.appendChild(el('button', { type: 'button', class: on ? 'on' : '', 'data-t': n[2] || '', text: n[1], onclick: function () { S.editing = null; if (n[2]) xTab = n[2]; show(n[0]); } }));
       });
     }
     if (view === 'login') renderLogin(); else if (view === 'form') renderForm(); else if (view === 'summary') renderSummary(); else if (view === 'export') renderExport();
@@ -1248,12 +1248,12 @@ var FD = (function () {
     });
   });
   function renderExport() {
-    $$('#x-tabs button').forEach(function (b) { b.className = b.dataset.t === xTab ? 'on' : ''; });
     ['form', 'dealers', 'models'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
+    $('#x-title').textContent = xTab === 'form' ? 'Export Data' : (xTab === 'dealers' ? 'ร้าน & PIN' : 'Model Master');
+    $('#x-sub').textContent = xTab === 'form' ? 'Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)' : (xTab === 'dealers' ? 'รายชื่อร้านผู้จำหน่ายและ PIN สำหรับล็อคอิน' : 'รายการรุ่นที่ร้านกดเลือกในหน้ากรอกข้อมูล');
     if (!$('#x-date').value) $('#x-date').value = ymd(new Date());
     if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else renderModels();
   }
-  $$('#x-tabs button').forEach(function (b) { b.addEventListener('click', function () { xTab = b.dataset.t; renderExport(); }); });
 
   /* ---------- start ---------- */
   FD.fontsReady().then(function () { if (S.view === 'export' && xTab === 'form') renderExportForm(); });
