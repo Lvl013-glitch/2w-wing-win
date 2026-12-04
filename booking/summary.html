@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.10">
+<meta name="app-version" content="V1.11">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -69,6 +69,23 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .kpi.main{border-left:4px solid var(--red)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
 .bar>div{flex:1 1 150px}.bar .grow{flex:2 1 220px}
+.calw{position:relative}
+.calbtn{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
+.calbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calbtn i{font-style:normal;color:var(--muted)}
+.cal{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(380px,calc(100vw - 56px));background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:12px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}.calh b{font-size:15px}
+.calh button{width:40px;height:40px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font-size:18px;line-height:1;color:var(--ink)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.calg span{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.calg button{border:0;background:none;min-height:44px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 0}
+.calg button small{font-size:10.5px;color:var(--muted);min-height:12px}
+.calg button:hover{background:var(--bg)}
+.calg button.td{box-shadow:inset 0 0 0 1px #9AA0A8;border-radius:9px}
+.calg button.in{background:#FFE4E4;border-radius:0}
+.calg button.s,.calg button.e{background:var(--red);color:#fff;font-weight:700;box-shadow:none}
+.calg button.s small,.calg button.e small{color:#fff}
+.calg button.s{border-radius:9px 0 0 9px}.calg button.e{border-radius:0 9px 9px 0}.calg button.s.e{border-radius:9px}
+.calf{margin-top:8px;gap:6px}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th{background:#1F2023;color:#fff;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap;position:sticky;top:0}
@@ -228,8 +245,18 @@ td .acts{flex-wrap:nowrap}
       <div class="card">
         <div class="bar">
           <div><label for="x-date">DATE (วันที่ในฟอร์ม)</label><input id="x-date" type="date"></div>
-          <div><label for="x-from">วันที่รับจอง ตั้งแต่</label><input id="x-from" type="date"></div>
-          <div><label for="x-to">ถึงวันที่</label><input id="x-to" type="date"></div>
+          <div class="grow calw"><label for="x-range">วันที่รับจอง (เลือกจากปฏิทิน)</label>
+            <button type="button" class="calbtn" id="x-range" aria-haspopup="dialog" aria-expanded="false"><span id="x-range-t">ทุกวันที่ (ทั้งหมด)</span><i aria-hidden="true">▾</i></button>
+            <input id="x-from" type="hidden"><input id="x-to" type="hidden">
+            <div class="cal" id="x-cal" role="dialog" aria-label="เลือกช่วงวันที่รับจอง" hidden>
+              <div class="chips" id="x-cal-mode"><button type="button" data-m="accum">Accum (วันที่ 1 ถึงวันที่กด)</button><button type="button" data-m="range">เลือกช่วงเอง</button></div>
+              <div class="calh"><button type="button" id="x-cal-prev" aria-label="เดือนก่อนหน้า">‹</button><b id="x-cal-title"></b><button type="button" id="x-cal-next" aria-label="เดือนถัดไป">›</button></div>
+              <div class="calg" id="x-cal-grid"></div>
+              <p class="hint" id="x-cal-sum"></p>
+              <p class="hint">ตัวเลขเล็กใต้วันที่ = จำนวนคันที่รับจองวันนั้น (ไม่รวมคันที่ไม่อนุมัติ)</p>
+              <div class="acts calf"><button class="btn sm sec" type="button" id="x-cal-mtd">Accum ถึงวันนี้</button><button class="btn sm sec" type="button" id="x-cal-month">ทั้งเดือนที่แสดง</button><button class="btn sm sec" type="button" id="x-cal-clear">ล้างช่วงวันที่</button><button class="btn sm dark" type="button" id="x-cal-ok">เสร็จ</button></div>
+            </div>
+          </div>
           <div><label for="x-prov">จังหวัด</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
           <div style="flex:0 0 auto" class="acts"><button class="btn sec" type="button" id="x-clear">ล้างตัวกรอง</button><button class="btn sec" type="button" id="x-refresh">รีเฟรชข้อมูล</button></div>
         </div>
@@ -625,7 +652,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.10 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.11 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1161,12 +1188,13 @@ var FD = (function () {
     return FD.build(exportData(rows), { date: docDate() });
   }
   function renderExportForm() {
-    var xf = $('#x-from').value, xt = $('#x-to').value; $('#x-to').min = xf || '';
+    var xf = $('#x-from').value, xt = $('#x-to').value; $('#x-range-t').textContent = rangeText(xf, xt);
     var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
     ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.length - rows.length;
-    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ' + (xf || xt ? 'วันที่รับจอง ' + (xf ? dmy(xf) : 'เริ่มต้น') + ' ถึง ' + (xt ? dmy(xt) : 'ล่าสุด') : 'ไม่เลือกช่วงวันที่ = ทั้งหมด');
+    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — วันที่รับจอง: ' + rangeText(xf, xt);
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
+    if (calOpen()) { calPaint(); calSum(); }
   }
   function fileStamp() { return ymd(docDate()); }
   $('#x-xlsx').addEventListener('click', function () {
@@ -1184,8 +1212,69 @@ var FD = (function () {
       cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
     });
   });
-  $('#x-clear').addEventListener('click', function () { $('#x-from').value = ''; $('#x-to').value = ''; $('#x-prov').value = ''; renderExportForm(); });
-  $('#x-from').addEventListener('change', renderExportForm); $('#x-to').addEventListener('change', renderExportForm);
+  $('#x-clear').addEventListener('click', function () { CAL.anchor = ''; $('#x-from').value = ''; $('#x-to').value = ''; $('#x-prov').value = ''; renderExportForm(); });
+
+  // V1.11: ปฏิทินเลือกช่วงวันที่รับจอง — โหมด Accum (วันที่ 1 ของเดือน ถึงวันที่กด) / เลือกช่วงเอง (กดวันเริ่ม แล้วกดวันสิ้นสุด)
+  var MTH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  var CAL = { mode: 'accum', y: 0, m: 0, anchor: '' };
+  function rangeText(f, t) {
+    if (!f && !t) return 'ทุกวันที่ (ทั้งหมด)';
+    if (f === t) return dmy(f);
+    var acc = f && t && f.slice(8) === '01' && f.slice(0, 7) === t.slice(0, 7);
+    return (acc ? 'Accum ' : '') + (f ? dmy(f) : 'เริ่มต้น') + ' – ' + (t ? dmy(t) : 'ล่าสุด');
+  }
+  function calOpen() { return !$('#x-cal').hidden; }
+  function calShow(on) {
+    if (on) { var b = /^(\d{4})-(\d{2})/.exec($('#x-to').value || ymd(new Date())); CAL.y = +b[1]; CAL.m = +b[2] - 1; CAL.anchor = ''; }
+    $('#x-cal').hidden = !on; $('#x-range').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) calRender();
+  }
+  function calApply(from, to) { $('#x-from').value = from; $('#x-to').value = to; renderExportForm(); }
+  function calPaint(hover) {
+    var f = $('#x-from').value, t = $('#x-to').value, a = CAL.anchor;
+    if (a) { var h = hover || a; f = h < a ? h : a; t = h < a ? a : h; }
+    Array.prototype.forEach.call($('#x-cal-grid').querySelectorAll('button'), function (b) {
+      var d = b.getAttribute('data-d'), on = !!(f && t && d >= f && d <= t);
+      b.classList.toggle('in', on && d !== f && d !== t); b.classList.toggle('s', on && d === f); b.classList.toggle('e', on && d === t);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function calSum() {
+    var f = $('#x-from').value, t = $('#x-to').value, s;
+    if (CAL.anchor) s = 'วันเริ่ม ' + dmy(CAL.anchor) + ' — กดวันสิ้นสุดได้เลย';
+    else if (f || t) s = 'ช่วงที่เลือก: ' + rangeText(f, t) + ' · ในฟอร์ม ' + formRows(exportRows()).length + ' คัน';
+    else s = CAL.mode === 'accum' ? 'กดวันที่ต้องการ = นับสะสมตั้งแต่วันที่ 1 ของเดือนถึงวันนั้น' : 'กดวันเริ่ม แล้วกดวันสิ้นสุด';
+    $('#x-cal-sum').textContent = s;
+  }
+  function calPick(d) {
+    if (CAL.mode === 'accum') { CAL.anchor = ''; calApply(d.slice(0, 8) + '01', d); return; }
+    if (!CAL.anchor) { CAL.anchor = d; calApply(d, d); return; }
+    var a = CAL.anchor; CAL.anchor = ''; calApply(d < a ? d : a, d < a ? a : d);
+  }
+  function calRender() {
+    var g = $('#x-cal-grid'), pv = $('#x-prov').value, cnt = {}, i, today = ymd(new Date());
+    formRows(S.bookings).forEach(function (b) { if (pv && dealerInfo(b.dealerCode).province !== pv) return; var d = String(b.bookDate || '').slice(0, 10); if (d) cnt[d] = (cnt[d] || 0) + 1; });
+    $('#x-cal-title').textContent = MTH[CAL.m] + ' ' + CAL.y;
+    g.textContent = '';
+    ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].forEach(function (w) { g.appendChild(el('span', { text: w })); });
+    var lead = new Date(CAL.y, CAL.m, 1).getDay(), n = new Date(CAL.y, CAL.m + 1, 0).getDate();
+    for (i = 0; i < lead; i++) g.appendChild(el('i'));
+    for (i = 1; i <= n; i++) (function (d) {
+      var c = cnt[d] || 0;
+      g.appendChild(el('button', { type: 'button', 'data-d': d, class: d === today ? 'td' : '', 'aria-label': dmy(d) + (c ? ' รับจอง ' + c + ' คัน' : ''), onclick: function () { calPick(d); }, onmouseenter: function () { if (CAL.anchor) calPaint(d); } }, [String(+d.slice(8)), el('small', { text: c ? String(c) : '' })]));
+    })(CAL.y + '-' + pad2(CAL.m + 1) + '-' + pad2(i));
+    Array.prototype.forEach.call($('#x-cal-mode').querySelectorAll('button'), function (b) { var on = b.getAttribute('data-m') === CAL.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    calPaint(); calSum();
+  }
+  $('#x-range').addEventListener('click', function () { calShow(!calOpen()); });
+  $('#x-cal-prev').addEventListener('click', function () { if (--CAL.m < 0) { CAL.m = 11; CAL.y--; } calRender(); });
+  $('#x-cal-next').addEventListener('click', function () { if (++CAL.m > 11) { CAL.m = 0; CAL.y++; } calRender(); });
+  $('#x-cal-mode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; CAL.mode = b.getAttribute('data-m'); CAL.anchor = ''; calRender(); });
+  $('#x-cal-mtd').addEventListener('click', function () { var t = ymd(new Date()); CAL.y = +t.slice(0, 4); CAL.m = +t.slice(5, 7) - 1; CAL.anchor = ''; calRender(); calApply(t.slice(0, 8) + '01', t); });
+  $('#x-cal-month').addEventListener('click', function () { var p = CAL.y + '-' + pad2(CAL.m + 1) + '-'; CAL.anchor = ''; calApply(p + '01', p + pad2(new Date(CAL.y, CAL.m + 1, 0).getDate())); });
+  $('#x-cal-clear').addEventListener('click', function () { CAL.anchor = ''; calApply('', ''); });
+  $('#x-cal-ok').addEventListener('click', function () { calShow(false); $('#x-range').focus(); });
+  document.addEventListener('click', function (e) { if (calOpen() && !(e.target.closest && e.target.closest('.calw')) && document.contains(e.target)) calShow(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && calOpen()) { calShow(false); $('#x-range').focus(); } });
   $('#x-prov').addEventListener('change', renderExportForm);
   $('#x-refresh').addEventListener('click', function () { refresh($('#x-refresh'), renderExportForm); });
   $('#x-date').addEventListener('change', renderExportForm);
