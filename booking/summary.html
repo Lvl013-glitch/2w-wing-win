@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.19">
+<meta name="app-version" content="V1.20">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -312,7 +312,8 @@ td .acts{flex-wrap:nowrap}
 var FD = (function () {
   'use strict';
   // column widths in px (A..U) – proportions follow the original form
-  var COLW = [57, 78, 252, 51, 63, 65, 66, 78, 50, 52, 50, 50, 12, 51, 51, 70, 72, 70, 9, 87, 87];
+  // V1.20: +2 คอลัมน์ (12,13) สำหรับ ALL THAI และขยายคอลัมน์ 6,7 ให้พอสำหรับ "ยอด (xx%)" — คอลัมน์เดิม 12..20 เลื่อนเป็น 14..22
+  var COLW = [57, 78, 252, 51, 63, 65, 88, 88, 50, 52, 50, 50, 50, 50, 12, 51, 51, 70, 72, 70, 9, 87, 87];
   var FONT = "'AP Honda Loop',Tahoma,'Leelawadee UI','Noto Sans Thai',Thonburi,'Segoe UI',sans-serif";
   var XFONT = 'AP Honda Loop';
   var K = {
@@ -362,11 +363,11 @@ var FD = (function () {
 
     /* --- title --- */
     var r0 = d.addRow(40);
-    d.box(r0, 0, r0, 10, { outer: MED });
-    d.text(r0, 0, r0, 10, '● ALLOCATION QUOTA APPROVAL FORM', { size: 21, align: 'left', pad: 6 });
-    d.text(r0, 11, r0, 14, 'DATE:', { size: 21, align: 'left', pad: 28 });
-    d.fill(r0, 15, r0, 20, K.green);
-    d.text(r0, 15, r0, 20, opt.dateText || fmtDate(date), { size: 21, bold: true });
+    d.box(r0, 0, r0, 12, { outer: MED });
+    d.text(r0, 0, r0, 12, '● ALLOCATION QUOTA APPROVAL FORM', { size: 21, align: 'left', pad: 6 });
+    d.text(r0, 13, r0, 16, 'DATE:', { size: 21, align: 'left', pad: 28 });
+    d.fill(r0, 17, r0, 22, K.green);
+    d.text(r0, 17, r0, 22, opt.dateText || fmtDate(date), { size: 21, bold: true });
     d.addRow(12);
 
     /* --- main table --- */
@@ -374,20 +375,20 @@ var FD = (function () {
     var N = Math.max(19, groups.length + 1);
     var rd = d.addRows(N, 25), rEnd = rd + N - 1;
     var HS = { size: 10.5, bold: true, color: K.white };
-    d.fill(rh, 0, rh, 11, K.red); d.fill(rh, 13, rh, 17, K.red);
-    [[0, 0, 'STATUS'], [1, 1, 'DLR CODE'], [2, 3, 'DEALER NAME'], [4, 5, 'MODEL NAME'], [6, 7, 'MODEL CODE'], [8, 9, 'COLOR CODE'], [10, 11, 'QUANTITY'],
-     [13, 13, 'AVG.'], [14, 14, 'STK.'], [15, 15, 'BAL.'], [16, 17, 'REMARK']].forEach(function (h) { d.text(rh, h[0], rh, h[1], h[2], HS); });
+    d.fill(rh, 0, rh, 13, K.red); d.fill(rh, 15, rh, 19, K.red);
+    [[0, 0, 'STATUS'], [1, 1, 'DLR CODE'], [2, 3, 'DEALER NAME'], [4, 5, 'MODEL NAME'], [6, 7, 'MODEL CODE'], [8, 10, 'COLOR CODE'], [11, 13, 'QUANTITY'],
+     [15, 15, 'AVG.'], [16, 16, 'STK.'], [17, 17, 'BAL.'], [18, 19, 'REMARK']].forEach(function (h) { d.text(rh, h[0], rh, h[1], h[2], HS); });
     for (r = rd; r <= rEnd; r++) {
       var last = r === rEnd;
-      if (last) { d.fill(r, 0, r, 11, K.pink); d.fill(r, 13, r, 17, K.pink); }
-      else { d.fill(r, 1, r, 1, K.yellow); d.fill(r, 6, r, 11, K.yellow); d.fill(r, 16, r, 17, K.yellow); }
-      [[2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [16, 17]].forEach(function (m) { d.merge(r, m[0], r, m[1]); });
+      if (last) { d.fill(r, 0, r, 13, K.pink); d.fill(r, 15, r, 19, K.pink); }
+      else { d.fill(r, 1, r, 1, K.yellow); d.fill(r, 6, r, 13, K.yellow); d.fill(r, 18, r, 19, K.yellow); }
+      [[2, 3], [4, 5], [6, 7], [8, 10], [11, 13], [18, 19]].forEach(function (m) { d.merge(r, m[0], r, m[1]); });
     }
-    d.box(rh, 0, rEnd, 11, { h: DOT, v: THIN, vAt: [0, 1, 3, 5, 7, 9], outer: MED });
-    d.box(rh, 13, rEnd, 17, { h: DOT, v: THIN, vAt: [13, 14, 15], outer: MED });
-    d.box(rh, 0, rh, 11, { v: WDOT, vAt: [0, 1, 3, 5, 7, 9] }); d.box(rh, 13, rh, 17, { v: WDOT, vAt: [13, 14, 15] });
-    for (c = 0; c <= 11; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
-    for (c = 13; c <= 17; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
+    d.box(rh, 0, rEnd, 13, { h: DOT, v: THIN, vAt: [0, 1, 3, 5, 7, 10], outer: MED });
+    d.box(rh, 15, rEnd, 19, { h: DOT, v: THIN, vAt: [15, 16, 17], outer: MED });
+    d.box(rh, 0, rh, 13, { v: WDOT, vAt: [0, 1, 3, 5, 7, 10] }); d.box(rh, 15, rh, 19, { v: WDOT, vAt: [15, 16, 17] });
+    for (c = 0; c <= 13; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
+    for (c = 15; c <= 19; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
     groups.forEach(function (g, k) {
       var rr = rd + k, T = { size: 11.5 };
       if (g.status) d.text(rr, 0, rr, 0, g.status, { size: 10 });
@@ -395,21 +396,21 @@ var FD = (function () {
       d.text(rr, 2, rr, 3, g.dealerName || '', { size: 11.5, align: 'left' });
       d.text(rr, 4, rr, 5, g.modelName, T);
       d.text(rr, 6, rr, 7, g.modelCode, T);
-      d.text(rr, 8, rr, 9, g.colorCode, T);
-      d.text(rr, 10, rr, 11, g.qty, { size: 12, bold: true, num: true });
-      [[13, 'avg'], [14, 'stk'], [15, 'bal']].forEach(function (q) { if (g[q[1]] != null) d.text(rr, q[0], rr, q[0], g[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
-      if (g.remark) d.text(rr, 16, rr, 17, g.remark, { size: 10 });
+      d.text(rr, 8, rr, 10, g.colorCode, T);
+      d.text(rr, 11, rr, 13, g.qty, { size: 12, bold: true, num: true });
+      [[15, 'avg'], [16, 'stk'], [17, 'bal']].forEach(function (q) { if (g[q[1]] != null) d.text(rr, q[0], rr, q[0], g[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
+      if (g.remark) d.text(rr, 18, rr, 19, g.remark, { size: 10 });
     });
-    d.text(rEnd, 8, rEnd, 9, 'TOTAL', { size: 11.5, bold: true });
-    d.text(rEnd, 10, rEnd, 11, data.total || 0, { size: 12.5, bold: true, num: true });
+    d.text(rEnd, 8, rEnd, 10, 'TOTAL', { size: 11.5, bold: true });
+    d.text(rEnd, 11, rEnd, 13, data.total || 0, { size: 12.5, bold: true, num: true });
 
     /* --- approval boxes (right) --- */
     function approval(top, title) {
-      d.fill(top, 19, top, 20, K.peach); d.text(top, 19, top, 20, title, { size: 9.5, bold: true });
-      d.merge(top + 1, 19, top + 4, 20);
-      d.fill(top + 5, 19, top + 5, 20, K.yellow); d.merge(top + 5, 19, top + 5, 20);
-      d.box(top, 19, top + 5, 20, { outer: MED });
-      for (var cc = 19; cc <= 20; cc++) { d.c(top, cc).bb = THIN; d.c(top + 1, cc).bt = THIN; d.c(top + 4, cc).bb = THIN; d.c(top + 5, cc).bt = THIN; }
+      d.fill(top, 21, top, 22, K.peach); d.text(top, 21, top, 22, title, { size: 9.5, bold: true });
+      d.merge(top + 1, 21, top + 4, 22);
+      d.fill(top + 5, 21, top + 5, 22, K.yellow); d.merge(top + 5, 21, top + 5, 22);
+      d.box(top, 21, top + 5, 22, { outer: MED });
+      for (var cc = 21; cc <= 22; cc++) { d.c(top, cc).bb = THIN; d.c(top + 1, cc).bt = THIN; d.c(top + 4, cc).bb = THIN; d.c(top + 5, cc).bt = THIN; }
     }
     approval(rh, 'AREA ADVISOR'); approval(rh + 7, 'MCS MANAGER'); approval(rh + 14, 'MCS GENERAL MANAGER');
 
@@ -425,15 +426,15 @@ var FD = (function () {
     var GH = { size: 9.5, bold: true, color: K.white };
     function grp(c1, c2, r1, r2, title, color, o) { d.fill(r1, c1, r2, c2, color); d.text(r1, c1, r2, c2, title, o || GH); d.box(r1, c1, r2, c2, { outer: THIN }); }
     grp(4, 5, b0, b1, 'DLR YEAR Target', K.dred);
-    grp(6, 11, b0, b0, 'THAI HONDA SALE and QUOTA BALANCE', K.purple);
-    grp(6, 7, b1, b1, 'DEALER CODE', K.lpurple); grp(8, 9, b1, b1, 'TR NO.', K.lpurple); grp(10, 11, b1, b1, 'BLOCK NO.', K.lpurple);
-    grp(13, 14, b0, b1, '1st PM Vs DLS', K.orange);
-    grp(15, 17, b0, b1, 'SERVICE INCOMING', K.blue);
-    grp(19, 20, b0, b1, 'PART ORDER', K.lgreen);
+    grp(6, 13, b0, b0, 'THAI HONDA SALE and QUOTA BALANCE', K.purple);
+    grp(6, 7, b1, b1, 'DEALER CODE', K.lpurple); grp(8, 9, b1, b1, 'TR NO.', K.lpurple); grp(10, 11, b1, b1, 'BLOCK NO.', K.lpurple); grp(12, 13, b1, b1, 'ALL THAI', K.lpurple);
+    grp(15, 16, b0, b1, '1st PM Vs DLS', K.orange);
+    grp(17, 19, b0, b1, 'SERVICE INCOMING', K.blue);
+    grp(21, 22, b0, b1, 'PART ORDER', K.lgreen);
     var sub = { size: 9.5, bold: true, color: K.white };
-    var labels = { 1: 'DLR CODE', 2: 'DEALER NAME', 3: 'QTY.', 4: String(Y), 5: M, 6: String(Y), 7: M, 8: String(Y), 9: M, 10: String(Y), 11: M,
-      13: String(Y - 2), 14: String(Y - 1), 15: 'Capacity', 16: String(Y - 2), 17: String(Y - 1), 19: String(Y - 2), 20: String(Y - 1) };
-    [[1, 11], [13, 14], [15, 17], [19, 20]].forEach(function (seg) {
+    var labels = { 1: 'DLR CODE', 2: 'DEALER NAME', 3: 'QTY.', 4: String(Y), 5: M, 6: String(Y), 7: M, 8: String(Y), 9: M, 10: String(Y), 11: M, 12: String(Y), 13: M,
+      15: String(Y - 2), 16: String(Y - 1), 17: 'Capacity', 18: String(Y - 2), 19: String(Y - 1), 21: String(Y - 2), 22: String(Y - 1) };
+    [[1, 13], [15, 16], [17, 19], [21, 22]].forEach(function (seg) {
       d.fill(b2, seg[0], b2, seg[1], K.dark);
       d.box(b2, seg[0], bEnd, seg[1], { h: DOT, v: THIN, outer: MED });
       d.box(b2, seg[0], b2, seg[1], { v: WDOT });
@@ -445,7 +446,8 @@ var FD = (function () {
       d.text(rr, 1, rr, 1, dl.code, { size: 11.5 });
       d.text(rr, 2, rr, 2, dl.name || '', { size: 11.5, align: 'left' });
       d.text(rr, 3, rr, 3, dl.qty, { size: 12, bold: true, num: true });
-      [[4, 'tgY'], [5, 'tgM'], [6, 'thsY'], [7, 'ths'], [8, 'trThsY'], [9, 'trThs'], [10, 'blkThsY'], [11, 'blkThs']].forEach(function (q) { if (dl[q[1]] != null) d.text(rr, q[0], rr, q[0], dl[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
+      // V1.20: ช่องร้าน = "THS+BAL (xx% ของเป้า)", ช่อง TR / BLOCK / ALL THAI = xx% ของเป้า
+      [[4, 'tgY'], [5, 'tgM'], [6, 'thsY'], [7, 'ths'], [8, 'trThsY'], [9, 'trThs'], [10, 'blkThsY'], [11, 'blkThs'], [12, 'allY'], [13, 'allM']].forEach(function (q) { var v = dl[q[1]]; if (v != null && v !== '') d.text(rr, q[0], rr, q[0], v, { size: q[0] === 6 || q[0] === 7 ? 10.5 : 11.5, num: typeof v === 'number' }); });   // V1.15: จาก Raw data
     });
 
     /* --- remark boxes --- */
@@ -453,8 +455,8 @@ var FD = (function () {
     d.text(rl, 1, rl, 3, 'Remark Kadai and Action', { size: 10, color: K.red, align: 'left', pad: 3 });
     var rb = d.addRows(4, 21);
     d.box(rb, 1, rb + 3, 3, { outer: MED, h: DOT, v: THIN, vAt: [1] });
-    d.box(rb, 5, rb + 3, 20, { outer: MED, h: DOT });
-    for (r = rb; r <= rb + 3; r++) { d.merge(r, 2, r, 3); d.merge(r, 5, r, 20); }
+    d.box(rb, 5, rb + 3, 22, { outer: MED, h: DOT });
+    for (r = rb; r <= rb + 3; r++) { d.merge(r, 2, r, 3); d.merge(r, 5, r, 22); }
     d.addRow(6);
     return d;
   }
@@ -669,7 +671,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* XR V1.2 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
+/* XR V1.3 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
    และแปลงไฟล์ Raw_data_update_Quota เป็นชุดข้อมูล AVG / STK / BAL / Target สำหรับฟอร์ม Allocation Quota */
 var XR = (function () {
   'use strict';
@@ -744,6 +746,7 @@ var XR = (function () {
 
   /* ---------- Raw_data_update_Quota -> ชุดข้อมูล ---------- */
   var PIVOTS = ['DLS', 'DLS AVG', 'THS', 'BAL', 'STK'], WANT = ['DLR TG'].concat(PIVOTS);
+  var SUM = '#SUM';   // ยอดรวมระดับ TR / Block / ทั้งประเทศ: ['TR:19' | 'BLK:04' | 'ALL', '#SUM', ปี, 'THS' | 'BAL' | 'THSY', ค่า, ...] และเป้ารวมใช้ '#TARGET' กับรหัสเดียวกัน
   var THSY = '#THS', EXTRA = /^THS\s+\d{4}$/i;   // แถวยอด THS ทั้งปี (ชีต "THS <ปี>"): [dealer, '#THS', ปี, 'DEALER' | 'TR' | 'BLK', ค่า, 0, 0, 0, 0]
   var TARGET = '#TARGET';   // แถวเป้าร้าน: [dealer, '#TARGET', ปี, 'YEAR' | 'M01'..'M12', ค่า, 0, 0, 0, 0]
   function S(v) { return v == null ? '' : String(v).trim(); }
@@ -771,7 +774,7 @@ var XR = (function () {
   }
   // sheets: ผลจาก readSheets, dealerCodes: รหัสร้านในระบบ (เก็บรายละเอียดรายรุ่น/สีเฉพาะร้านเหล่านี้)
   function parseRaw(sheets, dealerCodes) {
-    var warn = [], pv = {}, keep = {}, cells = {}, order = [], targets = [], dl = {}, trT = {}, blkT = {}, meta = { year: '', month: '', stkDay: '' };
+    var warn = [], pv = {}, keep = {}, cells = {}, order = [], targets = [], dl = {}, mem = {}, allT = { THS: 0, BAL: 0 }, lvT = {}, allTot = {}, lvY = null, trT = {}, blkT = {}, meta = { year: '', month: '', stkDay: '' };
     dealerCodes.forEach(function (c) { keep[S(c)] = 1; });
     var F = { 'DLS': 4, 'DLS AVG': 5, 'THS': 6, 'BAL': 7, 'STK': 8 }, DF = { 'DLS': 'DLS', 'DLS AVG': 'DLS_AVG', 'THS': 'THS', 'BAL': 'BAL', 'STK': 'STK' };
     PIVOTS.forEach(function (name) {
@@ -779,7 +782,9 @@ var XR = (function () {
       var p = pivot(sheets[name]); if (!p) { warn.push('ชีต ' + name + ' ไม่พบหัวตาราง DEALER CODE'); return; }
       pv[name] = p;
       p.data.forEach(function (d) {
+        if (!mem[d.code]) mem[d.code] = { tr: d.tr, blk: d.blk };
         if (name === 'THS' || name === 'BAL') {
+          allT[name] += d.total;
           (trT[d.tr] || (trT[d.tr] = { THS: 0, BAL: 0 }))[name] += d.total; (blkT[d.blk] || (blkT[d.blk] = { THS: 0, BAL: 0 }))[name] += d.total;
         }
         if (!keep[d.code]) return;
@@ -815,7 +820,15 @@ var XR = (function () {
           if (tk && !seen[tk] && +tk.slice(0, 4) >= +meta.year) { seen[tk] = 1; tcols.push([j, tk.slice(0, 4), tk.slice(5)]); } }
         if (cy < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ TG ' + meta.year); if (cm < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ ' + meta.year + '-' + meta.month);
         for (i = h + 1; i < tg.length; i++) {
-          var d = tg[i]; if (!d) continue; var c = code(d[cc]); if (!keep[c]) continue;
+          var d = tg[i]; if (!d) continue; var c = code(d[cc]);
+          // V1.3: เป้ารวมระดับ TR / Block (รวมจากร้านตามกลุ่มในชีตยอดขาย) และทั้งประเทศ (แถว Total ของชีต ถ้ามี)
+          var isTot = /^(grand\s*)?total$/i.test(c), mb = mem[c];
+          if (isTot || mb) tcols.forEach(function (q) {
+            var v = d[q[0]]; if (typeof v !== 'number') return; var kk = q[1] + '|' + q[2];
+            if (isTot) { allTot[kk] = v; return; }
+            ['TR:' + mb.tr, 'BLK:' + mb.blk, 'ALL'].forEach(function (id) { var o = lvT[id] || (lvT[id] = {}); o[kk] = (o[kk] || 0) + v; });
+          });
+          if (!keep[c]) continue;
           var x = dl[c] || (dl[c] = { code: c, blk: lvl(d[cc - 2]), tr: lvl(d[cc - 1]), TG_Year: null, TG_Month: null, DLS: 0, DLS_AVG: 0, THS: 0, BAL: 0, STK: 0 });
           if (cy >= 0 && typeof d[cy] === 'number') x.TG_Year = d[cy]; if (cm >= 0 && typeof d[cm] === 'number') x.TG_Month = d[cm];
           tcols.forEach(function (q) { if (typeof d[q[0]] === 'number') targets.push([c, TARGET, q[1], q[2], d[q[0]], 0, 0, 0, 0]); });
@@ -831,10 +844,21 @@ var XR = (function () {
       else {
         var yr = /^\d{4}$/.test(py.filters['YEAR NUMBER'] || '') ? py.filters['YEAR NUMBER'] : yn.trim().slice(-4), tY = {}, bY = {};
         py.data.forEach(function (d) { tY[d.tr] = (tY[d.tr] || 0) + d.total; bY[d.blk] = (bY[d.blk] || 0) + d.total; });
-        py.data.forEach(function (d) { if (!keep[d.code]) return; targets.push([d.code, THSY, yr, 'DEALER', d.total, 0, 0, 0, 0], [d.code, THSY, yr, 'TR', tY[d.tr] || 0, 0, 0, 0, 0], [d.code, THSY, yr, 'BLK', bY[d.blk] || 0, 0, 0, 0, 0]); });
+        var aY = 0; py.data.forEach(function (d) { aY += d.total; if (keep[d.code]) targets.push([d.code, THSY, yr, 'DEALER', d.total, 0, 0, 0, 0]); });
+        lvY = { yr: yr, tr: tY, blk: bY, all: aY };
         yused = yn;
       }
     }
+    // แถวระดับ TR / Block ของร้านในระบบ และ ALL (ทั้งประเทศ)
+    var lv = { ALL: 1 }; Object.keys(dl).forEach(function (c) { if (dl[c].tr) lv['TR:' + dl[c].tr] = 1; if (dl[c].blk) lv['BLK:' + dl[c].blk] = 1; });
+    Object.keys(lv).sort().forEach(function (id) {
+      var tsum = lvT[id] || {}, keys = {}, k; for (k in tsum) keys[k] = 1; if (id === 'ALL') for (k in allTot) keys[k] = 1;
+      Object.keys(keys).sort().forEach(function (kk) { var v = id === 'ALL' && allTot[kk] != null ? allTot[kk] : tsum[kk]; targets.push([id, TARGET, kk.slice(0, 4), kk.slice(5), v, 0, 0, 0, 0]); });
+      var nm = id === 'ALL' ? '' : id.slice(id.indexOf(':') + 1), src = id === 'ALL' ? allT : (id.charAt(0) === 'T' ? trT[nm] : blkT[nm]) || {};
+      if (pv['THS']) targets.push([id, SUM, meta.year, 'THS', src.THS || 0, 0, 0, 0, 0]);
+      if (pv['BAL']) targets.push([id, SUM, meta.year, 'BAL', src.BAL || 0, 0, 0, 0, 0]);
+      if (lvY) targets.push([id, SUM, lvY.yr, 'THSY', (id === 'ALL' ? lvY.all : (id.charAt(0) === 'T' ? lvY.tr[nm] : lvY.blk[nm])) || 0, 0, 0, 0, 0]);
+    });
     var dealers = Object.keys(dl).sort().map(function (c) {
       var x = dl[c], t = trT[x.tr] || {}, b = blkT[x.blk] || {};
       x.TR_THS = pv['THS'] ? t.THS || 0 : null; x.TR_BAL = pv['BAL'] ? t.BAL || 0 : null; x.BLK_THS = pv['THS'] ? b.THS || 0 : null; x.BLK_BAL = pv['BAL'] ? b.BAL || 0 : null;
@@ -844,10 +868,10 @@ var XR = (function () {
     var missing = dealerCodes.map(S).filter(function (c) { return !dl[c]; });
     return { meta: meta, dealers: dealers, cells: order.map(function (k) { return cells[k]; }).concat(targets), warnings: warn, missing: missing, sheetsFound: Object.keys(pv).concat(yused ? [yused] : []).concat(tg ? ['DLR TG'] : []) };
   }
-  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY };
+  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.19 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.20 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -900,7 +924,7 @@ var XR = (function () {
   function fail(code, msg) { var e = new Error(msg); e.code = code; return e; }
 
   /* ---------- API: remote (Google Apps Script) ---------- */
-  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {}, raw: null, rawC: {}, rawD: {}, rawT: {}, rawY: {} };
+  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {}, raw: null, rawC: {}, rawD: {}, rawT: {}, rawY: {}, rawS: {} };
   function remoteApi() {
     function call(action, payload) {
       var body = { action: action, token: S.session ? S.session.token : '' }, k;
@@ -1009,11 +1033,12 @@ var XR = (function () {
     if (!S.raw) return;
     S.raw.cells.forEach(function (c) { S.rawC[rawKey(c[0], c[1], c[2], c[3])] = c; });
     S.raw.dealers.forEach(function (d) { S.rawD[d.code] = d; });
-    S.rawT = targetMap(S.raw.cells); S.rawY = targetMap(S.raw.cells, XR.THSY);
+    S.rawT = targetMap(S.raw.cells); S.rawY = targetMap(S.raw.cells, XR.THSY); S.rawS = targetMap(S.raw.cells, XR.SUM);
   }
   // V1.18: เป้าร้านจากชีต DLR TG — ช่องปี = TG ของปีปัจจุบัน, ช่องเดือน = เป้าของเดือนปัจจุบัน (ตามวันที่วันนี้)
   function isTarget(c) { return String(c[1]).charAt(0) === '#'; }   // แถวพิเศษรายร้าน (#TARGET เป้า, #THS ยอด THS ทั้งปี) ไม่ใช่รายการรุ่น/สี
   function targetMap(cells, tag) { var t = {}; tag = tag || XR.TARGET; cells.forEach(function (c) { if (c[1] === tag) ((t[c[0]] || (t[c[0]] = {}))[c[2]] || (t[c[0]][c[2]] = {}))[c[3]] = c[4]; }); return t; }
+  function pctOf(n, d) { return d > 0 ? Math.round(n / d * 100) + '%' : ''; }
   function nowYM() { var n = new Date(); return { y: String(n.getFullYear()), m: 'M' + pad2(n.getMonth() + 1) }; }
   function targetOf(tmap, rd, meta) {
     var n = nowYM(), t = (tmap[rd.code] || {})[n.y], same = meta.year === n.y && meta.month === n.m;
@@ -1415,8 +1440,17 @@ var XR = (function () {
         if (rd.BAL != null) x.bal = c ? c[7] : 0;
       });
       var ym = nowYM(), cur = meta.year === ym.y && meta.month === ym.m;   // THS เป็นยอดของเดือนในไฟล์ — แสดงเฉพาะเมื่อยังเป็นเดือนเดียวกับวันนี้
-      dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; var tg = targetOf(S.rawT, rd, meta); o.tgY = tg.y; o.tgM = tg.m; var ty = (S.rawY[code] || {})[ym.y]; if (ty) { o.thsY = ty.DEALER; o.trThsY = ty.TR; o.blkThsY = ty.BLK; }   // V1.19: THS ทั้งปี (ชีต THS <ปี>) ลงช่องปี
-        if (cur) { o.ths = rd.THS; o.trThs = rd.TR_THS; o.blkThs = rd.BLK_THS; } });
+      dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; var tg = targetOf(S.rawT, rd, meta); o.tgY = tg.y; o.tgM = tg.m;
+        // V1.20: ร้าน: ปี = THS ทั้งปี + BAL (% ของเป้าปี), เดือน = THS เดือนนี้ + BAL (% ของเป้าเดือน) — TR / BLOCK / ALL THAI แสดงเฉพาะ % แบบเดียวกันจากยอดรวมของระดับนั้น
+        var ty = (S.rawY[code] || {})[ym.y], n;
+        if (ty && ty.DEALER != null && rd.BAL != null) { n = ty.DEALER + rd.BAL; o.thsY = tg.y > 0 ? n + ' (' + pctOf(n, tg.y) + ')' : n; }
+        if (cur && rd.THS != null && rd.BAL != null) { n = rd.THS + rd.BAL; o.ths = tg.m > 0 ? n + ' (' + pctOf(n, tg.m) + ')' : n; }
+        [['TR:' + rd.tr, 'trThsY', 'trThs'], ['BLK:' + rd.blk, 'blkThsY', 'blkThs'], ['ALL', 'allY', 'allM']].forEach(function (q) {
+          var sm = (S.rawS[q[0]] || {})[ym.y], tt = (S.rawT[q[0]] || {})[ym.y]; if (!sm || !tt || sm.BAL == null) return;
+          if (sm.THSY != null) o[q[1]] = pctOf(sm.THSY + sm.BAL, tt.YEAR);
+          if (cur && sm.THS != null) o[q[2]] = pctOf(sm.THS + sm.BAL, tt[ym.m]);
+        });
+      });
     }
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
