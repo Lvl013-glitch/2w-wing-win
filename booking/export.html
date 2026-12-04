@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.7">
+<meta name="app-version" content="V1.7.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -630,7 +630,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.7 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.7.1 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1106,6 +1106,7 @@ var FD = (function () {
         });
       }
       var note = rjNote(b);
+      if (!note && admin && b.status === 'REJECTED') note = el('div', { class: 'rjn', text: 'ยังไม่ได้ระบุเหตุผล — กดเพื่อใส่' }); // รายการที่ไม่อนุมัติไว้ก่อน V1.7
       if (note && admin) { note.classList.add('ed'); note.title = 'กดเพื่อแก้เหตุผล'; note.tabIndex = 0; note.setAttribute('role', 'button'); note.addEventListener('click', function () { askReason(b, function (reason) { applySt(stCell, 'REJECTED', reason); }, function () {}); }); }
       tbd.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
         [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
