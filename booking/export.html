@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="app-version" content="V1.2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
+<style>
+:root{--red:#D2000F;--red-d:#A8000C;--ink:#18191C;--muted:#6A6E76;--line:#E2E4E8;--bg:#F3F4F6;--card:#fff;--ok:#18794E;--ok-bg:#E6F4EC;--warn:#9A5B00;--warn-bg:#FFF3D9;--blue:#1F5FBF;--blue-bg:#E7EFFB;--r:12px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Leelawadee UI","Noto Sans Thai",Thonburi,Tahoma,"Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.top{background:#fff;border-bottom:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;overflow:hidden}.brand>div{min-width:0}
+.brand i{flex:none;width:34px;height:34px;border-radius:9px;background:var(--red);display:grid;place-items:center;color:#fff;font:800 13px/1 Arial,sans-serif;font-style:normal;letter-spacing:.5px}
+.brand b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;flex:0 0 auto}.chip .btn{white-space:nowrap}
+.chip span{background:var(--bg);border-radius:99px;padding:5px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.demo{background:var(--warn-bg);color:var(--warn);font-size:13px;padding:7px 16px;text-align:center}
+nav{display:flex;gap:6px;padding:10px 16px 0;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+nav button,.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;cursor:pointer;font-weight:600;color:var(--muted)}
+nav button.on,.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card{margin-top:14px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+input[type=text],input[type=password],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:44px}
+textarea{min-height:120px;font:13px/1.45 Consolas,Menlo,monospace}
+label{white-space:nowrap}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.btn{border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;min-height:44px}
+.btn:hover{background:var(--red-d)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid #C9CDD3}.btn.sec:hover{background:var(--bg)}
+.btn.dark{background:var(--ink)}.btn.sm{padding:6px 11px;min-height:32px;font-size:13px;font-weight:600}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.row{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.fld{margin-bottom:14px}
+.err{color:var(--red);font-size:13px;margin:8px 0 0;min-height:1.2em}
+.hint{color:var(--muted);font-size:12.5px;margin-top:5px}
+/* login */
+.login{max-width:410px;margin:5vh auto 0}
+.login .card{padding:24px}
+.pin{letter-spacing:.35em;font-weight:700;font-size:18px;text-align:center}
+.code{letter-spacing:.25em;font-weight:700;font-size:18px;text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline;font-size:13px}
+/* segmented */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg label{margin:0;border:1.5px solid #C9CDD3;border-radius:9px;padding:10px 8px;text-align:center;cursor:pointer;font-weight:700;background:#fff;min-height:44px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label.on{border-color:var(--red);background:#FFF1F1;color:var(--red-d)}
+.seg label:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+.contract{background:#FAFAFB;border:1px dashed #C9CDD3;border-radius:10px;padding:12px;margin-bottom:14px}
+.qty{display:flex;gap:6px;align-items:center}.qty input{text-align:center;max-width:90px;font-weight:700}
+.qty button{width:44px;height:44px;border-radius:9px;border:1px solid #C9CDD3;background:#fff;font-size:20px;cursor:pointer}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi small{display:block;color:var(--muted);font-size:12.5px}.kpi b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi.main{border-left:4px solid var(--red)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.bar>div{flex:1 1 150px}.bar .grow{flex:2 1 220px}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:#1F2023;color:#fff;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+td.wrap{white-space:normal;min-width:160px}
+tbody tr:hover{background:#FAFAFB}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.tag.cash{background:var(--blue-bg);color:var(--blue)}.tag.fin{background:#F1E9FB;color:#5B2FA6}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.wait{background:var(--warn-bg);color:var(--warn)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.mono{font-family:Consolas,Menlo,monospace;font-weight:700;letter-spacing:.06em}
+/* dashboard */
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:600}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpi.hero{border-left:4px solid var(--red);grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+.kpi.hero b{font-size:56px;line-height:1.05}
+.dgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:14px;--grid:#e7e7e7;--axis:#c2c2c2;--ink2:#666}
+.dgrid .card{margin:0;min-width:0}
+.dgrid .card.tall{grid-row:span 3}
+@media(min-width:1080px){.dgrid .card.w2{grid-column:span 2}}
+.hb.wl{grid-template-columns:minmax(96px,56%) 1fr}
+.mt{margin-top:18px;font-size:13px}.mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;color:#333}.mh b{font-size:18px}
+.meter{height:8px;border-radius:99px;background:#c5efe5}.meter>i{display:block;height:100%;border-radius:99px;background:#00b894}
+.ct{font-size:14.5px;font-weight:700;margin:0}
+.cs{font-size:12.5px;color:var(--ink2);margin:2px 0 14px}
+.lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:#333;margin:12px 0 0}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.seg28{display:flex;gap:2px;height:28px}
+.seg28>div{border-radius:4px;color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;padding-left:8px;min-width:6px;white-space:nowrap}
+.hb{display:grid;grid-template-columns:minmax(96px,42%) 1fr;gap:7px 10px;align-items:center;font-size:13px}
+.hb .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .lb small{color:var(--ink2);margin-right:7px;font-variant-numeric:tabular-nums}
+.hb .trk{display:flex;align-items:center;gap:6px;min-width:0;height:22px;border-left:1px solid var(--axis)}
+.hb .bars{display:flex;gap:2px;height:16px;min-width:3px}
+.hb .bars>span{display:block;height:100%;min-width:0}
+.hb .bars>span:last-child{border-radius:0 4px 4px 0}
+.hb .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px}.hb .v.z{color:#9a9a9a;font-weight:400;padding-left:4px}
+.cols{position:relative;height:170px;margin:14px 2px 24px 30px;border-bottom:1px solid var(--axis)}
+.cols .g,.cols .g0{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}.cols .g0{bottom:0;border:0}
+.cols .g span,.cols .g0 span{position:absolute;left:-30px;top:-8px;width:24px;text-align:right;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cols .cw{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.cols .c{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.cols .c>i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:#257de0;flex:none}
+.cols .c>b{font-size:11.5px;font-weight:700;margin-bottom:2px}
+.cols .c>em{position:absolute;bottom:-20px;font-style:normal;font-size:11px;color:var(--ink2);white-space:nowrap}
+.mark:hover,.mark:focus-visible{filter:brightness(1.12);outline:none}.cols .c.mark:hover,.cols .c.mark:focus-visible,.hb .trk.mark:hover,.hb .trk.mark:focus-visible{background:rgba(11,11,11,.045);filter:none}
+#tip{position:fixed;z-index:60;background:#fff;border:1px solid rgba(11,11,11,.12);box-shadow:0 4px 16px rgba(0,0,0,.14);border-radius:8px;padding:8px 11px;font-size:12.5px;pointer-events:none;display:none;max-width:270px}
+#tip .tt{color:var(--muted);margin-bottom:3px}#tip .tr{display:flex;align-items:center;gap:6px}#tip .tr i{width:10px;height:3px;border-radius:2px;flex:none}#tip .tr b{font-size:13.5px}#tip .tr span{color:var(--muted)}
+/* export */
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pills button{border:1px solid #A6A6A6;background:#fff;border-radius:6px;padding:3px 0;width:46px;font-size:12.5px;cursor:pointer}
+.pills.wide button{width:64px}
+.pills button.on{background:#9BB7E0;border-color:#5B7FBF;font-weight:700}
+.slc{border:1px solid #9DC3E6;border-radius:8px;padding:10px;background:#fff}
+.slc h3{margin:0 0 7px;font-size:12.5px;letter-spacing:.04em}
+.slcs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:12px 0}
+.preview{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px}
+.preview canvas{display:block;width:100%;min-width:900px;height:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F2023;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.bad{background:var(--red-d)}
+td .acts{flex-wrap:nowrap}
+@media(max-width:560px){.chip span{max-width:30vw}.brand small{display:none}.top{padding:8px 12px}main{padding:12px 12px 60px}nav{padding:10px 12px 0}h1{font-size:18px}.card{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-page="export">
+<header class="top">
+  <div class="brand"><i>2W</i><div><b>ระบบรับข้อมูลยอดจอง</b><small>รถจักรยานยนต์ฮอนด้า · Booking Report</small></div></div>
+  <div class="chip" id="chip" hidden><span id="who"></span><button class="btn sec sm" id="logout" type="button">ออกจากระบบ</button></div>
+</header>
+<div class="demo" id="demo" hidden>โหมดทดลอง — ข้อมูลเก็บเฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมฐานข้อมูลกลาง (ข้อมูลร้าน/Model ที่เห็นเป็นข้อมูลตัวอย่าง)</div>
+<nav id="nav" hidden></nav>
+<main>
+  <!-- หน้า 1: ล็อคอิน -->
+  <section id="v-login" class="login" hidden>
+    <div class="card">
+      <div class="tabs" id="login-tabs"><button type="button" data-m="dealer" class="on">ร้านผู้จำหน่าย</button><button type="button" data-m="admin">ผู้จัด (Organizer)</button></div>
+      <form id="login-form" autocomplete="off" novalidate>
+        <div id="lg-dealer">
+          <h1>เข้าสู่ระบบ</h1><p class="sub">กรอกรหัสร้าน 5 หลัก และ PIN ที่ได้รับ</p>
+          <div class="fld"><label for="lg-code">รหัสร้าน (Dealer Code) 5 หลัก</label><input id="lg-code" class="code" type="text" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="username"></div>
+          <div class="fld"><label for="lg-pin">PIN 6 หลัก</label><input id="lg-pin" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password"></div>
+        </div>
+        <div id="lg-admin" hidden>
+          <h1>ผู้จัด (Organizer)</h1><p class="sub">ใช้สำหรับดูสรุปทุกร้านและ Export ข้อมูล</p>
+          <div class="fld"><label for="lg-apin">PIN ผู้จัด</label><input id="lg-apin" class="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password"></div>
+        </div>
+        <button class="btn" style="width:100%" id="lg-btn" type="submit">เข้าสู่ระบบ</button>
+        <p class="err" id="lg-err" role="alert"></p>
+        <p class="hint" id="lg-demo" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- หน้า 2: กรอกข้อมูล -->
+  <section id="v-form" hidden>
+    <div class="card">
+      <h1 id="f-title">บันทึกยอดจอง</h1><p class="sub" id="f-sub"></p>
+      <form id="bk-form" novalidate>
+        <div class="row" id="f-model"></div>
+        <div class="row">
+          <div class="fld"><label for="f-book">วันที่รับจอง</label><input id="f-book" type="date" required></div>
+          <div class="fld"><label for="f-pick">วันที่นัดรับรถ</label><input id="f-pick" type="date" required></div>
+        </div>
+        <div class="fld"><label id="lb-pay">รูปแบบการซื้อ</label>
+          <div class="seg" id="f-pay" role="radiogroup" aria-labelledby="lb-pay">
+            <label><input type="radio" name="pay" value="CASH">สด</label><label><input type="radio" name="pay" value="FINANCE">ผ่อน</label>
+          </div></div>
+        <div class="contract" id="f-conbox" hidden><label id="lb-con">สถานะสัญญา (กรณีผ่อน)</label>
+          <div class="seg" id="f-con" role="radiogroup" aria-labelledby="lb-con">
+            <label><input type="radio" name="con" value="PASSED">สัญญาผ่าน</label><label><input type="radio" name="con" value="PENDING">ยังไม่ได้ทำสัญญา</label>
+          </div></div>
+        <div class="fld" id="f-qtybox"><label for="f-qty">จำนวนคัน (ข้อมูลเหมือนกันทุกคัน)</label>
+          <div class="qty"><button type="button" id="q-minus" aria-label="ลด">−</button><input id="f-qty" type="number" inputmode="numeric" min="1" max="50" value="1"><button type="button" id="q-plus" aria-label="เพิ่ม">+</button></div></div>
+        <div class="acts"><button class="btn" id="f-save" type="submit">บันทึกยอดจอง</button><button class="btn sec" id="f-cancel" type="button" hidden>ยกเลิกการแก้ไข</button></div>
+        <p class="err" id="f-err" role="alert"></p>
+      </form>
+    </div>
+    <div class="card"><h2>รายการล่าสุดของร้าน</h2><div id="f-recent"></div>
+      <p style="margin:12px 0 0"><button class="link" type="button" id="f-toSummary">ดูสรุปรายคันทั้งหมด →</button></p></div>
+  </section>
+
+  <!-- หน้า 3: สรุปรายคัน -->
+  <section id="v-summary" hidden>
+    <div class="dhead"><div><h1>Dashboard สรุปยอดจองรายคัน</h1><p class="sub" id="s-sub" style="margin:0"></p></div>
+      <div class="acts"><span class="hint" id="s-updated" style="margin:0"></span><button class="btn sec sm" type="button" id="s-refresh">รีเฟรช</button></div></div>
+    <div class="card filt">
+      <div class="chips" id="s-presets" role="group" aria-label="ช่วงวันที่รับจอง"><button type="button" data-p="" class="on">ทั้งหมด</button><button type="button" data-p="today">วันนี้</button><button type="button" data-p="7">7 วันล่าสุด</button><button type="button" data-p="30">30 วันล่าสุด</button><button type="button" data-p="month">เดือนนี้</button></div>
+      <div class="bar" style="margin:10px 0 0">
+        <div><label for="s-from">วันที่รับจอง ตั้งแต่</label><input id="s-from" type="date"></div>
+        <div><label for="s-to">ถึง</label><input id="s-to" type="date"></div>
+        <div class="adm"><label for="s-prov">จังหวัด</label><select id="s-prov"><option value="">ทุกจังหวัด</option></select></div>
+        <div class="adm"><label for="s-dealer">ร้าน</label><select id="s-dealer"><option value="">ทุกร้าน</option></select></div>
+        <div><label for="s-pay">การซื้อ / สัญญา</label><select id="s-pay"><option value="">ทั้งหมด</option><option value="CASH">สด</option><option value="FINANCE">ผ่อน (ทั้งหมด)</option><option value="PASSED">ผ่อน · สัญญาผ่าน</option><option value="PENDING">ผ่อน · ยังไม่ได้ทำสัญญา</option></select></div>
+        <div class="grow"><label for="s-q">ค้นหา</label><input id="s-q" type="search" placeholder="รหัสร้าน / Model / Color"></div>
+      </div>
+    </div>
+    <div class="kpis" id="s-kpis" style="margin-top:14px"></div>
+    <div class="dgrid" id="s-charts"></div>
+    <div class="card">
+      <h2>รายละเอียดรายคัน</h2>
+      <div class="tw"><table id="s-table"><thead></thead><tbody></tbody></table></div>
+      <div class="acts" style="margin-top:8px"><p class="hint" id="s-count" style="margin:0"></p><button class="btn sec sm" type="button" id="s-more" hidden>แสดงเพิ่มอีก 100 คัน</button></div>
+    </div>
+  </section>
+
+  <!-- หน้า 4: Export -->
+  <section id="v-export" hidden>
+    <h1>Export Data</h1><p class="sub">Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)</p>
+    <div class="tabs" id="x-tabs"><button type="button" data-t="form" class="on">ฟอร์ม Export</button><button type="button" data-t="dealers">ร้าน &amp; PIN</button><button type="button" data-t="models">Model Master</button></div>
+    <div id="x-form">
+      <div class="card">
+        <div class="bar">
+          <div><label for="x-date">DATE (วันที่ในฟอร์ม)</label><input id="x-date" type="date"></div>
+          <div><label for="x-new">ป้ายสถานะ</label><select id="x-new"><option value="1">แสดงป้าย NEW</option><option value="0">ไม่แสดง</option></select></div>
+          <div><label for="x-prov">จังหวัด</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
+          <div style="flex:0 0 auto" class="acts"><button class="btn sec" type="button" id="x-clear">ล้างตัวกรอง</button><button class="btn sec" type="button" id="x-refresh">รีเฟรชข้อมูล</button></div>
+        </div>
+        <div class="slcs">
+          <div class="slc"><h3>DAY NUMBER</h3><div class="pills" id="x-days"></div></div>
+          <div class="slc"><h3>MONTH</h3><div class="pills" id="x-months"></div></div>
+          <div class="slc"><h3>PERIOD</h3><div class="pills wide" id="x-periods"></div></div>
+        </div>
+        <p class="hint" id="x-info"></p>
+        <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="x-xlsx">ดาวน์โหลด Spreadsheet (.xlsx)</button><button class="btn dark" type="button" id="x-png">ดาวน์โหลดรูปภาพ (.png)</button></div>
+      </div>
+      <div class="card"><h2>ตัวอย่างฟอร์ม</h2><div class="preview" id="x-preview"></div></div>
+    </div>
+    <div id="x-dealers" hidden>
+      <div class="card"><h2>นำเข้า / อัปเดตรายชื่อร้าน</h2>
+        <p class="sub">วางจาก Excel ได้เลย บรรทัดละ 1 ร้าน — แบบเต็ม 6 คอลัมน์: <b>BLK · TR · Code · DEALER NAME · DEALER NAME_E · Province</b> หรือแบบย่อ: <b>รหัสร้าน 5 หลัก</b> ตามด้วย <b>ชื่อร้าน</b> — ร้านใหม่ระบบจะสร้าง PIN 6 หลักให้อัตโนมัติ ร้านเดิมจะอัปเดตข้อมูลโดย PIN ไม่เปลี่ยน</p>
+        <textarea id="d-paste" placeholder="04-W&#9;19&#9;25114&#9;ชื่อร้าน&#9;DEALER NAME&#9;จังหวัด"></textarea>
+        <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="d-import">นำเข้า / อัปเดต</button><button class="btn sec" type="button" id="d-gen">สร้าง PIN ให้ร้านที่ยังไม่มี</button><button class="btn sec" type="button" id="d-copy">คัดลอกรายชื่อ + PIN</button><button class="btn sec" type="button" id="d-xlsx">ดาวน์โหลด (.xlsx)</button></div>
+        <p class="hint" id="d-msg"></p></div>
+      <div class="card"><div class="tw"><table id="d-table"><thead><tr><th>BLK</th><th>TR</th><th>Code</th><th>DEALER NAME</th><th>DEALER NAME_E</th><th>Province</th><th>PIN</th><th></th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div id="x-models" hidden>
+      <div class="card"><h2>Model Master (ตัวเลือกในหน้ากรอกข้อมูล)</h2>
+        <p class="sub">วางจาก Excel 4 คอลัมน์: <b>Model name · Model code · Model type · Color code</b> (บรรทัดละ 1 สี) — เมื่อมีข้อมูลนี้ หน้ากรอกข้อมูลจะเป็นตัวเลือกให้ร้านกดเลือก ถ้าเว้นว่างร้านจะพิมพ์เอง</p>
+        <textarea id="m-paste" placeholder="Model name&#9;Model code&#9;Model type&#9;Color code"></textarea>
+        <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="m-save">บันทึกแทนที่ทั้งหมด</button><button class="btn sec" type="button" id="m-load">ดึงรายการปัจจุบันมาแก้ไข</button></div>
+        <p class="hint" id="m-msg"></p></div>
+      <div class="card"><div class="tw"><table id="m-table"><thead><tr><th>Model name</th><th>Model code</th><th>Model type</th><th>Color code</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+/* ===== FORM DOCUMENT: Allocation Quota Approval Form =====
+   One layout model -> PNG (canvas) and .xlsx (built-in writer, no external library) */
+var FD = (function () {
+  'use strict';
+  // column widths in px (A..U) – proportions follow the original form
+  var COLW = [57, 78, 252, 51, 63, 65, 66, 78, 50, 52, 50, 50, 12, 51, 51, 70, 72, 70, 9, 87, 87];
+  var FONT = "Tahoma,'Leelawadee UI','Noto Sans Thai',Thonburi,'Segoe UI',sans-serif";
+  var XFONT = 'Tahoma';
+  var K = {
+    red: 'FF0000', white: 'FFFFFF', black: '000000', yellow: 'FFFFE1', peach: 'FCD5B4', green: 'D8E4BC',
+    pink: 'FFC7CE', dark: '404040', band: 'EDEDED', dred: 'C0504D', purple: '8064A2', lpurple: 'B1A0C7',
+    orange: 'F79646', blue: '4F81BD', lgreen: '9BBB59', slicer: '9DC3E6', sel: '9BB7E0', grey: '808080'
+  };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var SIZES = ['4XL', '3XL', '2XL', 'XL', 'L', 'M', 'S', 'SS'];
+
+  /* ---------- model ---------- */
+  function Doc() { this.rowH = []; this.cells = {}; this.texts = []; this.merges = []; this.mkey = {}; this.overlays = []; }
+  Doc.prototype.addRow = function (h) { this.rowH.push(h); return this.rowH.length - 1; };
+  Doc.prototype.addRows = function (n, h) { var f = this.rowH.length; for (var i = 0; i < n; i++) this.rowH.push(h); return f; };
+  Doc.prototype.c = function (r, c) { var k = r + ',' + c; return this.cells[k] || (this.cells[k] = {}); };
+  Doc.prototype.fill = function (r1, c1, r2, c2, color) { for (var r = r1; r <= r2; r++) for (var c = c1; c <= c2; c++) this.c(r, c).fill = color; };
+  Doc.prototype.merge = function (r1, c1, r2, c2) {
+    if (r1 === r2 && c1 === c2) return; var k = [r1, c1, r2, c2].join(','); if (this.mkey[k]) return; this.mkey[k] = 1; this.merges.push([r1, c1, r2, c2]);
+  };
+  // o: {outer:[style,color], h:[style,color], v:[style,color], vAt:[col,...] (line on the right side of those cols)}
+  Doc.prototype.box = function (r1, c1, r2, c2, o) {
+    var vset = null; if (o.vAt) { vset = {}; o.vAt.forEach(function (c) { vset[c] = 1; }); }
+    for (var r = r1; r <= r2; r++) for (var c = c1; c <= c2; c++) {
+      var x = this.c(r, c);
+      if (o.h) { if (r > r1) x.bt = o.h; if (r < r2) x.bb = o.h; }
+      if (o.v) { if (c > c1 && (!vset || vset[c - 1])) x.bl = o.v; if (c < c2 && (!vset || vset[c])) x.br = o.v; }
+      if (o.outer) { if (r === r1) x.bt = o.outer; if (r === r2) x.bb = o.outer; if (c === c1) x.bl = o.outer; if (c === c2) x.br = o.outer; }
+    }
+  };
+  Doc.prototype.text = function (r1, c1, r2, c2, text, o) {
+    this.merge(r1, c1, r2, c2);
+    var t = { r1: r1, c1: c1, r2: r2, c2: c2, text: text, size: 12, bold: false, color: K.black, align: 'center', valign: 'middle' };
+    if (o) for (var k in o) t[k] = o[k];
+    this.texts.push(t);
+  };
+
+  var MED = ['medium', K.black], THIN = ['thin', K.black], DOT = ['dotted', K.black], WDOT = ['dotted', K.white];
+
+  function fmtDate(d) { return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+
+  /* data: {groups:[{dealerCode,dealerName,modelName,modelCode,colorCode,qty,remark,status}], dealers:[{code,name,qty}], total}
+     opt:  {date:Date, isNew:bool, days:[..], months:[..], periods:[..], periodList:[..], tier:[[..7]]|null} */
+  function build(data, opt) {
+    var d = new Doc(), r, i, c;
+    var date = opt.date || new Date(), Y = date.getFullYear(), M = MON[date.getMonth()];
+    var groups = data.groups || [], dealers = data.dealers || [];
+
+    /* --- title --- */
+    var r0 = d.addRow(40);
+    d.box(r0, 0, r0, 10, { outer: MED });
+    d.text(r0, 0, r0, 7, '● ALLOCATION QUOTA APPROVAL FORM', { size: 21, align: 'left', pad: 6 });
+    if (opt.isNew !== false) d.text(r0, 8, r0, 9, 'NEW', { size: 15, bold: true, color: K.white, badge: K.red });
+    d.text(r0, 11, r0, 14, 'DATE:', { size: 21, align: 'left', pad: 28 });
+    d.fill(r0, 15, r0, 20, K.green);
+    d.text(r0, 15, r0, 20, fmtDate(date), { size: 21, bold: true });
+    d.addRow(12);
+
+    /* --- main table --- */
+    var rh = d.addRow(25);
+    var N = Math.max(19, groups.length + 1);
+    var rd = d.addRows(N, 25), rEnd = rd + N - 1;
+    var HS = { size: 10.5, bold: true, color: K.white };
+    d.fill(rh, 0, rh, 11, K.red); d.fill(rh, 13, rh, 17, K.red);
+    [[0, 0, 'STATUS'], [1, 1, 'DLR CODE'], [2, 3, 'DEALER NAME'], [4, 5, 'MODEL NAME'], [6, 7, 'MODEL CODE'], [8, 9, 'COLOR CODE'], [10, 11, 'QUANTITY'],
+     [13, 13, 'AVG.'], [14, 14, 'STK.'], [15, 15, 'BAL.'], [16, 17, 'REMARK']].forEach(function (h) { d.text(rh, h[0], rh, h[1], h[2], HS); });
+    for (r = rd; r <= rEnd; r++) {
+      var last = r === rEnd;
+      if (last) { d.fill(r, 0, r, 11, K.pink); d.fill(r, 13, r, 17, K.pink); }
+      else { d.fill(r, 1, r, 1, K.yellow); d.fill(r, 6, r, 11, K.yellow); d.fill(r, 16, r, 17, K.yellow); }
+      [[2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [16, 17]].forEach(function (m) { d.merge(r, m[0], r, m[1]); });
+    }
+    d.box(rh, 0, rEnd, 11, { h: DOT, v: THIN, vAt: [0, 1, 3, 5, 7, 9], outer: MED });
+    d.box(rh, 13, rEnd, 17, { h: DOT, v: THIN, vAt: [13, 14, 15], outer: MED });
+    d.box(rh, 0, rh, 11, { v: WDOT, vAt: [0, 1, 3, 5, 7, 9] }); d.box(rh, 13, rh, 17, { v: WDOT, vAt: [13, 14, 15] });
+    for (c = 0; c <= 11; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
+    for (c = 13; c <= 17; c++) { d.c(rh, c).bb = THIN; d.c(rd, c).bt = THIN; }
+    groups.forEach(function (g, k) {
+      var rr = rd + k, T = { size: 11.5 };
+      if (g.status) d.text(rr, 0, rr, 0, g.status, { size: 10 });
+      d.text(rr, 1, rr, 1, g.dealerCode, T);
+      d.text(rr, 2, rr, 3, g.dealerName || '', { size: 11.5, align: 'left' });
+      d.text(rr, 4, rr, 5, g.modelName, T);
+      d.text(rr, 6, rr, 7, g.modelCode, T);
+      d.text(rr, 8, rr, 9, g.colorCode, T);
+      d.text(rr, 10, rr, 11, g.qty, { size: 12, bold: true, num: true });
+      if (g.remark) d.text(rr, 16, rr, 17, g.remark, { size: 10 });
+    });
+    d.text(rEnd, 8, rEnd, 9, 'TOTAL', { size: 11.5, bold: true });
+    d.text(rEnd, 10, rEnd, 11, data.total || 0, { size: 12.5, bold: true, num: true });
+
+    /* --- approval boxes (right) --- */
+    function approval(top, title) {
+      d.fill(top, 19, top, 20, K.peach); d.text(top, 19, top, 20, title, { size: 9.5, bold: true });
+      d.merge(top + 1, 19, top + 4, 20);
+      d.fill(top + 5, 19, top + 5, 20, K.yellow); d.merge(top + 5, 19, top + 5, 20);
+      d.box(top, 19, top + 5, 20, { outer: MED });
+      for (var cc = 19; cc <= 20; cc++) { d.c(top, cc).bb = THIN; d.c(top + 1, cc).bt = THIN; d.c(top + 4, cc).bb = THIN; d.c(top + 5, cc).bt = THIN; }
+    }
+    approval(rh, 'AREA ADVISOR'); approval(rh + 7, 'MCS MANAGER'); approval(rh + 14, 'MCS GENERAL MANAGER');
+
+    /* --- section 2: slicers, KPI box, tier table --- */
+    d.addRow(14);
+    var s = d.addRows(10, 21); d.rowH[s + 1] = 30;
+    approval(s, 'SPN CHECKING');
+    var days = []; for (i = 1; i <= 31; i++) days.push(('0' + i).slice(-2));
+    var months = []; for (i = 1; i <= 12; i++) months.push('M' + ('0' + i).slice(-2));
+    var plist = (opt.periodList || []).slice(0, 24);
+    function slicer(r1, c1, r2, c2, title, items, sel, perRow) {
+      var selSet = {}; (sel || []).forEach(function (x) { selSet[x] = 1; });
+      d.box(r1, c1, r2, c2, { outer: ['thin', K.slicer, 1] });
+      d.text(r1, c1, r1, c2, title, { size: 10.5, bold: true, align: 'left', pad: 8, xlsxOnly: true });
+      for (var k = 0, rr = r1 + 1; k < items.length && rr <= r2; k += perRow, rr++) {
+        var rich = items.slice(k, k + perRow).map(function (it) { return selSet[it] ? { t: '[' + it + ']  ', bold: true, color: '1F4E79' } : { t: it + '  ', color: K.grey }; });
+        d.text(rr, c1, rr, c2, rich.map(function (x) { return x.t; }).join(''), { size: 9.5, align: 'left', pad: 8, rich: rich, xlsxOnly: true });
+      }
+      d.overlays.push({ type: 'slicer', r1: r1, c1: c1, r2: r2, c2: c2, title: title, items: items, sel: selSet, perRow: perRow });
+    }
+    slicer(s, 1, s + 4, 4, 'DAY NUMBER', days, opt.days, 11);
+    slicer(s + 5, 1, s + 9, 3, 'MONTH', months, opt.months, 6);
+    slicer(s, 5, s + 9, 7, 'PERIOD', plist, opt.periods, 3);
+    d.box(s + 1, 8, s + 6, 9, { outer: MED });
+    d.text(s + 1, 8, s + 6, 9, 'Service\nKPI INDEX\n(INCOMING)', { size: 13, bold: true, wrap: true, sub: 2 });
+    d.text(s, 12, s, 17, 'TIER', { size: 9, bold: true });
+    d.fill(s + 1, 10, s + 1, 17, K.dark);
+    var TH = { size: 9, bold: true, color: K.white, wrap: true };
+    d.text(s + 1, 10, s + 1, 10, 'SIZE', TH); d.text(s + 1, 11, s + 1, 11, 'Minimum\nYear Target', { size: 7.5, bold: true, color: K.white, wrap: true });
+    var tcols = [[12, 13], [14, 14], [15, 15], [16, 16], [17, 17]];
+    ['SS', 'S', 'A', 'B', 'C'].forEach(function (t, k) { d.text(s + 1, tcols[k][0], s + 1, tcols[k][1], t, TH); });
+    SIZES.forEach(function (sz, k) {
+      var rr = s + 2 + k; if (k % 2 === 0) d.fill(rr, 10, rr, 17, K.band);
+      d.text(rr, 10, rr, 10, sz, { size: 9.5, bold: true });
+      d.merge(rr, 12, rr, 13);
+      var tv = opt.tier && opt.tier[k];
+      if (tv) {
+        if (tv[0] !== '' && tv[0] != null) d.text(rr, 11, rr, 11, tv[0], { size: 9, align: 'right', num: typeof tv[0] === 'number', fmt: '#,##0' });
+        tcols.forEach(function (tc, j) { var v = tv[j + 1]; if (v !== '' && v != null) d.text(rr, tc[0], rr, tc[1], v, { size: 9, align: 'right', num: typeof v === 'number', fmt: '#,##0' }); });
+      }
+    });
+    d.box(s + 1, 10, s + 9, 17, { outer: THIN, h: ['hair', K.grey] });
+
+    /* --- bottom table --- */
+    d.addRow(10);
+    var b0 = d.addRows(3, 22), b1 = b0 + 1, b2 = b0 + 2;
+    var Mn = Math.max(5, dealers.length), bd = d.addRows(Mn, 25), bEnd = bd + Mn - 1;
+    var GH = { size: 9.5, bold: true, color: K.white };
+    function grp(c1, c2, r1, r2, title, color, o) { d.fill(r1, c1, r2, c2, color); d.text(r1, c1, r2, c2, title, o || GH); d.box(r1, c1, r2, c2, { outer: THIN }); }
+    grp(4, 5, b0, b1, 'DLR YEAR Target', K.dred);
+    grp(6, 11, b0, b0, 'THAI HONDA SALE and QUOTA BALANCE', K.purple);
+    grp(6, 7, b1, b1, 'DEALER CODE', K.lpurple); grp(8, 9, b1, b1, 'TR NO.', K.lpurple); grp(10, 11, b1, b1, 'BLOCK NO.', K.lpurple);
+    grp(13, 14, b0, b1, '1st PM Vs DLS', K.orange);
+    grp(15, 17, b0, b1, 'SERVICE INCOMING', K.blue);
+    grp(19, 20, b0, b1, 'PART ORDER', K.lgreen);
+    var sub = { size: 9.5, bold: true, color: K.white };
+    var labels = { 1: 'DLR CODE', 2: 'DEALER NAME', 3: 'QTY.', 4: String(Y), 5: M, 6: String(Y), 7: M, 8: String(Y), 9: M, 10: String(Y), 11: M,
+      13: String(Y - 2), 14: String(Y - 1), 15: 'Capacity', 16: String(Y - 2), 17: String(Y - 1), 19: String(Y - 2), 20: String(Y - 1) };
+    [[1, 11], [13, 14], [15, 17], [19, 20]].forEach(function (seg) {
+      d.fill(b2, seg[0], b2, seg[1], K.dark);
+      d.box(b2, seg[0], bEnd, seg[1], { h: DOT, v: THIN, outer: MED });
+      d.box(b2, seg[0], b2, seg[1], { v: WDOT });
+      for (var cc = seg[0]; cc <= seg[1]; cc++) { d.c(b2, cc).bb = THIN; d.c(bd, cc).bt = THIN; }
+    });
+    for (c in labels) d.text(b2, +c, b2, +c, labels[c], sub);
+    dealers.forEach(function (dl, k) {
+      var rr = bd + k;
+      d.text(rr, 1, rr, 1, dl.code, { size: 11.5 });
+      d.text(rr, 2, rr, 2, dl.name || '', { size: 11.5, align: 'left' });
+      d.text(rr, 3, rr, 3, dl.qty, { size: 12, bold: true, num: true });
+    });
+
+    /* --- remark boxes --- */
+    var rl = d.addRow(20);
+    d.text(rl, 1, rl, 3, 'Remark Kadai and Action', { size: 10, color: K.red, align: 'left', pad: 3 });
+    var rb = d.addRows(4, 21);
+    d.box(rb, 1, rb + 3, 3, { outer: MED, h: DOT, v: THIN, vAt: [1] });
+    d.box(rb, 5, rb + 3, 20, { outer: MED, h: DOT });
+    for (r = rb; r <= rb + 3; r++) { d.merge(r, 2, r, 3); d.merge(r, 5, r, 20); }
+    d.addRow(6);
+    return d;
+  }
+
+  /* ---------- canvas renderer (PNG) ---------- */
+  function rr(ctx, x, y, w, h, rad) { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); }
+  function render(doc, scale) {
+    scale = scale || 2; var PAD = 14, X = [PAD], Y = [PAD], i;
+    for (i = 0; i < COLW.length; i++) X.push(X[i] + COLW[i]);
+    for (i = 0; i < doc.rowH.length; i++) Y.push(Y[i] + doc.rowH[i]);
+    var W = X[X.length - 1] + PAD, H = Y[Y.length - 1] + PAD;
+    var cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+    var ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    var k, p, cell;
+    for (k in doc.cells) { cell = doc.cells[k]; if (!cell.fill) continue; p = k.split(','); ctx.fillStyle = '#' + cell.fill; ctx.fillRect(X[+p[1]], Y[+p[0]], COLW[+p[1]], doc.rowH[+p[0]]); }
+    // borders: weak styles first, strong last
+    [['hair', 'dotted'], ['thin'], ['medium']].forEach(function (pass) {
+      for (var k in doc.cells) {
+        var cell = doc.cells[k], p = k.split(','), r = +p[0], c = +p[1], x = X[c], y = Y[r], w = COLW[c], h = doc.rowH[r];
+        [['bt', x, y, x + w, y], ['bb', x, y + h, x + w, y + h], ['bl', x, y, x, y + h], ['br', x + w, y, x + w, y + h]].forEach(function (sd) {
+          var b = cell[sd[0]]; if (!b || b[2] || pass.indexOf(b[0]) < 0) return;
+          ctx.strokeStyle = '#' + b[1]; ctx.lineWidth = b[0] === 'medium' ? 2 : (b[0] === 'hair' ? 0.6 : 1);
+          ctx.setLineDash(b[0] === 'dotted' ? [2, 2] : (b[0] === 'hair' ? [1, 1.5] : []));
+          ctx.lineCap = b[0] === 'medium' ? 'square' : 'butt';
+          ctx.beginPath(); ctx.moveTo(sd[1], sd[2]); ctx.lineTo(sd[3], sd[4]); ctx.stroke();
+        });
+      }
+    });
+    ctx.setLineDash([]);
+    doc.texts.forEach(function (t) {
+      if (t.xlsxOnly) return;
+      var x = X[t.c1], y = Y[t.r1], w = X[t.c2 + 1] - x, h = Y[t.r2 + 1] - y;
+      if (t.badge) { ctx.fillStyle = '#' + t.badge; rr(ctx, x + 2, y + 6, w - 4, h - 12, 5); ctx.fill(); }
+      var pad = t.pad != null ? t.pad : 4, size = t.size, wt = t.bold ? 'bold ' : '';
+      var lines = String(t.text).split('\n'), maxW = w - pad - 4;
+      ctx.font = wt + size + 'px ' + FONT;
+      var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+      if (widest > maxW) { size = Math.max(size * 0.62, size * maxW / widest); ctx.font = wt + size + 'px ' + FONT; }
+      lines = lines.map(function (l) { if (ctx.measureText(l).width <= maxW) return l; while (l.length > 1 && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1); return l + '…'; });
+      var lh = size * 1.28, ty = y + h / 2 - (lines.length - 1) * lh / 2;
+      ctx.textBaseline = 'middle'; ctx.textAlign = t.align;
+      var tx = t.align === 'left' ? x + pad : (t.align === 'right' ? x + w - pad : x + w / 2);
+      lines.forEach(function (l, i) {
+        var sub = t.sub === i; ctx.fillStyle = '#' + (sub ? K.grey : t.color);
+        ctx.font = (sub ? '' : wt) + (sub ? size * 0.62 : size) + 'px ' + FONT;
+        ctx.fillText(l, tx, ty + i * lh + 0.5);
+      });
+    });
+    doc.overlays.forEach(function (o) {
+      if (o.type !== 'slicer') return;
+      var x = X[o.c1] + 3, y = Y[o.r1] + 3, w = X[o.c2 + 1] - X[o.c1] - 6, h = Y[o.r2 + 1] - Y[o.r1] - 6;
+      ctx.strokeStyle = '#' + K.slicer; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w, h);
+      ctx.fillStyle = '#000'; ctx.font = 'bold 10.5px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(o.title, x + 8, y + 12);
+      // small slicer icons (multi-select + clear filter)
+      var ix = x + w - 40, iy = y + 7; ctx.strokeStyle = '#7F7F7F'; ctx.lineWidth = 1;
+      for (var q = 0; q < 3; q++) { ctx.beginPath(); ctx.moveTo(ix + 4, iy + q * 4 + 1); ctx.lineTo(ix + 12, iy + q * 4 + 1); ctx.stroke(); ctx.strokeRect(ix, iy + q * 4 - 0.5, 2, 2); }
+      ctx.beginPath(); ctx.moveTo(ix + 22, iy); ctx.lineTo(ix + 32, iy); ctx.lineTo(ix + 28.5, iy + 5); ctx.lineTo(ix + 28.5, iy + 10); ctx.lineTo(ix + 25.5, iy + 8); ctx.lineTo(ix + 25.5, iy + 5); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = '#C00000'; ctx.beginPath(); ctx.moveTo(ix + 29, iy + 6); ctx.lineTo(ix + 34, iy + 11); ctx.moveTo(ix + 34, iy + 6); ctx.lineTo(ix + 29, iy + 11); ctx.stroke();
+      var gap = 4, top = y + 24, ph = 15, pw = (w - 16 - gap * (o.perRow - 1)) / o.perRow, rowsFit = Math.floor((h - 26) / (ph + 3));
+      o.items.forEach(function (it, i) {
+        var row = Math.floor(i / o.perRow), col = i % o.perRow; if (row >= rowsFit) return;
+        var px = x + 8 + col * (pw + gap), py = top + row * (ph + 3);
+        rr(ctx, px, py, pw, ph, 4); ctx.fillStyle = o.sel[it] ? '#' + K.sel : '#fff'; ctx.fill(); ctx.strokeStyle = o.sel[it] ? '#5B7FBF' : '#A6A6A6'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#000'; ctx.font = '9.5px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(it, px + pw / 2, py + ph / 2 + 0.5);
+      });
+    });
+    return cv;
+  }
+
+  /* ---------- xlsx writer (pure JS, stored zip) ---------- */
+  function esc(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function colName(c) { var s = ''; c++; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+  var CRC = (function () { var t = [], n, c, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0, now = new Date();
+    var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, time, true); lh.setUint16(12, date, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, time, true); ch.setUint16(14, date, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    var csize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, offset, true);
+    var all = parts.concat(central, [new Uint8Array(e.buffer)]), total = all.reduce(function (a, b) { return a + b.length; }, 0), out = new Uint8Array(total), pos = 0;
+    all.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    return out;
+  }
+
+  /* sheets: [{name, colW:[px], rows:[{h:px, cells:{c:{v,num,rich,style}}}], merges:[[r1,c1,r2,c2]], grid:bool, freeze:bool, filter:'A1:K1', landscape:bool}] */
+  function xlsx(sheets) {
+    var fonts = ['<font><sz val="10"/><name val="' + XFONT + '"/><family val="2"/></font>'], fontIx = {};
+    var fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], fillIx = {};
+    var borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], borderIx = {};
+    var xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], xfIx = {};
+    var fmts = [], fmtIx = {};
+    function reg(list, ix, xml) { if (ix[xml] == null) { ix[xml] = list.length; list.push(xml); } return ix[xml]; }
+    function fontXml(f) { return '<font>' + (f.b ? '<b/>' : '') + '<sz val="' + (f.sz || 10) + '"/><color rgb="FF' + (f.color || '000000') + '"/><name val="' + XFONT + '"/><family val="2"/></font>'; }
+    function side(tag, b) { return b ? '<' + tag + ' style="' + b[0] + '"><color rgb="FF' + b[1] + '"/></' + tag + '>' : '<' + tag + '/>'; }
+    function styleId(st) {
+      if (!st) return 0;
+      var f = st.font ? reg(fonts, fontIx, fontXml(st.font)) : 0;
+      var fl = st.fill ? reg(fills, fillIx, '<fill><patternFill patternType="solid"><fgColor rgb="FF' + st.fill + '"/><bgColor indexed="64"/></patternFill></fill>') : 0;
+      var b = st.border || {}, bd = (b.l || b.r || b.t || b.b) ? reg(borders, borderIx, '<border>' + side('left', b.l) + side('right', b.r) + side('top', b.t) + side('bottom', b.b) + '<diagonal/></border>') : 0;
+      var nf = 0; if (st.fmt) { if (fmtIx[st.fmt] == null) { fmtIx[st.fmt] = 164 + fmts.length; fmts.push(st.fmt); } nf = fmtIx[st.fmt]; }
+      var a = st.align, al = a ? '<alignment' + (a.h ? ' horizontal="' + a.h + '"' : '') + ' vertical="' + (a.v || 'center') + '"' + (a.wrap ? ' wrapText="1"' : '') + (a.shrink && !a.wrap ? ' shrinkToFit="1"' : '') + (a.indent ? ' indent="' + a.indent + '"' : '') + '/>' : '';
+      var xml = '<xf numFmtId="' + nf + '" fontId="' + f + '" fillId="' + fl + '" borderId="' + bd + '" xfId="0"' + (nf ? ' applyNumberFormat="1"' : '') + (f ? ' applyFont="1"' : '') + (fl ? ' applyFill="1"' : '') + (bd ? ' applyBorder="1"' : '') + (al ? ' applyAlignment="1">' + al + '</xf>' : '/>');
+      return reg(xfs, xfIx, xml);
+    }
+    var NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', HDR = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    var files = [], sheetXml = sheets.map(function (sh) {
+      var x = HDR + '<worksheet ' + NS + '><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView ' + (sh.grid ? '' : 'showGridLines="0" ') + 'workbookViewId="0">' +
+        (sh.freeze ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>';
+      sh.colW.forEach(function (w, i) { x += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.max(0.8, (w - 5) / 7).toFixed(2) + '" customWidth="1"/>'; });
+      x += '</cols><sheetData>';
+      sh.rows.forEach(function (row, r) {
+        var cs = Object.keys(row.cells).map(Number).sort(function (a, b) { return a - b; });
+        x += '<row r="' + (r + 1) + '"' + (row.h ? ' ht="' + (row.h * 0.75).toFixed(2) + '" customHeight="1"' : '') + '>';
+        cs.forEach(function (c) {
+          var cell = row.cells[c], ref = colName(c) + (r + 1), s = styleId(cell.style), sa = s ? ' s="' + s + '"' : '';
+          if (cell.v == null || cell.v === '') { x += '<c r="' + ref + '"' + sa + '/>'; return; }
+          if (cell.num && isFinite(cell.v)) { x += '<c r="' + ref + '"' + sa + '><v>' + Number(cell.v) + '</v></c>'; return; }
+          var body = cell.rich ? cell.rich.map(function (run) { return '<r><rPr>' + (run.bold ? '<b/>' : '') + '<sz val="' + (run.sz || 8) + '"/><color rgb="FF' + (run.color || '000000') + '"/><rFont val="' + XFONT + '"/><family val="2"/></rPr><t xml:space="preserve">' + esc(run.t) + '</t></r>'; }).join('')
+            : '<t xml:space="preserve">' + esc(cell.v) + '</t>';
+          x += '<c r="' + ref + '"' + sa + ' t="inlineStr"><is>' + body + '</is></c>';
+        });
+        x += '</row>';
+      });
+      x += '</sheetData>';
+      if (sh.filter) x += '<autoFilter ref="' + sh.filter + '"/>';
+      if (sh.merges && sh.merges.length) x += '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + colName(m[1]) + (m[0] + 1) + ':' + colName(m[3]) + (m[2] + 1) + '"/>'; }).join('') + '</mergeCells>';
+      x += '<pageMargins left="0.3" right="0.3" top="0.35" bottom="0.35" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="' + (sh.landscape === false ? 'portrait' : 'landscape') + '" fitToWidth="1" fitToHeight="' + (sh.fitH === 0 ? 0 : 1) + '"/></worksheet>';
+      return x;
+    });
+    var styles = HDR + '<styleSheet ' + NS + '>' + (fmts.length ? '<numFmts count="' + fmts.length + '">' + fmts.map(function (f, i) { return '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + esc(f) + '"/>'; }).join('') + '</numFmts>' : '') +
+      '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="' + fills.length + '">' + fills.join('') + '</fills><borders count="' + borders.length + '">' + borders.join('') + '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    files.push({ name: '[Content_Types].xml', data: HDR + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' });
+    files.push({ name: '_rels/.rels', data: HDR + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>' });
+    files.push({ name: 'xl/workbook.xml', data: HDR + '<workbook ' + NS + ' xmlns:r="' + R + '"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="15000"/></bookViews><sheets>' +
+      sheets.map(function (s, i) { return '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>' });
+    files.push({ name: 'xl/_rels/workbook.xml.rels', data: HDR + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>' });
+    files.push({ name: 'xl/styles.xml', data: styles });
+    sheetXml.forEach(function (x, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: x }); });
+    return zip(files);
+  }
+
+  // form model -> sheet description
+  function docToSheet(doc, name) {
+    var owner = {}, badge = {};
+    doc.texts.forEach(function (t) { owner[t.r1 + ',' + t.c1] = t; if (t.badge) for (var r = t.r1; r <= t.r2; r++) for (var c = t.c1; c <= t.c2; c++) badge[r + ',' + c] = t.badge; });
+    var rows = doc.rowH.map(function (h, r) {
+      var cells = {};
+      for (var c = 0; c < COLW.length; c++) {
+        var k = r + ',' + c, g = doc.cells[k], t = owner[k]; if (!g && !t && !badge[k]) continue;
+        var st = {}, cell = {};
+        if (g) { if (g.fill) st.fill = g.fill; if (g.bt || g.bb || g.bl || g.br) st.border = { t: g.bt, b: g.bb, l: g.bl, r: g.br }; }
+        if (badge[k]) st.fill = badge[k];
+        if (t) {
+          st.font = { sz: Math.round(t.size * 0.75 * 2) / 2, b: t.bold, color: t.color };
+          st.align = { h: t.align, v: 'center', wrap: !!t.wrap || String(t.text).indexOf('\n') >= 0, shrink: true, indent: t.align === 'left' && t.pad > 5 ? 1 : 0 };
+          if (t.fmt) st.fmt = t.fmt;
+          cell.v = t.text; cell.num = !!t.num;
+          if (t.rich) cell.rich = t.rich.map(function (x) { return { t: x.t, bold: x.bold, color: x.color, sz: st.font.sz }; });
+        }
+        cell.style = st; cells[c] = cell;
+      }
+      return { h: h, cells: cells };
+    });
+    return { name: name, colW: COLW, rows: rows, merges: doc.merges, grid: false, landscape: true };
+  }
+
+  // flat table -> sheet description. cols: [{title, w, key, align, date, num}]
+  function tableSheet(name, cols, items) {
+    var B = ['thin', 'BFBFBF'], bd = { t: B, b: B, l: B, r: B };
+    var rows = [{ h: 24, cells: {} }];
+    cols.forEach(function (col, c) { rows[0].cells[c] = { v: col.title, style: { font: { sz: 9.5, b: true, color: K.white }, fill: 'C00000', border: bd, align: { h: 'center', wrap: true } } }; });
+    items.forEach(function (it) {
+      var row = { h: 20, cells: {} };
+      cols.forEach(function (col, c) {
+        var v = it[col.key], cell = { style: { font: { sz: 9.5 }, border: bd, align: { h: col.align || 'center' } } };
+        if (col.date && v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v); if (m) { cell.v = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000); cell.num = true; cell.style.fmt = 'dd/mm/yyyy'; } else cell.v = v; }
+        else if (col.num) { cell.v = v; cell.num = true; }
+        else cell.v = v == null ? '' : String(v);
+        row.cells[c] = cell;
+      });
+      rows.push(row);
+    });
+    return { name: name, colW: cols.map(function (c) { return c.w; }), rows: rows, merges: [], grid: true, freeze: true, fitH: 0, filter: 'A1:' + colName(cols.length - 1) + '1' };
+  }
+
+  return { build: build, render: render, xlsx: xlsx, docToSheet: docToSheet, tableSheet: tableSheet, fmtDate: fmtDate, COLW: COLW };
+})();
+
+</script>
+<script>
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.2 ===== */
+(function () {
+  'use strict';
+  var CFG = { API_URL: '', TIER: null };
+  if (window.HBK_CONFIG) for (var ck in window.HBK_CONFIG) CFG[ck] = window.HBK_CONFIG[ck];
+  var PAGE = document.body.getAttribute('data-page') || 'entry';
+  var DEMO = !CFG.API_URL;
+  var FIELDS = ['modelName', 'modelCode', 'modelType', 'colorCode'];
+  var FLABEL = { modelName: 'Model name', modelCode: 'Model code', modelType: 'Model type', colorCode: 'Color code' };
+  var PAYTXT = { CASH: 'สด', FINANCE: 'ผ่อน' }, CONTXT = { PASSED: 'สัญญาผ่าน', PENDING: 'ยังไม่ได้ทำสัญญา' };
+
+  /* ---------- helpers ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag), k;
+    if (attrs) for (k in attrs) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || ''); }
+  function uniq(a) { var s = {}, o = []; a.forEach(function (x) { if (x !== '' && x != null && !s[x]) { s[x] = 1; o.push(x); } }); return o; }
+  var mem = {};
+  var store = {
+    get: function (k) { try { var v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch (e) {} return mem[k] === undefined ? null : mem[k]; },
+    set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var toastT;
+  function toast(msg, bad) { var t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(function () { t.className = ''; }, bad ? 4500 : 2600); }
+  function busy(btn, on, label) { if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'กำลังทำงาน…'; btn.disabled = true; } else { btn.textContent = btn.dataset.l || btn.textContent; btn.disabled = false; } }
+  // ปุ่มที่ต้องกดยืนยันครั้งที่สอง (ใช้แทน confirm)
+  function confirmBtn(btn, label, fn) {
+    if (btn.dataset.arm === '1') { btn.dataset.arm = ''; btn.textContent = btn.dataset.l0; fn(); return; }
+    btn.dataset.l0 = btn.textContent; btn.dataset.arm = '1'; btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.arm === '1') { btn.dataset.arm = ''; btn.textContent = btn.dataset.l0; } }, 3500);
+  }
+  function download(blob, name) {
+    var a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  }
+  function fail(code, msg) { var e = new Error(msg); e.code = code; return e; }
+
+  /* ---------- API: remote (Google Apps Script) ---------- */
+  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: { days: {}, months: {}, periods: {} } };
+  function remoteApi() {
+    function call(action, payload) {
+      var body = { action: action, token: S.session ? S.session.token : '' }, k;
+      if (payload) for (k in payload) body[k] = payload[k];
+      return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+        .then(function (r) { if (!r.ok) throw fail('NET', 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + r.status + ')'); return r.json(); },
+              function () { throw fail('NET', 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่'); })
+        .then(function (j) { if (!j.ok) throw fail(j.code, j.error || 'เกิดข้อผิดพลาด'); return j.data; });
+    }
+    return {
+      login: function (code, pin) { return call('login', { code: code, pin: pin }); },
+      adminLogin: function (pin) { return call('adminLogin', { pin: pin }); },
+      getModels: function () { return call('getModels'); },
+      listBookings: function () { return call('listBookings'); },
+      saveBooking: function (b, qty) { return call('saveBooking', { booking: b, qty: qty }); },
+      deleteBooking: function (id) { return call('deleteBooking', { id: id }); },
+      listDealers: function () { return call('listDealers'); },
+      upsertDealers: function (rows) { return call('upsertDealers', { rows: rows }); },
+      genPins: function (mode) { return call('genPins', { mode: mode }); },
+      saveModels: function (rows) { return call('saveModels', { rows: rows }); }
+    };
+  }
+
+  /* ---------- API: local demo (ข้อมูลตัวอย่าง เก็บในเครื่อง) ---------- */
+  var DEMO_ADMIN = '999999';
+  function localApi() {
+    var KEY = 'hbk_demo_db_v1';
+    function db() {
+      var d = store.get(KEY);
+      if (!d) {
+        d = { dealers: [{ code: '78001', name: 'ร้านตัวอย่าง A (Demo)', pin: '123456', active: true }, { code: '78002', name: 'ร้านตัวอย่าง B (Demo)', pin: '654321', active: true }], bookings: [], models: [] };
+        [['PCX160', 'SAMPLE-PCX', 'STD', 'BLACK'], ['PCX160', 'SAMPLE-PCX', 'STD', 'WHITE'], ['PCX160', 'SAMPLE-PCX', 'ABS', 'RED'], ['CLICK160', 'SAMPLE-CLK', 'STD', 'BLUE'], ['CLICK160', 'SAMPLE-CLK', 'ABS', 'BLACK'], ['ADV160', 'SAMPLE-ADV', 'ABS', 'GREY'], ['ADV160', 'SAMPLE-ADV', 'ABS', 'RED']]
+          .forEach(function (m) { d.models.push({ modelName: m[0], modelCode: m[1], modelType: m[2], colorCode: m[3] }); });
+        store.set(KEY, d);
+      }
+      return d;
+    }
+    function P(fn) { return new Promise(function (res, rej) { setTimeout(function () { try { res(fn()); } catch (e) { rej(e); } }, 120); }); }
+    function me() { var s = S.session; if (!s || s.exp < Date.now()) throw fail('AUTH', 'กรุณาเข้าสู่ระบบใหม่'); return s; }
+    function rnd(n) { var a = new Uint32Array(n), s = ''; (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < n; i++) s += a[i] % 10; return s; }
+    function newPin(d) { for (;;) { var p = rnd(6), dup = d.dealers.some(function (x) { return x.pin === p; }); if (!dup && !/^(\d)\1{5}$/.test(p)) return p; } }
+    function uid() { return 'b' + Date.now().toString(36) + rnd(6); }
+    return {
+      login: function (code, pin) { return P(function () { var d = db().dealers.filter(function (x) { return x.code === code && x.pin === pin; })[0]; if (!d) throw fail('BAD_LOGIN', 'รหัสร้านหรือ PIN ไม่ถูกต้อง'); return { token: 'demo', role: 'dealer', code: d.code, name: d.name, exp: Date.now() + 12 * 3600000 }; }); },
+      adminLogin: function (pin) { return P(function () { if (pin !== DEMO_ADMIN) throw fail('BAD_LOGIN', 'PIN ผู้จัดไม่ถูกต้อง'); return { token: 'demo', role: 'admin', code: 'ADMIN', name: 'ผู้จัด', exp: Date.now() + 12 * 3600000 }; }); },
+      getModels: function () { return P(function () { me(); return db().models; }); },
+      listBookings: function () { return P(function () { var s = me(); return db().bookings.filter(function (b) { return s.role === 'admin' || b.dealerCode === s.code; }); }); },
+      saveBooking: function (b, qty) {
+        return P(function () {
+          var s = me(), d = db(), now = new Date().toISOString(), i;
+          if (b.id) { d.bookings.forEach(function (x) { if (x.id === b.id) FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { x[k] = b[k]; }); }); store.set(KEY, d); return { saved: 1 }; }
+          for (i = 0; i < qty; i++) { var n = { id: uid() + i, createdAt: now, dealerCode: s.code, dealerName: s.name }; FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { n[k] = b[k]; }); d.bookings.push(n); }
+          store.set(KEY, d); return { saved: qty };
+        });
+      },
+      deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
+      listDealers: function () { return P(function () { me(); return db().dealers; }); },
+      upsertDealers: function (rows) {
+        return P(function () {
+          me(); var d = db(), added = 0;
+          rows.forEach(function (r) { var x = d.dealers.filter(function (y) { return y.code === r.code; })[0]; if (!x) { x = { code: r.code, name: r.name, pin: newPin(d), active: true }; d.dealers.push(x); added++; } else if (r.name) x.name = r.name; ['nameE', 'province', 'blk', 'tr'].forEach(function (k) { if (r[k]) x[k] = r[k]; }); });
+          store.set(KEY, d); return { count: rows.length, added: added, dealers: d.dealers };
+        });
+      },
+      genPins: function (mode) { return P(function () { me(); var d = db(), n = 0; d.dealers.forEach(function (x) { if (mode === 'all' || (mode === 'missing' && !x.pin) || mode === x.code) { x.pin = newPin(d); n++; } }); store.set(KEY, d); return { changed: n, dealers: d.dealers }; }); },
+      saveModels: function (rows) { return P(function () { me(); var d = db(); d.models = rows; store.set(KEY, d); return rows; }); }
+    };
+  }
+  var api = DEMO ? localApi() : remoteApi();
+  function onErr(e) { if (e && e.code === 'AUTH') { logout(); toast(e.message, true); return; } toast((e && e.message) || 'เกิดข้อผิดพลาด', true); }
+
+  /* ---------- session / routing ---------- */
+  var SKEY = 'hbk_session_v1';
+  function logout() { S.session = null; S.bookings = []; S.editing = null; store.del(SKEY); show('login'); }
+  function isAdmin() { return S.session && S.session.role === 'admin'; }
+  function dealerInfo(code) { for (var i = 0; i < S.dealers.length; i++) if (S.dealers[i].code === code) return S.dealers[i]; return {}; }
+  function show(view) {
+    if (view === 'export' && !isAdmin()) view = 'summary';
+    if (view === 'form' && isAdmin() && !S.editing) view = 'summary';
+    S.view = view;
+    ['login', 'form', 'summary', 'export'].forEach(function (v) { $('#v-' + v).hidden = v !== view; });
+    var logged = !!S.session; $('#chip').hidden = !logged; $('#nav').hidden = !logged;
+    if (logged) {
+      $('#who').textContent = isAdmin() ? 'ผู้จัด (Organizer)' : S.session.code + ' · ' + S.session.name;
+      var nav = $('#nav'); nav.textContent = '';
+      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
+        nav.appendChild(el('button', { type: 'button', class: n[0] === view ? 'on' : '', text: n[1], onclick: function () { S.editing = null; show(n[0]); } }));
+      });
+    }
+    if (view === 'login') renderLogin(); else if (view === 'form') renderForm(); else if (view === 'summary') renderSummary(); else if (view === 'export') renderExport();
+    window.scrollTo(0, 0);
+  }
+  function home() { return isAdmin() ? (PAGE === 'export' ? 'export' : 'summary') : (PAGE === 'entry' ? 'form' : 'summary'); }
+  function loadData() {
+    return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; S.loadedAt = new Date(); });
+  }
+
+  /* ---------- หน้า 1: login ---------- */
+  var loginMode = PAGE === 'export' ? 'admin' : 'dealer';
+  function renderLogin() {
+    $$('#login-tabs button').forEach(function (b) { b.className = b.dataset.m === loginMode ? 'on' : ''; });
+    $('#lg-dealer').hidden = loginMode !== 'dealer'; $('#lg-admin').hidden = loginMode !== 'admin'; $('#lg-err').textContent = '';
+    var d = $('#lg-demo'); d.hidden = !DEMO;
+    if (DEMO) d.textContent = loginMode === 'dealer' ? 'โหมดทดลอง: รหัสร้าน 78001 · PIN 123456 (หรือ 78002 · 654321)' : 'โหมดทดลอง: PIN ผู้จัด ' + DEMO_ADMIN;
+  }
+  $$('#login-tabs button').forEach(function (b) { b.addEventListener('click', function () { loginMode = b.dataset.m; renderLogin(); }); });
+  ['#lg-code', '#lg-pin', '#lg-apin'].forEach(function (s) { $(s).addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); }); });
+  $('#login-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var err = $('#lg-err'), btn = $('#lg-btn'), p; err.textContent = '';
+    if (loginMode === 'dealer') {
+      var code = $('#lg-code').value.trim(), pin = $('#lg-pin').value.trim();
+      if (!/^\d{5}$/.test(code)) { err.textContent = 'กรุณากรอกรหัสร้านเป็นตัวเลข 5 หลัก'; $('#lg-code').focus(); return; }
+      if (!/^\d{6}$/.test(pin)) { err.textContent = 'กรุณากรอก PIN 6 หลัก'; $('#lg-pin').focus(); return; }
+      p = api.login(code, pin);
+    } else {
+      var ap = $('#lg-apin').value.trim(); if (!ap) { err.textContent = 'กรุณากรอก PIN ผู้จัด'; return; }
+      p = api.adminLogin(ap);
+    }
+    busy(btn, true, 'กำลังตรวจสอบ…');
+    p.then(function (s) { S.session = s; store.set(SKEY, s); $('#lg-pin').value = ''; $('#lg-apin').value = ''; return loadData(); })
+      .then(function () { busy(btn, false); show(home()); })
+      .catch(function (e) { busy(btn, false); if (S.session && e.code !== 'BAD_LOGIN' && e.code !== 'LOCKED') { S.session = null; store.del(SKEY); } err.textContent = e.message || 'เข้าสู่ระบบไม่สำเร็จ'; });
+  });
+  $('#logout').addEventListener('click', logout);
+
+  /* ---------- หน้า 2: form ---------- */
+  function blankF() { return { modelName: '', modelCode: '', modelType: '', colorCode: '', bookDate: ymd(new Date()), pickupDate: '', payType: '', contract: '' }; }
+  function modelOptions(field) {
+    var idx = FIELDS.indexOf(field);
+    var rows = S.models.filter(function (m) { for (var i = 0; i < idx; i++) if (m[FIELDS[i]] !== S.F[FIELDS[i]]) return false; return true; });
+    return uniq(rows.map(function (m) { return m[field]; }));
+  }
+  function renderModelFields() {
+    var box = $('#f-model'), master = S.models.length > 0; box.textContent = '';
+    FIELDS.forEach(function (f, idx) {
+      var input, wrap = el('div', { class: 'fld' }, [el('label', { for: 'f-' + f, text: FLABEL[f] })]);
+      if (master) {
+        var opts = modelOptions(f);
+        if (S.F[f] && opts.indexOf(S.F[f]) < 0) opts.unshift(S.F[f]); // ค่าเดิมตอนแก้ไขที่ไม่อยู่ใน master
+        if (!S.F[f] && opts.length === 1 && (idx === 0 || S.F[FIELDS[idx - 1]])) S.F[f] = opts[0];
+        input = el('select', { id: 'f-' + f }, [el('option', { value: '', text: idx > 0 && !S.F[FIELDS[idx - 1]] ? '— เลือก ' + FLABEL[FIELDS[idx - 1]] + ' ก่อน —' : '— เลือก —' })]);
+        opts.forEach(function (o) { input.appendChild(el('option', { value: o, text: o })); });
+        input.value = S.F[f] || '';
+        input.addEventListener('change', function () { S.F[f] = input.value; for (var i = idx + 1; i < FIELDS.length; i++) S.F[FIELDS[i]] = ''; renderModelFields(); var nx = $('#f-' + FIELDS[idx + 1]); if (nx) nx.focus(); });
+      } else {
+        var dl = el('datalist', { id: 'dl-' + f });
+        uniq(S.bookings.map(function (b) { return b[f]; })).slice(0, 60).forEach(function (o) { dl.appendChild(el('option', { value: o })); });
+        input = el('input', { id: 'f-' + f, type: 'text', list: 'dl-' + f, maxlength: 60, autocomplete: 'off', autocapitalize: 'characters' });
+        input.value = S.F[f] || '';
+        input.addEventListener('input', function () { S.F[f] = input.value; });
+        wrap.appendChild(dl);
+      }
+      wrap.appendChild(input); box.appendChild(wrap);
+    });
+  }
+  function syncSeg() {
+    $$('#f-pay label').forEach(function (l) { var i = $('input', l); i.checked = i.value === S.F.payType; l.className = i.checked ? 'on' : ''; });
+    $$('#f-con label').forEach(function (l) { var i = $('input', l); i.checked = i.value === S.F.contract; l.className = i.checked ? 'on' : ''; });
+    $('#f-conbox').hidden = S.F.payType !== 'FINANCE';
+  }
+  function renderForm() {
+    if (S.editing) { var b = S.editing; S.F = { id: b.id }; FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { S.F[k] = b[k] || ''; }); }
+    else if (!S.F || S.F.id || !S.F.bookDate) S.F = blankF();
+    $('#f-title').textContent = S.editing ? 'แก้ไขรายการจอง' : 'บันทึกยอดจอง';
+    $('#f-sub').textContent = S.editing ? 'ร้าน ' + S.editing.dealerCode + ' · ' + (S.editing.dealerName || '') : 'ร้าน ' + S.session.code + ' · ' + S.session.name + ' — กรอก 1 รายการต่อ 1 คัน (หรือระบุจำนวนคันถ้าข้อมูลเหมือนกัน)';
+    $('#f-save').textContent = S.editing ? 'บันทึกการแก้ไข' : 'บันทึกยอดจอง';
+    $('#f-cancel').hidden = !S.editing; $('#f-qtybox').hidden = !!S.editing; $('#f-err').textContent = '';
+    $('#f-book').value = S.F.bookDate || ''; $('#f-pick').value = S.F.pickupDate || ''; $('#f-pick').min = S.F.bookDate || '';
+    renderModelFields(); syncSeg(); renderRecent();
+  }
+  function payCell(b) {
+    var kids = [el('span', { class: 'tag ' + (b.payType === 'FINANCE' ? 'fin' : 'cash'), text: PAYTXT[b.payType] || b.payType })];
+    return kids;
+  }
+  function conCell(b) { return b.payType === 'FINANCE' ? [el('span', { class: 'tag ' + (b.contract === 'PASSED' ? 'ok' : 'wait'), text: CONTXT[b.contract] || '-' })] : ['–']; }
+  function renderRecent() {
+    var box = $('#f-recent'); box.textContent = '';
+    var mine = S.bookings.slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0, 5);
+    if (!mine.length) { box.appendChild(el('div', { class: 'empty', text: 'ยังไม่มีรายการ' })); return; }
+    var tb = el('tbody');
+    mine.forEach(function (b) {
+      tb.appendChild(el('tr', null, [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b))]));
+    });
+    box.appendChild(el('div', { class: 'tw' }, [el('table', null, [el('thead', null, [el('tr', null, ['Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'วันที่นัดรับรถ', 'สด/ผ่อน', 'สัญญา'].map(function (t) { return el('th', { text: t }); }))]), tb])]));
+  }
+  $('#f-book').addEventListener('change', function (e) { S.F.bookDate = e.target.value; $('#f-pick').min = e.target.value; });
+  $('#f-pick').addEventListener('change', function (e) { S.F.pickupDate = e.target.value; });
+  $$('#f-pay input').forEach(function (i) { i.addEventListener('change', function () { S.F.payType = i.value; if (i.value !== 'FINANCE') S.F.contract = ''; syncSeg(); }); });
+  $$('#f-con input').forEach(function (i) { i.addEventListener('change', function () { S.F.contract = i.value; syncSeg(); }); });
+  function qtyVal() { var n = Math.floor(Number($('#f-qty').value) || 1); return Math.min(50, Math.max(1, n)); }
+  $('#q-minus').addEventListener('click', function () { $('#f-qty').value = Math.max(1, qtyVal() - 1); });
+  $('#q-plus').addEventListener('click', function () { $('#f-qty').value = Math.min(50, qtyVal() + 1); });
+  $('#f-cancel').addEventListener('click', function () { S.editing = null; S.F = blankF(); show('summary'); });
+  $('#f-toSummary').addEventListener('click', function () { S.editing = null; show('summary'); });
+  $('#bk-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var F = S.F, err = $('#f-err'), btn = $('#f-save'), i; err.textContent = '';
+    F.bookDate = $('#f-book').value; F.pickupDate = $('#f-pick').value;
+    F.modelName = String(F.modelName || '').trim(); F.modelType = String(F.modelType || '').trim();
+    F.modelCode = String(F.modelCode || '').trim().toUpperCase(); F.colorCode = String(F.colorCode || '').trim().toUpperCase();
+    for (i = 0; i < FIELDS.length; i++) if (!F[FIELDS[i]]) { err.textContent = 'กรุณาระบุ ' + FLABEL[FIELDS[i]]; var x = $('#f-' + FIELDS[i]); if (x) x.focus(); return; }
+    if (!F.bookDate) { err.textContent = 'กรุณาระบุวันที่รับจอง'; return; }
+    if (!F.pickupDate) { err.textContent = 'กรุณาระบุวันที่นัดรับรถ'; return; }
+    if (F.pickupDate < F.bookDate) { err.textContent = 'วันที่นัดรับรถต้องไม่ก่อนวันที่รับจอง'; return; }
+    if (!F.payType) { err.textContent = 'กรุณาเลือก สด หรือ ผ่อน'; return; }
+    if (F.payType === 'FINANCE' && !F.contract) { err.textContent = 'กรุณาเลือกสถานะสัญญา (สัญญาผ่าน / ยังไม่ได้ทำสัญญา)'; return; }
+    var qty = S.editing ? 1 : qtyVal(), editing = !!S.editing, payload = {};
+    for (i in F) payload[i] = F[i];
+    busy(btn, true, 'กำลังบันทึก…');
+    api.saveBooking(payload, qty).then(function () { return api.listBookings(); }).then(function (list) {
+      S.bookings = list; busy(btn, false);
+      if (editing) { S.editing = null; S.F = blankF(); toast('บันทึกการแก้ไขแล้ว'); show('summary'); return; }
+      toast('บันทึกแล้ว ' + qty + ' คัน'); $('#f-qty').value = 1;
+      S.F = blankF(); S.F.bookDate = F.bookDate; renderForm();
+    }).catch(function (e) { busy(btn, false); if (e.code === 'AUTH') return onErr(e); err.textContent = e.message || 'บันทึกไม่สำเร็จ'; });
+  });
+
+  /* ---------- หน้า 3: Dashboard สรุปรายคัน ---------- */
+  var COL = { cash: '#257de0', ok: '#00b894', wait: '#f47230' };
+  var SERIES = [['cash', 'สด'], ['ok', 'ผ่อน · สัญญาผ่าน'], ['wait', 'ผ่อน · ยังไม่ได้ทำสัญญา']];
+  var preset = '', tlimit = 50;
+  function kind(b) { return b.payType === 'FINANCE' ? (b.contract === 'PASSED' ? 'ok' : 'wait') : 'cash'; }
+  function utc(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
+  function ymdU(t) { var d = new Date(t); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function dm(t) { var d = new Date(t); return d.getUTCDate() + '/' + (d.getUTCMonth() + 1); }
+  var DAY = 86400000;
+
+  // tooltip เดียวใช้ทุกกราฟ (hover + keyboard focus)
+  var tipEl = el('div', { id: 'tip', role: 'tooltip' }); document.body.appendChild(tipEl);
+  function tipShow(x, y, title, rows) {
+    tipEl.textContent = ''; tipEl.appendChild(el('div', { class: 'tt', text: title }));
+    rows.forEach(function (r) { tipEl.appendChild(el('div', { class: 'tr' }, [r[2] ? el('i', { style: 'background:' + r[2] }) : null, el('b', { text: String(r[1]) }), el('span', { text: r[0] })])); });
+    tipEl.style.display = 'block';
+    var w = tipEl.offsetWidth, h = tipEl.offsetHeight, vw = document.documentElement.clientWidth;
+    tipEl.style.left = Math.max(6, Math.min(vw - w - 6, x + 14)) + 'px'; tipEl.style.top = (y - h - 12 < 6 ? y + 18 : y - h - 12) + 'px';
+  }
+  function mark(node, title, rows) {
+    node.classList.add('mark'); node.tabIndex = 0; node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', title + ': ' + rows.map(function (r) { return r[0] + ' ' + r[1]; }).join(', '));
+    node.addEventListener('pointermove', function (e) { tipShow(e.clientX, e.clientY, title, rows); });
+    node.addEventListener('pointerleave', function () { tipEl.style.display = 'none'; });
+    node.addEventListener('focus', function () { var r = node.getBoundingClientRect(); tipShow(r.left + r.width / 2, r.top, title, rows); });
+    node.addEventListener('blur', function () { tipEl.style.display = 'none'; });
+    return node;
+  }
+  function card(title, sub, body, cls) { return el('div', { class: 'card ' + (cls || '') }, [el('h2', { class: 'ct', text: title }), el('p', { class: 'cs', text: sub || '' })].concat(body)); }
+  function legend(counts) { return el('div', { class: 'lg' }, SERIES.map(function (s) { return el('span', null, [el('i', { style: 'background:' + COL[s[0]] }), s[1] + (counts ? ' ' + counts[s[0]] + ' คัน' : '')]); })); }
+  function noData() { return el('div', { class: 'empty', text: 'ยังไม่มีข้อมูลในช่วงที่เลือก' }); }
+
+  // สัดส่วน สด / ผ่อน: แท่งแบ่งส่วน 28px
+  function segBar(c) {
+    var total = c.cash + c.ok + c.wait; if (!total) return [noData()];
+    var bar = el('div', { class: 'seg28' });
+    SERIES.forEach(function (s) {
+      var v = c[s[0]]; if (!v) return; var pct = Math.round(v * 100 / total);
+      var blk = el('div', { style: 'flex:' + v + ' 1 0;background:' + COL[s[0]], text: pct >= 12 ? pct + '%' : '' });
+      bar.appendChild(mark(blk, s[1], [['คัน', v], ['สัดส่วน', pct + '%']]));
+    });
+    var out = [bar, legend(c)], fin = c.ok + c.wait;
+    if (fin) {
+      var pp = Math.round(c.ok * 100 / fin);
+      out.push(el('div', { class: 'mt' }, [el('div', { class: 'mh' }, [el('span', { text: 'สัญญาผ่านแล้ว (จากยอดผ่อน ' + fin + ' คัน)' }), el('b', { text: pp + '%' })]),
+        mark(el('div', { class: 'meter' }, [el('i', { style: 'width:' + pp + '%' })]), 'ยอดผ่อน ' + fin + ' คัน', [['สัญญาผ่าน', c.ok, COL.ok], ['ยังไม่ได้ทำสัญญา', c.wait]])]));
+    }
+    return out;
+  }
+  // แท่งแนวนอน: rows [{label, code, parts:{cash,ok,wait}}] (stack) หรือ [{label, value}] (สีเดียว)
+  function hBars(rows, stacked) {
+    if (!rows.length) return [noData()];
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1, box = el('div', { class: 'hb' + (stacked ? ' wl' : '') });
+    rows.forEach(function (r) {
+      box.appendChild(el('div', { class: 'lb', title: r.label }, [r.code ? el('small', { text: r.code }) : null, r.label]));
+      var bars = el('div', { class: 'bars', style: 'flex:0 0 ' + (r.value / max * 86).toFixed(2) + '%' });
+      if (stacked) SERIES.forEach(function (s) { var v = r.parts[s[0]]; if (v) bars.appendChild(el('span', { style: 'flex:' + v + ' 1 0;background:' + COL[s[0]] })); });
+      else if (r.value) bars.appendChild(el('span', { style: 'flex:1;background:' + COL.cash }));
+      var tr = el('div', { class: 'trk' }, [r.value ? bars : null, el('span', { class: 'v' + (r.value ? '' : ' z'), text: String(r.value) })]);
+      var tips = stacked ? SERIES.map(function (s) { return [s[1], r.parts[s[0]], COL[s[0]]]; }).concat([['รวม (คัน)', r.value]]) : [['คัน', r.value]];
+      box.appendChild(mark(tr, (r.code ? r.code + ' ' : '') + r.label, tips));
+    });
+    return [box];
+  }
+  // กราฟแท่งตั้งตามช่วงเวลา: buckets [{label, tip, value}]
+  function columns(buckets) {
+    var max = Math.max.apply(null, buckets.map(function (b) { return b.value; }).concat([0]));
+    if (!buckets.length || !max) return [noData()];
+    var step = max <= 4 ? 1 : Math.pow(10, Math.floor(Math.log(max / 4) / Math.LN10)), k = max / 4 / step; step *= k <= 1 ? 1 : (k <= 2 ? 2 : (k <= 5 ? 5 : 10));
+    var top = Math.ceil(max / step) * step, box = el('div', { class: 'cols' }), cw = el('div', { class: 'cw' }), t;
+    for (t = step; t <= top; t += step) box.appendChild(el('div', { class: 'g', style: 'bottom:' + (t / top * 100) + '%' }, [el('span', { text: String(t) })]));
+    box.appendChild(el('div', { class: 'g0' }, [el('span', { text: '0' })]));
+    var every = Math.ceil(buckets.length / 7), peak = -1;
+    buckets.forEach(function (b, i) { if (b.value === max && peak < 0) peak = i; });
+    buckets.forEach(function (b, i) {
+      var c = el('div', { class: 'c' }, [i === peak ? el('b', { text: String(b.value) }) : null, b.value ? el('i', { style: 'height:' + (b.value / top * 100) + '%' }) : null,
+        (i % every === 0 && buckets.length - 1 - i >= every * 0.6) || i === buckets.length - 1 ? el('em', { text: b.label }) : null]);
+      cw.appendChild(mark(c, b.tip, [['คัน', b.value]]));
+    });
+    box.appendChild(cw); return [box];
+  }
+  function timeBuckets(list, key) {
+    var ts = list.map(function (b) { return utc(b[key]); }).filter(function (t) { return !isNaN(t); }); if (!ts.length) return { unit: '', b: [] };
+    var min = Math.min.apply(null, ts), max = Math.max.apply(null, ts), span = (max - min) / DAY, out = [], idx = {}, t, d;
+    if (span <= 31) {
+      if (span < 13) min = max - 13 * DAY;
+      for (t = min; t <= max; t += DAY) { idx[t] = out.length; out.push({ label: dm(t), tip: dmy(ymdU(t)), value: 0 }); }
+      ts.forEach(function (x) { out[idx[x]].value++; }); return { unit: 'รายวัน', b: out };
+    }
+    if (span <= 182) {
+      var wk = function (x) { var dow = (new Date(x).getUTCDay() + 6) % 7; return x - dow * DAY; };
+      for (t = wk(min); t <= max; t += 7 * DAY) { idx[t] = out.length; out.push({ label: dm(t), tip: 'สัปดาห์ ' + dmy(ymdU(t)) + ' – ' + dmy(ymdU(t + 6 * DAY)), value: 0 }); }
+      ts.forEach(function (x) { out[idx[wk(x)]].value++; }); return { unit: 'รายสัปดาห์ (เริ่มวันจันทร์)', b: out };
+    }
+    d = new Date(min); var y = d.getUTCFullYear(), m = d.getUTCMonth(), e = new Date(max), key2;
+    while (y < e.getUTCFullYear() || (y === e.getUTCFullYear() && m <= e.getUTCMonth())) { key2 = y + '-' + m; idx[key2] = out.length; out.push({ label: (m + 1) + '/' + String(y).slice(2), tip: 'เดือน ' + pad2(m + 1) + '/' + y, value: 0 }); m++; if (m > 11) { m = 0; y++; } }
+    ts.forEach(function (x) { var q = new Date(x); out[idx[q.getUTCFullYear() + '-' + q.getUTCMonth()]].value++; }); return { unit: 'รายเดือน', b: out };
+  }
+  function countBy(list, keyFn, labelFn) {
+    var g = {}, order = [];
+    list.forEach(function (b) { var k = keyFn(b); if (!g[k]) { g[k] = { label: labelFn ? labelFn(b) : k, value: 0, parts: { cash: 0, ok: 0, wait: 0 } }; order.push(k); } g[k].value++; g[k].parts[kind(b)]++; });
+    return order.map(function (k) { g[k].key = k; return g[k]; }).sort(function (a, b) { return b.value - a.value || String(a.label).localeCompare(String(b.label)); });
+  }
+
+  function setOptions(sel, items, first) {
+    var cur = sel.value; sel.textContent = ''; sel.appendChild(el('option', { value: '', text: first }));
+    items.forEach(function (it) { sel.appendChild(el('option', { value: it[0], text: it[1] })); });
+    sel.value = items.some(function (it) { return it[0] === cur; }) ? cur : '';
+  }
+  function filtered() {
+    var q = $('#s-q').value.trim().toLowerCase(), pay = $('#s-pay').value, from = $('#s-from').value, to = $('#s-to').value, pv = isAdmin() ? $('#s-prov').value : '', dc = isAdmin() ? $('#s-dealer').value : '';
+    return S.bookings.filter(function (b) {
+      if (pay === 'CASH' && b.payType !== 'CASH') return false;
+      if (pay === 'FINANCE' && b.payType !== 'FINANCE') return false;
+      if ((pay === 'PASSED' || pay === 'PENDING') && (b.payType !== 'FINANCE' || b.contract !== pay)) return false;
+      if (from && b.bookDate < from) return false; if (to && b.bookDate > to) return false;
+      if (dc && b.dealerCode !== dc) return false;
+      if (pv && dealerInfo(b.dealerCode).province !== pv) return false;
+      if (q && [b.dealerCode, b.dealerName, dealerInfo(b.dealerCode).province, dealerInfo(b.dealerCode).nameE, b.modelName, b.modelCode, b.modelType, b.colorCode].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return String(b.bookDate).localeCompare(String(a.bookDate)) || String(a.dealerCode).localeCompare(String(b.dealerCode)) || String(b.createdAt).localeCompare(String(a.createdAt)); });
+  }
+  function renderSummary() {
+    var admin = isAdmin();
+    $$('#v-summary .adm').forEach(function (x) { x.hidden = !admin; });
+    if (admin) {
+      setOptions($('#s-prov'), uniq(S.dealers.map(function (d) { return d.province; })).map(function (p) { return [p, p]; }), 'ทุกจังหวัด');
+      var pv = $('#s-prov').value;
+      setOptions($('#s-dealer'), S.dealers.filter(function (d) { return !pv || d.province === pv; }).map(function (d) { return [d.code, d.code + ' ' + (d.name || '')]; }), 'ทุกร้าน');
+    }
+    $$('#s-presets button').forEach(function (b) { b.className = b.dataset.p === preset ? 'on' : ''; });
+    var list = filtered(), today = ymd(new Date()), t0 = utc(today);
+    $('#s-sub').textContent = admin ? 'ทุกร้านผู้จำหน่าย — นับตามวันที่รับจอง 1 แถว = 1 คัน' : 'ร้าน ' + S.session.code + ' · ' + S.session.name + ' — นับตามวันที่รับจอง 1 แถว = 1 คัน';
+    $('#s-updated').textContent = S.loadedAt ? 'อัปเดตล่าสุด ' + pad2(S.loadedAt.getHours()) + ':' + pad2(S.loadedAt.getMinutes()) + ' น.' : '';
+    var c = { all: list.length, cash: 0, fin: 0, ok: 0, wait: 0 }, soon = 0;
+    list.forEach(function (b) { var kd = kind(b); c[kd]++; if (kd !== 'cash') c.fin++; var pt = utc(b.pickupDate); if (pt >= t0 && pt <= t0 + 6 * DAY) soon++; });
+    var k = $('#s-kpis'); k.textContent = '';
+    var tiles = [['ยอดจองทั้งหมด (คัน)', c.all, 'hero'], ['สด', c.cash], ['ผ่อน', c.fin], ['ผ่อน · สัญญาผ่าน', c.ok], ['ผ่อน · ยังไม่ได้ทำสัญญา', c.wait]];
+    var scope = admin ? S.dealers.filter(function (d) { return (!$('#s-prov').value || d.province === $('#s-prov').value) && (!$('#s-dealer').value || d.code === $('#s-dealer').value); }) : [];
+    if (admin) { var sent = {}; list.forEach(function (b) { sent[b.dealerCode] = 1; }); tiles.push(['ร้านที่ส่งยอดจองแล้ว', scope.filter(function (d) { return sent[d.code]; }).length + ' / ' + scope.length]); }
+    tiles.push(['นัดรับรถภายใน 7 วัน', soon]);
+    tiles.forEach(function (x) { k.appendChild(el('div', { class: 'kpi ' + (x[2] || '') }, [el('small', { text: x[0] }), el('b', { text: String(x[1]) })])); });
+
+    // ----- charts -----
+    var g = $('#s-charts'); g.textContent = '';
+    var tb = timeBuckets(list, 'bookDate');
+    g.appendChild(card('ยอดจองตามวันที่รับจอง', tb.unit ? 'จำนวนคัน ' + tb.unit : 'จำนวนคัน', columns(tb.b)));
+    g.appendChild(card('สัดส่วนการซื้อและสถานะสัญญา', 'สด เทียบกับ ผ่อน (แยกสัญญาผ่าน / ยังไม่ได้ทำสัญญา)', segBar(c)));
+    if (admin) {
+      var byD = {}; countBy(list, function (b) { return b.dealerCode; }).forEach(function (r) { byD[r.key] = r; });
+      var rowsD = scope.map(function (d) { var r = byD[d.code] || { value: 0, parts: { cash: 0, ok: 0, wait: 0 } }; return { code: d.code, label: d.name || '', value: r.value, parts: r.parts }; });
+      Object.keys(byD).forEach(function (code) { if (!scope.some(function (d) { return d.code === code; })) rowsD.push({ code: code, label: byD[code].label || '', value: byD[code].value, parts: byD[code].parts }); });
+      rowsD.sort(function (a, b) { return b.value - a.value || a.code.localeCompare(b.code); });
+      g.appendChild(card('ยอดจองตามร้านผู้จำหน่าย', 'จำนวนคันต่อร้าน เรียงมากไปน้อย — ร้านที่เป็น 0 คือยังไม่ส่งยอดจอง', hBars(rowsD, true).concat([legend()]), 'tall'));
+      var byP = countBy(list, function (b) { return dealerInfo(b.dealerCode).province || 'ไม่ระบุจังหวัด'; });
+      uniq(scope.map(function (d) { return d.province; })).forEach(function (p) { if (!byP.some(function (r) { return r.key === p; })) byP.push({ key: p, label: p, value: 0, parts: { cash: 0, ok: 0, wait: 0 } }); });
+      g.appendChild(card('ยอดจองตามจังหวัด', 'จำนวนคัน', hBars(byP, false)));
+    }
+    g.appendChild(card('ยอดจองตามรุ่น (Model name)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName; }).slice(0, 12), false)));
+    if (!admin) g.appendChild(card('ยอดจองตามสี (Color code)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName + ' · ' + b.colorCode; }).slice(0, 12), false)));
+    var pk = [], pi = {}, n14 = 0, t;
+    for (t = t0; t < t0 + 14 * DAY; t += DAY) { pi[t] = pk.length; pk.push({ label: dm(t), tip: 'นัดรับรถ ' + dmy(ymdU(t)), value: 0 }); }
+    list.forEach(function (b) { var x = utc(b.pickupDate); if (pi[x] != null) { pk[pi[x]].value++; n14++; } });
+    g.appendChild(card('กำหนดนัดรับรถ 14 วันข้างหน้า', 'จำนวนคันตามวันที่นัดรับรถ — รวม ' + n14 + ' คัน', columns(pk), 'w2'));
+
+    // ----- table -----
+    var heads = ['#', 'Dealer code'].concat(admin ? ['ชื่อร้าน', 'จังหวัด'] : [], ['Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'วันที่นัดรับรถ', 'สด / ผ่อน', 'สถานะสัญญา', '']);
+    var thead = $('#s-table thead'), tbd = $('#s-table tbody'); thead.textContent = ''; tbd.textContent = '';
+    thead.appendChild(el('tr', null, heads.map(function (t) { return el('th', { text: t }); })));
+    list.slice(0, tlimit).forEach(function (b, i) {
+      var del = el('button', { type: 'button', class: 'btn danger sm', text: 'ลบ' });
+      del.addEventListener('click', function () { confirmBtn(del, 'ยืนยันลบ?', function () { del.disabled = true; api.deleteBooking(b.id).then(function () { return api.listBookings(); }).then(function (l) { S.bookings = l; toast('ลบรายการแล้ว'); renderSummary(); }).catch(function (e) { del.disabled = false; onErr(e); }); }); });
+      var edit = el('button', { type: 'button', class: 'btn sec sm', text: 'แก้ไข', onclick: function () { S.editing = b; show('form'); } });
+      tbd.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
+        [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
+          el('td', null, [el('div', { class: 'acts' }, [edit, del])])])));
+    });
+    if (!list.length) tbd.appendChild(el('tr', null, [el('td', { colspan: heads.length, class: 'empty', text: S.bookings.length ? 'ไม่พบรายการตามเงื่อนไข' : 'ยังไม่มีข้อมูลยอดจอง' })]));
+    $('#s-count').textContent = 'แสดง ' + Math.min(tlimit, list.length) + ' จาก ' + list.length + ' คันตามตัวกรอง (ทั้งหมด ' + S.bookings.length + ' คัน)';
+    $('#s-more').hidden = list.length <= tlimit;
+  }
+  ['#s-q', '#s-pay', '#s-prov', '#s-dealer'].forEach(function (s) { $(s).addEventListener('input', function () { tlimit = 50; if (S.view === 'summary') renderSummary(); }); });
+  $('#s-more').addEventListener('click', function () { tlimit += 100; renderSummary(); });
+  ['#s-from', '#s-to'].forEach(function (s) { $(s).addEventListener('input', function () { preset = 'custom'; if (S.view === 'summary') renderSummary(); }); });
+  $$('#s-presets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.dataset.p, now = new Date(), t = utc(ymd(now)), f = '', to = ymd(now);
+      if (p === '') to = ''; else if (p === 'today') f = to; else if (p === '7') f = ymdU(t - 6 * DAY); else if (p === '30') f = ymdU(t - 29 * DAY); else if (p === 'month') f = to.slice(0, 8) + '01';
+      preset = p; $('#s-from').value = f; $('#s-to').value = to; renderSummary();
+    });
+  });
+  function refresh(btn, after) { busy(btn, true, 'กำลังโหลด…'); loadData().then(function () { busy(btn, false); after(); toast('อัปเดตข้อมูลแล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); }); }
+  $('#s-refresh').addEventListener('click', function () { refresh($('#s-refresh'), renderSummary); });
+  // Dashboard อัปเดตเองทุก 2 นาทีขณะเปิดหน้าค้างไว้
+  setInterval(function () {
+    if (S.view !== 'summary' || !S.session || document.hidden || tipEl.style.display === 'block') return;
+    loadData().then(function () { if (S.view === 'summary') renderSummary(); }).catch(function (e) { if (e && e.code === 'AUTH') onErr(e); });
+  }, 120000);
+
+  /* ---------- หน้า 4: export ---------- */
+  var xTab = 'form';
+  function periodOf(dateStr) { var m = /^(\d{4})-(\d{2})/.exec(dateStr || ''); return m ? m[1] + String(+m[2]) : ''; }
+  function docDate() { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#x-date').value); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); }
+  function periodList() {
+    var years = {}; years[docDate().getFullYear()] = 1;
+    S.bookings.forEach(function (b) { var y = String(b.bookDate || '').slice(0, 4); if (/^\d{4}$/.test(y)) years[y] = 1; });
+    var out = []; Object.keys(years).forEach(function (y) { for (var m = 1; m <= 12; m++) out.push(y + m); });
+    return out.sort();
+  }
+  function keys(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
+  function exportRows() {
+    var d = keys(S.x.days), mo = keys(S.x.months), pe = keys(S.x.periods), pv = $('#x-prov').value;
+    return S.bookings.filter(function (b) {
+      if (pv && dealerInfo(b.dealerCode).province !== pv) return false;
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(b.bookDate || ''); if (!m) return !d.length && !mo.length && !pe.length;
+      if (d.length && d.indexOf(m[3]) < 0) return false;
+      if (mo.length && mo.indexOf('M' + m[2]) < 0) return false;
+      if (pe.length && pe.indexOf(periodOf(b.bookDate)) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return String(a.dealerCode).localeCompare(String(b.dealerCode)) || String(a.modelName).localeCompare(String(b.modelName)) || String(a.bookDate).localeCompare(String(b.bookDate)); });
+  }
+  function exportData(rows) {
+    var g = {}, order = [], dl = {}, dorder = [];
+    rows.forEach(function (b) {
+      var k = [b.dealerCode, b.modelName, b.modelType, b.modelCode, b.colorCode].join('\u0001');
+      if (!g[k]) { g[k] = { dealerCode: b.dealerCode, dealerName: b.dealerName || '', modelName: b.modelName + (b.modelType ? ' · ' + b.modelType : ''), modelCode: b.modelCode, colorCode: b.colorCode, qty: 0, cash: 0, fin: 0, ok: 0, wait: 0 }; order.push(k); }
+      var x = g[k]; x.qty++; if (b.payType === 'FINANCE') { x.fin++; if (b.contract === 'PASSED') x.ok++; else x.wait++; } else x.cash++;
+      if (!dl[b.dealerCode]) { dl[b.dealerCode] = { code: b.dealerCode, name: b.dealerName || '', qty: 0 }; dorder.push(b.dealerCode); }
+      dl[b.dealerCode].qty++;
+    });
+    var groups = order.map(function (k) { var x = g[k], p = []; if (x.cash) p.push('สด ' + x.cash); if (x.fin) p.push('ผ่อน ' + x.fin + ' (ผ่าน ' + x.ok + '/รอ ' + x.wait + ')'); x.remark = p.join(' | '); return x; });
+    groups.sort(function (a, b) { return a.dealerCode.localeCompare(b.dealerCode) || a.modelName.localeCompare(b.modelName) || a.modelCode.localeCompare(b.modelCode) || a.colorCode.localeCompare(b.colorCode); });
+    return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
+  }
+  function buildDoc(rows) {
+    return FD.build(exportData(rows), { date: docDate(), isNew: $('#x-new').value === '1', days: keys(S.x.days), months: keys(S.x.months), periods: keys(S.x.periods), periodList: periodList(), tier: CFG.TIER });
+  }
+  function pills(box, items, sel) {
+    box.textContent = '';
+    items.forEach(function (it) { box.appendChild(el('button', { type: 'button', class: sel[it] ? 'on' : '', text: it, 'aria-pressed': sel[it] ? 'true' : 'false', onclick: function () { sel[it] = !sel[it]; renderExportForm(); } })); });
+  }
+  function renderExportForm() {
+    var days = [], months = [], i; for (i = 1; i <= 31; i++) days.push(pad2(i)); for (i = 1; i <= 12; i++) months.push('M' + pad2(i));
+    pills($('#x-days'), days, S.x.days); pills($('#x-months'), months, S.x.months); pills($('#x-periods'), periodList(), S.x.periods);
+    var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
+    ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
+    var rows = exportRows(), data = exportData(rows);
+    $('#x-info').textContent = 'ตรงเงื่อนไข ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ไม่เลือกตัวกรอง = ทั้งหมด (กรองตามวันที่รับจอง)';
+    var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
+  }
+  function fileStamp() { return ymd(docDate()); }
+  $('#x-xlsx').addEventListener('click', function () {
+    var rows = exportRows(), doc = buildDoc(rows);
+    var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Dealer name (E)', w: 260, key: 'nameE', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
+      { title: 'Model type', w: 100, key: 'modelType' }, { title: 'Color code', w: 100, key: 'colorCode' }, { title: 'วันที่รับจอง', w: 105, key: 'bookDate', date: true }, { title: 'วันที่นัดรับรถ', w: 105, key: 'pickupDate', date: true }, { title: 'สด / ผ่อน', w: 85, key: 'pay' }, { title: 'สถานะสัญญา', w: 140, key: 'con' }, { title: 'บันทึกเมื่อ', w: 150, key: 'createdAt' }];
+    var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
+    var u8 = FD.xlsx([FD.docToSheet(doc, 'ALLOCATION FORM'), FD.tableSheet('DATA รายคัน', cols, items)]);
+    download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Allocation_Quota_Approval_Form_' + fileStamp() + '.xlsx');
+    toast('สร้างไฟล์ Spreadsheet แล้ว');
+  });
+  $('#x-png').addEventListener('click', function () {
+    var cv = FD.render(buildDoc(exportRows()), 2);
+    cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
+  });
+  $('#x-clear').addEventListener('click', function () { S.x = { days: {}, months: {}, periods: {} }; $('#x-prov').value = ''; renderExportForm(); });
+  $('#x-prov').addEventListener('change', renderExportForm);
+  $('#x-refresh').addEventListener('click', function () { refresh($('#x-refresh'), renderExportForm); });
+  $('#x-date').addEventListener('change', renderExportForm); $('#x-new').addEventListener('change', renderExportForm);
+
+  // ร้าน & PIN
+  function renderDealers() {
+    var tb = $('#d-table tbody'); tb.textContent = '';
+    S.dealers.forEach(function (d) {
+      var b = el('button', { type: 'button', class: 'btn sec sm', text: 'สุ่ม PIN ใหม่' });
+      b.addEventListener('click', function () { confirmBtn(b, 'ยืนยันเปลี่ยน PIN?', function () { api.genPins(d.code).then(function (r) { S.dealers = r.dealers; renderDealers(); toast('เปลี่ยน PIN ร้าน ' + d.code + ' แล้ว'); }).catch(onErr); }); });
+      tb.appendChild(el('tr', null, [el('td', { text: d.blk || '' }), el('td', { text: d.tr || '' }), el('td', { class: 'mono', text: d.code }), el('td', { class: 'wrap', text: d.name || '' }), el('td', { class: 'wrap', text: d.nameE || '' }), el('td', { text: d.province || '' }), el('td', { class: 'mono', text: d.pin || '—' }), el('td', null, [b])]));
+    });
+    if (!S.dealers.length) tb.appendChild(el('tr', null, [el('td', { colspan: 8, class: 'empty', text: 'ยังไม่มีรายชื่อร้าน' })]));
+  }
+  function loadDealers() { return api.listDealers().then(function (d) { S.dealers = d || []; renderDealers(); }).catch(onErr); }
+  $('#d-import').addEventListener('click', function () {
+    var rows = [], skip = 0;
+    $('#d-paste').value.split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var p = line.split('\t').map(function (x) { return x.trim(); }), m;
+      // รูปแบบเต็ม 6 คอลัมน์: BLK, TR, Code, ชื่อร้าน, ชื่ออังกฤษ, จังหวัด
+      if (p.length >= 4 && /^\d{5}$/.test(p[2])) { rows.push({ blk: p[0], tr: p[1], code: p[2], name: p[3] || '', nameE: p[4] || '', province: p[5] || '' }); return; }
+      if (/^(blk|block)$/i.test(p[0])) return;
+      m = /^\s*(\d{5})(?:[\t,;| ]+(.*))?$/.exec(line); if (m) rows.push({ code: m[1], name: (m[2] || '').trim() }); else skip++;
+    });
+    if (!rows.length) { $('#d-msg').textContent = 'ไม่พบบรรทัดที่ขึ้นต้นด้วยรหัสร้าน 5 หลัก'; return; }
+    var btn = $('#d-import'); busy(btn, true, 'กำลังนำเข้า…');
+    api.upsertDealers(rows).then(function (r) { busy(btn, false); S.dealers = r.dealers; renderDealers(); $('#d-paste').value = ''; $('#d-msg').textContent = 'นำเข้า ' + rows.length + ' ร้าน (ร้านใหม่ ' + r.added + ')' + (skip ? ' · ข้าม ' + skip + ' บรรทัดที่รูปแบบไม่ถูกต้อง' : ''); }).catch(function (e) { busy(btn, false); onErr(e); });
+  });
+  $('#d-gen').addEventListener('click', function () { api.genPins('missing').then(function (r) { S.dealers = r.dealers; renderDealers(); $('#d-msg').textContent = 'สร้าง PIN ใหม่ ' + r.changed + ' ร้าน'; }).catch(onErr); });
+  $('#d-copy').addEventListener('click', function () {
+    var txt = 'BLK\tTR\tCode\tDEALER NAME\tDEALER NAME_E\tProvince\tPIN\n' + S.dealers.map(function (d) { return [d.blk, d.tr, d.code, d.name, d.nameE, d.province, d.pin].map(function (v) { return v || ''; }).join('\t'); }).join('\n');
+    try { navigator.clipboard.writeText(txt).then(function () { toast('คัดลอกแล้ว — วางใน Excel ได้เลย'); }, function () { toast('คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดแทน', true); }); } catch (e) { toast('คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดแทน', true); }
+  });
+  $('#d-xlsx').addEventListener('click', function () {
+    var u8 = FD.xlsx([FD.tableSheet('Dealer PIN', [{ title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Code', w: 80, key: 'code' }, { title: 'DEALER NAME', w: 260, key: 'name', align: 'left' }, { title: 'DEALER NAME_E', w: 300, key: 'nameE', align: 'left' }, { title: 'Province', w: 100, key: 'province' }, { title: 'PIN', w: 90, key: 'pin' }], S.dealers)]);
+    download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Dealer_PIN_List_' + ymd(new Date()) + '.xlsx');
+  });
+  // Model master
+  function renderModels() {
+    var tb = $('#m-table tbody'); tb.textContent = '';
+    S.models.slice(0, 500).forEach(function (m) { tb.appendChild(el('tr', null, FIELDS.map(function (f) { return el('td', { text: m[f] }); }))); });
+    if (!S.models.length) tb.appendChild(el('tr', null, [el('td', { colspan: 4, class: 'empty', text: 'ยังไม่มี Model Master — ร้านจะพิมพ์ข้อมูลรุ่นเอง' })]));
+    $('#m-msg').textContent = 'ปัจจุบันมี ' + S.models.length + ' แถว' + (S.models.length > 500 ? ' (แสดง 500 แถวแรก)' : '');
+  }
+  $('#m-load').addEventListener('click', function () { $('#m-paste').value = S.models.map(function (m) { return FIELDS.map(function (f) { return m[f]; }).join('\t'); }).join('\n'); });
+  $('#m-save').addEventListener('click', function () {
+    var btn = $('#m-save'), rows = [], skip = 0;
+    $('#m-paste').value.split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return; var p = line.split(line.indexOf('\t') >= 0 ? '\t' : ',').map(function (x) { return x.trim(); });
+      if (/model\s*name/i.test(p[0])) return;
+      if (p.length < 4 || !p[0] || !p[1] || !p[2] || !p[3]) { skip++; return; }
+      rows.push({ modelName: p[0], modelCode: p[1].toUpperCase(), modelType: p[2], colorCode: p[3].toUpperCase() });
+    });
+    confirmBtn(btn, 'ยืนยันแทนที่ ' + rows.length + ' แถว?', function () {
+      busy(btn, true, 'กำลังบันทึก…');
+      api.saveModels(rows).then(function (r) { busy(btn, false); S.models = r || rows; renderModels(); $('#m-msg').textContent += skip ? ' · ข้าม ' + skip + ' บรรทัดที่ไม่ครบ 4 คอลัมน์' : ''; toast('บันทึก Model Master แล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); });
+    });
+  });
+  function renderExport() {
+    $$('#x-tabs button').forEach(function (b) { b.className = b.dataset.t === xTab ? 'on' : ''; });
+    ['form', 'dealers', 'models'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
+    if (!$('#x-date').value) $('#x-date').value = ymd(new Date());
+    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else renderModels();
+  }
+  $$('#x-tabs button').forEach(function (b) { b.addEventListener('click', function () { xTab = b.dataset.t; renderExport(); }); });
+
+  /* ---------- start ---------- */
+  $('#demo').hidden = !DEMO;
+  var saved = store.get(SKEY);
+  if (saved && saved.exp > Date.now() && saved.token) {
+    S.session = saved;
+    loadData().then(function () { show(home()); }).catch(function (e) { if (e.code === 'AUTH') { logout(); } else { show(home()); onErr(e); } });
+  } else show('login');
+})();
+
+</script>
+</body>
+</html>
