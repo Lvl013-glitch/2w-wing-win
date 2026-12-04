@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.14">
+<meta name="app-version" content="V1.15">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -32,7 +32,7 @@ main{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
 h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
-input[type=text],input[type=password],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:44px}
+input[type=text],input[type=password],input[type=date],input[type=number],input[type=search],input[type=file],select,textarea{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:44px}
 textarea{min-height:120px;font-size:13.5px;line-height:1.5}
 label{white-space:nowrap}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
@@ -69,6 +69,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .kpi.main{border-left:4px solid var(--red)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
 .bar>div{flex:1 1 150px}.bar .grow{flex:2 1 220px}
+.ck{display:flex;align-items:center;gap:8px;white-space:normal;font-weight:400;min-height:44px;margin:0}.ck input{width:20px;height:20px;flex:none}
+#r-table td:nth-child(n+3),#r-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .calw{position:relative}
 .calbtn{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
 .calbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calbtn i{font-style:normal;color:var(--muted)}
@@ -280,6 +282,20 @@ td .acts{flex-wrap:nowrap}
         <p class="hint" id="m-msg"></p></div>
       <div class="card"><div class="tw"><table id="m-table"><thead><tr><th>Model name</th><th>Model code</th><th>Model type</th><th>Color code</th></tr></thead><tbody></tbody></table></div></div>
     </div>
+    <div id="x-raw" hidden>
+      <div class="card"><h2>Raw Data (AVG · STK · BAL · Target ในฟอร์ม)</h2>
+        <p class="sub">อัปโหลดไฟล์ <b>Raw_data_update_Quota (.xlsx)</b> ที่มีชีต DLR TG · DLS · DLS AVG · THS · BAL · STK — ระบบอ่านไฟล์ในเครื่องนี้ แล้วเก็บเฉพาะร้านที่อยู่ในเมนู "ร้าน &amp; PIN" ลงฐานข้อมูล โดยแทนที่ข้อมูลชุดเดิมทั้งหมด</p>
+        <p class="hint" id="r-status"></p>
+        <div class="bar" style="margin-top:10px">
+          <div class="grow"><label for="r-file">ไฟล์ Raw data (.xlsx)</label><input id="r-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+          <div><label for="r-div">AVG = ยอดขาย ÷ กี่เดือน</label><input id="r-div" type="number" min="1" max="36" step="1" value="3" inputmode="numeric"></div>
+          <div class="grow"><label class="ck" for="r-sub"><input id="r-sub" type="checkbox" checked> หักยอดเดือนปัจจุบัน (ชีต DLS) ออกจากชีต DLS AVG ก่อนหาร</label></div>
+        </div>
+        <p class="hint" id="r-msg" role="status"></p>
+        <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="r-save" disabled>บันทึกเข้าฐานข้อมูล</button></div>
+      </div>
+      <div class="card"><h2 id="r-ttl">สรุปรายร้าน</h2><div class="tw"><table id="r-table"><thead><tr><th>Code</th><th>DEALER NAME</th><th>Target ปี</th><th>Target เดือน</th><th>AVG / เดือน</th><th>STK</th><th>BAL</th><th>THS เดือนนี้</th><th>DLS เดือนนี้</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
   </section>
 </main>
 <div id="rj" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rj-title"><div class="card mbox">
@@ -381,6 +397,7 @@ var FD = (function () {
       d.text(rr, 6, rr, 7, g.modelCode, T);
       d.text(rr, 8, rr, 9, g.colorCode, T);
       d.text(rr, 10, rr, 11, g.qty, { size: 12, bold: true, num: true });
+      [[13, 'avg'], [14, 'stk'], [15, 'bal']].forEach(function (q) { if (g[q[1]] != null) d.text(rr, q[0], rr, q[0], g[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
       if (g.remark) d.text(rr, 16, rr, 17, g.remark, { size: 10 });
     });
     d.text(rEnd, 8, rEnd, 9, 'TOTAL', { size: 11.5, bold: true });
@@ -428,6 +445,7 @@ var FD = (function () {
       d.text(rr, 1, rr, 1, dl.code, { size: 11.5 });
       d.text(rr, 2, rr, 2, dl.name || '', { size: 11.5, align: 'left' });
       d.text(rr, 3, rr, 3, dl.qty, { size: 12, bold: true, num: true });
+      [[4, 'tgY'], [5, 'tgM'], [7, 'ths'], [9, 'trThs'], [11, 'blkThs']].forEach(function (q) { if (dl[q[1]] != null) d.text(rr, q[0], rr, q[0], dl[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
     });
 
     /* --- remark boxes --- */
@@ -651,7 +669,166 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.14 ===== */
+/* XR V1.0 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
+   และแปลงไฟล์ Raw_data_update_Quota เป็นชุดข้อมูล AVG / STK / BAL / Target สำหรับฟอร์ม Allocation Quota */
+var XR = (function () {
+  'use strict';
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function err(msg) { var e = new Error(msg); e.code = 'XLSX'; return e; }
+  function unzip(buf) {
+    var b = new Uint8Array(buf), i, eo = -1;
+    for (i = b.length - 22; i >= 0 && i >= b.length - 70000; i--) if (u32(b, i) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw err('ไฟล์นี้ไม่ใช่ไฟล์ .xlsx');
+    var n = u16(b, eo + 10), p = u32(b, eo + 16), files = {}, dec = new TextDecoder('utf-8');
+    for (i = 0; i < n; i++) {
+      if (u32(b, p) !== 0x02014b50) throw err('โครงสร้างไฟล์ .xlsx เสียหาย');
+      var method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42);
+      var name = dec.decode(b.subarray(p + 46, p + 46 + nl));
+      files[name] = { method: method, csize: csize, lo: lo };
+      p += 46 + nl + xl + cl;
+    }
+    function read(name) {
+      var f = files[name]; if (!f) return Promise.resolve(null);
+      var st = f.lo + 30 + u16(b, f.lo + 26) + u16(b, f.lo + 28), data = b.subarray(st, st + f.csize);
+      if (f.method === 0) return Promise.resolve(dec.decode(data));
+      if (f.method !== 8) return Promise.reject(err('ไฟล์ .xlsx ใช้การบีบอัดที่ไม่รองรับ'));
+      if (typeof DecompressionStream === 'undefined') return Promise.reject(err('เบราว์เซอร์นี้เก่าเกินไป อ่านไฟล์ .xlsx ไม่ได้ — กรุณาใช้ Chrome หรือ Edge รุ่นใหม่'));
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    return { names: Object.keys(files), read: read };
+  }
+  var ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  function xml(s) {
+    return s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-fA-F]+|#\d+|\w+);/g, function (m, e) {
+      if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+      return ENT[e] === undefined ? m : ENT[e];
+    });
+  }
+  function texts(s) { var o = '', re = /<t\b[^>]*>([\s\S]*?)<\/t>/g, m; while ((m = re.exec(s))) o += xml(m[1]); return o; }
+  function colIx(ref) { var c = 0, i, ch; for (i = 0; i < ref.length; i++) { ch = ref.charCodeAt(i); if (ch < 65 || ch > 90) break; c = c * 26 + ch - 64; } return c - 1; }
+  function sheetRows(x, sst) {
+    var rows = [], re = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, m;
+    while ((m = re.exec(x))) {
+      if (m[2] == null) continue;
+      var a = m[1], r = /\br="([A-Z]+)(\d+)"/.exec(a); if (!r) continue;
+      var t = (/\bt="(\w+)"/.exec(a) || [])[1] || 'n', vm = /<v>([\s\S]*?)<\/v>/.exec(m[2]), v;
+      if (t === 'inlineStr') v = texts(m[2]);
+      else if (!vm) continue;
+      else if (t === 's') v = sst[+vm[1]];
+      else if (t === 'str' || t === 'e') v = xml(vm[1]);
+      else if (t === 'b') v = vm[1] === '1';
+      else { v = Number(vm[1]); if (isNaN(v)) v = xml(vm[1]); }
+      var ri = +r[2] - 1; (rows[ri] || (rows[ri] = []))[colIx(r[1])] = v;
+    }
+    return rows;
+  }
+  // อ่านเฉพาะชีตที่ต้องการ (ชื่อชีตเทียบแบบไม่สนตัวพิมพ์/ช่องว่างหัวท้าย) -> {ชื่อชีต: rows[r][c]}
+  function readSheets(buf, want) {
+    var z = unzip(buf), out = {}, found = [];
+    return Promise.all([z.read('xl/workbook.xml'), z.read('xl/_rels/workbook.xml.rels'), z.read('xl/sharedStrings.xml')]).then(function (r) {
+      if (!r[0] || !r[1]) throw err('ไฟล์นี้ไม่ใช่ไฟล์ Excel (.xlsx)');
+      var rel = {}, re = /<Relationship\b[^>]*>/g, m, sst = [], si = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+      while ((m = re.exec(r[1]))) { var id = /\bId="([^"]+)"/.exec(m[0]), tg = /\bTarget="([^"]+)"/.exec(m[0]); if (id && tg) rel[id[1]] = tg[1].replace(/^\/?(xl\/)?/, 'xl/'); }
+      if (r[2]) while ((m = si.exec(r[2]))) sst.push(texts(m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '')));
+      var sh = /<sheet\b[^>]*>/g, jobs = [], wl = want.map(function (w) { return w.toLowerCase(); });
+      while ((m = sh.exec(r[0]))) (function (tag) {
+        var nm = /\bname="([^"]*)"/.exec(tag), rid = /\br:id="([^"]+)"/.exec(tag); if (!nm || !rid) return;
+        var name = xml(nm[1]).trim(), k = wl.indexOf(name.toLowerCase()); found.push(name);
+        if (k < 0 || !rel[rid[1]]) return;
+        jobs.push(z.read(rel[rid[1]]).then(function (x) { if (x) out[want[k]] = sheetRows(x, sst); }));
+      })(m[0]);
+      return Promise.all(jobs);
+    }).then(function () { return { sheets: out, names: found }; });
+  }
+
+  /* ---------- Raw_data_update_Quota -> ชุดข้อมูล ---------- */
+  var PIVOTS = ['DLS', 'DLS AVG', 'THS', 'BAL', 'STK'], WANT = ['DLR TG'].concat(PIVOTS);
+  function S(v) { return v == null ? '' : String(v).trim(); }
+  function code(v) { var s = S(v).replace(/\.0+$/, ''); return /^\d{1,4}$/.test(s) && typeof v === 'number' ? ('00000' + s).slice(-5) : s; }
+  function lvl(v) { return S(v).replace(/\.0+$/, ''); }
+  function N(v) { return typeof v === 'number' && isFinite(v) ? v : (v == null || v === '' || isNaN(Number(v)) ? 0 : Number(v)); }
+  function pivot(rows) {
+    var h = -1, i, j;
+    for (i = 0; i < Math.min(rows.length, 40); i++) { var r = rows[i] || []; for (j = 0; j < 8; j++) if (/^DEALER\s*CODE$/i.test(S(r[j]))) { h = i; break; } if (h >= 0) break; }
+    if (h < 2) return null;
+    var cc = j, mc = rows[h - 2] || [], mt = rows[h - 1] || [], co = rows[h] || [], cols = [], gt = -1, f = {};
+    for (j = cc + 1; j < mc.length; j++) { if (mc[j] == null) continue; if (/^grand\s*total$/i.test(S(mc[j]))) { gt = j; break; } cols.push([j, S(mc[j]), S(mt[j]), S(co[j])]); }
+    for (i = 0; i < h; i++) { var a = rows[i] || []; for (j = 0; j < a.length - 1; j++) if (typeof a[j] === 'string' && /^(MONTH|YEAR NUMBER|DAY NUMBER|PERIOD|MARKET TYPE)$/i.test(a[j].trim())) f[a[j].trim().toUpperCase()] = S(a[j + 1]); }
+    var data = [], lb = '', lt = '';
+    for (i = h + 1; i < rows.length; i++) {
+      var d = rows[i]; if (!d) continue;
+      var b0 = S(d[cc - 2]), t0 = S(d[cc - 1]);
+      if (/total$/i.test(b0) || /total$/i.test(t0)) continue;
+      if (b0) lb = lvl(d[cc - 2]); if (t0) lt = lvl(d[cc - 1]);
+      var c = code(d[cc]); if (!c) continue;
+      var tot = 0; if (gt >= 0) tot = N(d[gt]); else cols.forEach(function (q) { tot += N(d[q[0]]); });
+      data.push({ code: c, blk: lb, tr: lt, row: d, total: tot });
+    }
+    return { cols: cols, data: data, filters: f };
+  }
+  // sheets: ผลจาก readSheets, dealerCodes: รหัสร้านในระบบ (เก็บรายละเอียดรายรุ่น/สีเฉพาะร้านเหล่านี้)
+  function parseRaw(sheets, dealerCodes) {
+    var warn = [], pv = {}, keep = {}, cells = {}, order = [], dl = {}, trT = {}, blkT = {}, meta = { year: '', month: '', stkDay: '' };
+    dealerCodes.forEach(function (c) { keep[S(c)] = 1; });
+    var F = { 'DLS': 4, 'DLS AVG': 5, 'THS': 6, 'BAL': 7, 'STK': 8 }, DF = { 'DLS': 'DLS', 'DLS AVG': 'DLS_AVG', 'THS': 'THS', 'BAL': 'BAL', 'STK': 'STK' };
+    PIVOTS.forEach(function (name) {
+      if (!sheets[name]) { warn.push('ไม่พบชีต ' + name); return; }
+      var p = pivot(sheets[name]); if (!p) { warn.push('ชีต ' + name + ' ไม่พบหัวตาราง DEALER CODE'); return; }
+      pv[name] = p;
+      p.data.forEach(function (d) {
+        if (name === 'THS' || name === 'BAL') {
+          (trT[d.tr] || (trT[d.tr] = { THS: 0, BAL: 0 }))[name] += d.total; (blkT[d.blk] || (blkT[d.blk] = { THS: 0, BAL: 0 }))[name] += d.total;
+        }
+        if (!keep[d.code]) return;
+        var x = dl[d.code] || (dl[d.code] = { code: d.code, blk: d.blk, tr: d.tr, TG_Year: null, TG_Month: null, DLS: 0, DLS_AVG: 0, THS: 0, BAL: 0, STK: 0 });
+        if (!x.blk) x.blk = d.blk; if (!x.tr) x.tr = d.tr;
+        x[DF[name]] = d.total;
+        p.cols.forEach(function (q) {
+          var v = N(d.row[q[0]]); if (!v) return;
+          var k = [d.code, q[1], q[2], q[3]].join('\u0001'), c = cells[k];
+          if (!c) { c = cells[k] = [d.code, q[1], q[2], q[3], 0, 0, 0, 0, 0]; order.push(k); }
+          c[F[name]] = v;
+        });
+      });
+    });
+    var ref = pv['DLS'] || pv['THS'] || pv['BAL'] || pv['STK'];
+    if (ref) { meta.year = ref.filters['YEAR NUMBER'] || ''; meta.month = ref.filters['MONTH'] || ''; }
+    if (pv['STK']) { meta.stkDay = pv['STK'].filters['DAY NUMBER'] || ''; if (!meta.year) meta.year = pv['STK'].filters['YEAR NUMBER'] || ''; if (!/^M\d\d$/.test(meta.month)) meta.month = pv['STK'].filters['MONTH'] || meta.month; }
+    var now = new Date();
+    if (!/^\d{4}$/.test(meta.year)) meta.year = String(now.getFullYear());
+    if (!/^M\d\d$/.test(meta.month)) meta.month = 'M' + ('0' + (now.getMonth() + 1)).slice(-2);
+    // เป้าร้าน (DLR TG): คอลัมน์ "TG <ปี>" และ "<ปี>-M<เดือน>" ตัวแรกที่เจอ
+    var tg = sheets['DLR TG'];
+    if (!tg) warn.push('ไม่พบชีต DLR TG');
+    else {
+      var h = -1, i, j, cc = -1, cy = -1, cm = -1;
+      for (i = 0; i < Math.min(tg.length, 20) && h < 0; i++) { var r = tg[i] || []; for (j = 0; j < 10; j++) if (/^DEALER\s*CODE$/i.test(S(r[j]))) { h = i; cc = j; break; } }
+      if (h < 0) warn.push('ชีต DLR TG ไม่พบหัวตาราง DEALER CODE');
+      else {
+        var hr = tg[h];
+        for (j = 0; j < hr.length; j++) { var t = S(hr[j]).toUpperCase().replace(/\s+/g, ' '); if (cy < 0 && (t === 'TG ' + meta.year || t === 'NEW TG ' + meta.year)) cy = j; if (cm < 0 && t === meta.year + '-' + meta.month) cm = j; }
+        if (cy < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ TG ' + meta.year); if (cm < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ ' + meta.year + '-' + meta.month);
+        for (i = h + 1; i < tg.length; i++) {
+          var d = tg[i]; if (!d) continue; var c = code(d[cc]); if (!keep[c]) continue;
+          var x = dl[c] || (dl[c] = { code: c, blk: lvl(d[cc - 2]), tr: lvl(d[cc - 1]), TG_Year: null, TG_Month: null, DLS: 0, DLS_AVG: 0, THS: 0, BAL: 0, STK: 0 });
+          if (cy >= 0 && typeof d[cy] === 'number') x.TG_Year = d[cy]; if (cm >= 0 && typeof d[cm] === 'number') x.TG_Month = d[cm];
+        }
+      }
+    }
+    var dealers = Object.keys(dl).sort().map(function (c) {
+      var x = dl[c], t = trT[x.tr] || {}, b = blkT[x.blk] || {};
+      x.TR_THS = pv['THS'] ? t.THS || 0 : null; x.TR_BAL = pv['BAL'] ? t.BAL || 0 : null; x.BLK_THS = pv['THS'] ? b.THS || 0 : null; x.BLK_BAL = pv['BAL'] ? b.BAL || 0 : null;
+      ['DLS', 'DLS AVG', 'THS', 'BAL', 'STK'].forEach(function (n) { if (!pv[n]) x[DF[n]] = null; });
+      return x;
+    });
+    var missing = dealerCodes.map(S).filter(function (c) { return !dl[c]; });
+    return { meta: meta, dealers: dealers, cells: order.map(function (k) { return cells[k]; }), warnings: warn, missing: missing, sheetsFound: Object.keys(pv).concat(tg ? ['DLR TG'] : []) };
+  }
+  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT };
+})();
+
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.15 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -704,7 +881,7 @@ var FD = (function () {
   function fail(code, msg) { var e = new Error(msg); e.code = code; return e; }
 
   /* ---------- API: remote (Google Apps Script) ---------- */
-  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {} };
+  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {}, raw: null, rawC: {}, rawD: {} };
   function remoteApi() {
     function call(action, payload) {
       var body = { action: action, token: S.session ? S.session.token : '' }, k;
@@ -725,6 +902,8 @@ var FD = (function () {
       upsertDealers: function (rows) { return call('upsertDealers', { rows: rows }); },
       genPins: function (mode) { return call('genPins', { mode: mode }); },
       saveModels: function (rows) { return call('saveModels', { rows: rows }); },
+      getRaw: function () { return call('getRaw'); },
+      saveRaw: function (p) { return call('saveRaw', { meta: p.meta, cells: p.cells, dealers: p.dealers }); },
       setStatus: function (id, status, reason) { return call('setStatus', { id: id, status: status, reason: reason || '' }); }
     };
   }
@@ -772,7 +951,9 @@ var FD = (function () {
         });
       },
       genPins: function (mode) { return P(function () { me(); var d = db(), n = 0; d.dealers.forEach(function (x) { if (mode === 'all' || (mode === 'missing' && !x.pin) || mode === x.code) { x.pin = newPin(d); n++; } }); store.set(KEY, d); return { changed: n, dealers: d.dealers }; }); },
-      saveModels: function (rows) { return P(function () { me(); var d = db(); d.models = rows; store.set(KEY, d); return rows; }); }
+      saveModels: function (rows) { return P(function () { me(); var d = db(); d.models = rows; store.set(KEY, d); return rows; }); },
+      getRaw: function () { return P(function () { me(); return db().raw || { meta: {}, cells: [], dealers: [] }; }); },
+      saveRaw: function (p) { return P(function () { me(); var d = db(), m = {}, k; for (k in p.meta) m[k] = p.meta[k]; m.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' '); m.cells = p.cells.length; m.dealers = p.dealers.length; d.raw = { meta: m, cells: p.cells, dealers: p.dealers }; store.set(KEY, d); return d.raw; }); }
     };
   }
   var api = DEMO ? localApi() : remoteApi();
@@ -794,7 +975,7 @@ var FD = (function () {
     if (logged) {
       $('#who').textContent = isAdmin() ? 'ผู้จัด (Organizer)' : S.session.code + ' · ' + S.session.name;
       var nav = $('#nav'); nav.textContent = '';
-      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data', 'form'], ['export', 'ร้าน & PIN', 'dealers'], ['export', 'Model Master', 'models']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
+      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data', 'form'], ['export', 'ร้าน & PIN', 'dealers'], ['export', 'Model Master', 'models'], ['export', 'Raw Data', 'raw']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
         var on = n[0] === view && (!n[2] || n[2] === xTab);
         nav.appendChild(el('button', { type: 'button', class: on ? 'on' : '', 'data-t': n[2] || '', text: n[1], onclick: function () { S.editing = null; if (n[2]) xTab = n[2]; show(n[0]); } }));
       });
@@ -802,9 +983,18 @@ var FD = (function () {
     if (view === 'login') renderLogin(); else if (view === 'form') renderForm(); else if (view === 'summary') renderSummary(); else if (view === 'export') renderExport();
     window.scrollTo(0, 0);
   }
+  // V1.15: Raw data (AVG / STK / BAL / Target) — cells: [dealer, modelCode, modelType, color, DLS, DLS_AVG, THS, BAL, STK]
+  function rawKey(dealer, mc, mt, cc) { return [String(dealer).trim(), String(mc || '').trim().toUpperCase(), String(mt || '').trim().toUpperCase(), String(cc || '').trim().toUpperCase()].join('\u0001'); }
+  function setRaw(r) {
+    S.raw = r && r.meta && ((r.cells || []).length || (r.dealers || []).length) ? r : null; S.rawC = {}; S.rawD = {};
+    if (!S.raw) return;
+    S.raw.cells.forEach(function (c) { S.rawC[rawKey(c[0], c[1], c[2], c[3])] = c; });
+    S.raw.dealers.forEach(function (d) { S.rawD[d.code] = d; });
+  }
+  function rawAvgOf(total, cur, meta) { var v = (Number(total || 0) - (meta.avgSubCur !== false ? Number(cur || 0) : 0)) / (Number(meta.avgDiv) || 3); return v > 0 ? Math.round(v * 10) / 10 : 0; }
   function home() { return isAdmin() ? 'export' : (PAGE === 'entry' ? 'form' : 'summary'); }
   function loadData() {
-    return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; S.loadedAt = new Date(); });
+    return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null), isAdmin() ? api.getRaw().catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; if (isAdmin()) setRaw(r[3]); S.loadedAt = new Date(); });
   }
 
   /* ---------- หน้า 1: login ---------- */
@@ -1177,13 +1367,24 @@ var FD = (function () {
     var g = {}, order = [], dl = {}, dorder = [];
     rows.forEach(function (b) {
       var k = [b.dealerCode, b.modelName, b.modelType, b.modelCode, b.colorCode, b.status || ''].join('\u0001');
-      if (!g[k]) { g[k] = { status: b.status ? stText(b.status) : '', dealerCode: b.dealerCode, dealerName: b.dealerName || '', modelName: b.modelName, modelCode: b.modelCode + (b.modelType ? ' ' + b.modelType : ''), colorCode: b.colorCode, qty: 0, cash: 0, fin: 0, ok: 0, wait: 0 }; order.push(k); }
+      if (!g[k]) { g[k] = { status: b.status ? stText(b.status) : '', dealerCode: b.dealerCode, dealerName: b.dealerName || '', modelName: b.modelName, mc: b.modelCode, mt: b.modelType, modelCode: b.modelCode + (b.modelType ? ' ' + b.modelType : ''), colorCode: b.colorCode, qty: 0, cash: 0, fin: 0, ok: 0, wait: 0 }; order.push(k); }
       var x = g[k]; x.qty++; if (b.payType === 'FINANCE') { x.fin++; if (b.contract === 'PASSED') x.ok++; else x.wait++; } else x.cash++;
       if (!dl[b.dealerCode]) { dl[b.dealerCode] = { code: b.dealerCode, name: b.dealerName || '', qty: 0 }; dorder.push(b.dealerCode); }
       dl[b.dealerCode].qty++;
     });
     var groups = order.map(function (k) { var x = g[k], p = []; if (x.cash) p.push('สด ' + x.cash); if (x.fin) p.push('ผ่อน ' + x.fin + ' (ผ่าน ' + x.ok + '/รอ ' + x.wait + ')'); x.remark = p.join(' | '); return x; });
     groups.sort(function (a, b) { return a.dealerCode.localeCompare(b.dealerCode) || a.modelName.localeCompare(b.modelName) || a.modelCode.localeCompare(b.modelCode) || a.colorCode.localeCompare(b.colorCode); });
+    if (S.raw) {
+      var meta = S.raw.meta || {};
+      groups.forEach(function (x) {
+        var rd = S.rawD[x.dealerCode]; if (!rd) return;
+        var c = S.rawC[rawKey(x.dealerCode, x.mc, x.mt, x.colorCode)];
+        if (rd.DLS_AVG != null) x.avg = c ? rawAvgOf(c[5], c[4], meta) : 0;
+        if (rd.STK != null) x.stk = c ? c[8] : 0;
+        if (rd.BAL != null) x.bal = c ? c[7] : 0;
+      });
+      dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; o.tgY = rd.TG_Year; o.tgM = rd.TG_Month; o.ths = rd.THS; o.trThs = rd.TR_THS; o.blkThs = rd.BLK_THS; });
+    }
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
   function buildDoc(rows) {
@@ -1194,7 +1395,7 @@ var FD = (function () {
     var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
     ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.length - rows.length;
-    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE: ' + rangeText(xf, xt);
+    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE: ' + rangeText(xf, xt) + ' · ' + (S.raw ? 'Raw data อัปเดต ' + (S.raw.meta.updatedAt || '-') : 'ยังไม่มี Raw data (ช่อง AVG / STK / BAL / Target ว่าง — อัปโหลดที่เมนู Raw Data)');
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
     if (calOpen()) { calPaint(); calSum(); }
   }
@@ -1335,11 +1536,53 @@ var FD = (function () {
       api.saveModels(rows).then(function (r) { busy(btn, false); S.models = r || rows; renderModels(); $('#m-msg').textContent += skip ? ' · ข้าม ' + skip + ' บรรทัดที่ไม่ครบ 4 คอลัมน์' : ''; toast('บันทึก Model Master แล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); });
     });
   });
+  // V1.15: Raw Data — อัปโหลดไฟล์ Raw_data_update_Quota.xlsx (อ่านในเบราว์เซอร์) แล้วบันทึกเข้าฐานข้อมูล
+  var rawPending = null;
+  function nfmt(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
+  function rawSettings() { var n = parseInt($('#r-div').value, 10); return { avgDiv: n >= 1 && n <= 36 ? n : 3, avgSubCur: $('#r-sub').checked }; }
+  function rawInfo(p) { var m = p.meta || {}; return 'ข้อมูลเดือน ' + (m.month || '-') + '/' + (m.year || '-') + (m.stkDay ? ' · สต็อก ณ วันที่ ' + m.stkDay : '') + ' · ' + p.dealers.length + ' ร้าน · ' + nfmt(p.cells.length) + ' รายการรุ่น/สี'; }
+  function renderRaw(reset) {
+    var cur = S.raw;
+    if (reset) { rawPending = null; $('#r-file').value = ''; $('#r-msg').textContent = ''; if (cur) { $('#r-div').value = cur.meta.avgDiv || 3; $('#r-sub').checked = cur.meta.avgSubCur !== false; } }
+    $('#r-status').textContent = cur ? 'ในฐานข้อมูลตอนนี้: ' + (cur.meta.file ? 'ไฟล์ ' + cur.meta.file + ' · ' : '') + 'อัปเดตเมื่อ ' + (cur.meta.updatedAt || '-') + ' · ' + rawInfo(cur) : 'ยังไม่มี Raw data ในฐานข้อมูล — ช่อง AVG / STK / BAL / Target ในฟอร์มจะว่าง';
+    var show = rawPending || cur, st = rawSettings(), tb = $('#r-table tbody'); tb.textContent = '';
+    $('#r-ttl').textContent = rawPending ? 'สรุปรายร้าน — จากไฟล์ที่เลือก (ยังไม่ได้บันทึก)' : 'สรุปรายร้าน — ในฐานข้อมูล';
+    $('#r-save').disabled = !show; $('#r-save').textContent = rawPending ? 'บันทึกเข้าฐานข้อมูล' : 'บันทึกการตั้งค่า AVG';
+    if (!show) { tb.appendChild(el('tr', null, [el('td', { colspan: 9, class: 'empty', text: 'ยังไม่มีข้อมูล — เลือกไฟล์ Raw data ด้านบน' })])); return; }
+    show.dealers.forEach(function (d) {
+      tb.appendChild(el('tr', null, [el('td', { text: d.code }), el('td', { text: dealerInfo(d.code).name || '' }), el('td', { text: nfmt(d.TG_Year) }), el('td', { text: nfmt(d.TG_Month) }),
+        el('td', { text: d.DLS_AVG == null ? '' : nfmt(rawAvgOf(d.DLS_AVG, d.DLS, st)) }), el('td', { text: nfmt(d.STK) }), el('td', { text: nfmt(d.BAL) }), el('td', { text: nfmt(d.THS) }), el('td', { text: nfmt(d.DLS) })]));
+    });
+  }
+  $('#r-file').addEventListener('change', function () {
+    var f = $('#r-file').files[0], msg = $('#r-msg'); rawPending = null; if (!f) { renderRaw(); return; }
+    if (f.size > 30 * 1024 * 1024) { msg.textContent = 'ไฟล์ใหญ่เกิน 30 MB'; renderRaw(); return; }
+    msg.textContent = 'กำลังอ่านไฟล์ ' + f.name + ' …';
+    f.arrayBuffer().then(function (buf) { return XR.readSheets(buf, XR.WANT); }).then(function (wb) {
+      var p = XR.parseRaw(wb.sheets, S.dealers.map(function (d) { return d.code; }));
+      if (!p.sheetsFound.length) { msg.textContent = 'ไฟล์นี้ไม่มีชีต DLR TG / DLS / DLS AVG / THS / BAL / STK (ชีตที่พบ: ' + (wb.names.join(', ') || '-') + ')'; renderRaw(); return; }
+      if (!p.dealers.length) { msg.textContent = 'ไม่พบร้านในระบบอยู่ในไฟล์นี้เลย — ตรวจรหัสร้านในเมนู ร้าน & PIN'; renderRaw(); return; }
+      p.meta.file = f.name; rawPending = p;
+      msg.textContent = 'อ่านไฟล์แล้ว: ' + rawInfo(p) + ' · ชีตที่ใช้: ' + p.sheetsFound.join(', ') + (p.warnings.length ? ' · หมายเหตุ: ' + p.warnings.join('; ') : '') + (p.missing.length ? ' · ร้านในระบบที่ไม่อยู่ในไฟล์: ' + p.missing.join(', ') : '') + ' — กด "บันทึกเข้าฐานข้อมูล" เพื่อใช้งาน';
+      renderRaw();
+    }).catch(function (e) { msg.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + ((e && e.message) || e); renderRaw(); });
+  });
+  $('#r-div').addEventListener('input', function () { renderRaw(); }); $('#r-sub').addEventListener('change', function () { renderRaw(); });
+  $('#r-save').addEventListener('click', function () {
+    var btn = $('#r-save'), src = rawPending || S.raw; if (!src) return;
+    var st = rawSettings(), m = {}, k; for (k in src.meta) m[k] = src.meta[k]; m.avgDiv = st.avgDiv; m.avgSubCur = st.avgSubCur;
+    confirmBtn(btn, rawPending ? 'ยืนยันแทนที่ Raw data ทั้งหมด?' : 'ยืนยันบันทึกการตั้งค่า?', function () {
+      busy(btn, true, 'กำลังบันทึก…');
+      api.saveRaw({ meta: m, cells: src.cells, dealers: src.dealers }).then(function (r) { busy(btn, false); setRaw(r); renderRaw(true); $('#r-msg').textContent = 'บันทึกแล้ว — ฟอร์มในเมนู Export Data ใช้ข้อมูลชุดนี้ทันที'; toast('บันทึก Raw data แล้ว'); })
+        .catch(function (e) { busy(btn, false); onErr(e); });
+    });
+  });
   function renderExport() {
-    ['form', 'dealers', 'models'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
-    $('#x-title').textContent = xTab === 'form' ? 'Export Data' : (xTab === 'dealers' ? 'ร้าน & PIN' : 'Model Master');
+    ['form', 'dealers', 'models', 'raw'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
+    $('#x-title').textContent = xTab === 'form' ? 'Export Data' : (xTab === 'dealers' ? 'ร้าน & PIN' : (xTab === 'raw' ? 'Raw Data' : 'Model Master'));
     $('#x-sub').textContent = xTab === 'form' ? 'Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)' : (xTab === 'dealers' ? 'รายชื่อร้านผู้จำหน่ายและ PIN สำหรับล็อคอิน' : 'รายการรุ่นที่ร้านกดเลือกในหน้ากรอกข้อมูล');
-    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else renderModels();
+    if (xTab === 'raw') $('#x-sub').textContent = 'ข้อมูลดิบสำหรับช่อง AVG · STK · BAL และ Target ในฟอร์ม Allocation Quota';
+    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else if (xTab === 'raw') renderRaw(true); else renderModels();
   }
 
   /* ---------- start ---------- */
