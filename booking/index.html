@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.5">
+<meta name="app-version" content="V1.6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — เข้าสู่ระบบ / กรอกข้อมูล</title>
@@ -366,43 +366,10 @@ var FD = (function () {
     }
     approval(rh, 'AREA ADVISOR'); approval(rh + 7, 'MCS MANAGER'); approval(rh + 14, 'MCS GENERAL MANAGER');
 
-    /* --- section 2: slicers, KPI box, tier table --- */
+    /* --- section 2: SPN CHECKING only (V1.6: slicers, Service KPI INDEX box and TIER table removed on request) --- */
     d.addRow(14);
-    var s = d.addRows(10, 21); d.rowH[s + 1] = 30;
+    var s = d.addRows(6, 21);
     approval(s, 'SPN CHECKING');
-    var days = []; for (i = 1; i <= 31; i++) days.push(('0' + i).slice(-2));
-    var months = []; for (i = 1; i <= 12; i++) months.push('M' + ('0' + i).slice(-2));
-    var plist = (opt.periodList || []).slice(0, 24);
-    function slicer(r1, c1, r2, c2, title, items, sel, perRow) {
-      var selSet = {}; (sel || []).forEach(function (x) { selSet[x] = 1; });
-      d.box(r1, c1, r2, c2, { outer: ['thin', K.slicer, 1] });
-      d.text(r1, c1, r1, c2, title, { size: 10.5, bold: true, align: 'left', pad: 8, xlsxOnly: true });
-      for (var k = 0, rr = r1 + 1; k < items.length && rr <= r2; k += perRow, rr++) {
-        var rich = items.slice(k, k + perRow).map(function (it) { return selSet[it] ? { t: '[' + it + ']  ', bold: true, color: '1F4E79' } : { t: it + '  ', color: K.grey }; });
-        d.text(rr, c1, rr, c2, rich.map(function (x) { return x.t; }).join(''), { size: 9.5, align: 'left', pad: 8, rich: rich, xlsxOnly: true });
-      }
-      d.overlays.push({ type: 'slicer', r1: r1, c1: c1, r2: r2, c2: c2, title: title, items: items, sel: selSet, perRow: perRow });
-    }
-    // V1.2.2: กล่อง DAY NUMBER / MONTH / PERIOD ถูกตัดออกจากฟอร์มตามที่ผู้ใช้ขอ (ตัวกรองยังใช้ได้บนหน้าเว็บ)
-    d.box(s + 1, 8, s + 6, 9, { outer: MED });
-    d.text(s + 1, 8, s + 6, 9, 'Service\nKPI INDEX\n(INCOMING)', { size: 13, bold: true, wrap: true, sub: 2 });
-    d.text(s, 12, s, 17, 'TIER', { size: 9, bold: true });
-    d.fill(s + 1, 10, s + 1, 17, K.dark);
-    var TH = { size: 9, bold: true, color: K.white, wrap: true };
-    d.text(s + 1, 10, s + 1, 10, 'SIZE', TH); d.text(s + 1, 11, s + 1, 11, 'Minimum\nYear Target', { size: 7.5, bold: true, color: K.white, wrap: true });
-    var tcols = [[12, 13], [14, 14], [15, 15], [16, 16], [17, 17]];
-    ['SS', 'S', 'A', 'B', 'C'].forEach(function (t, k) { d.text(s + 1, tcols[k][0], s + 1, tcols[k][1], t, TH); });
-    SIZES.forEach(function (sz, k) {
-      var rr = s + 2 + k; if (k % 2 === 0) d.fill(rr, 10, rr, 17, K.band);
-      d.text(rr, 10, rr, 10, sz, { size: 9.5, bold: true });
-      d.merge(rr, 12, rr, 13);
-      var tv = opt.tier && opt.tier[k];
-      if (tv) {
-        if (tv[0] !== '' && tv[0] != null) d.text(rr, 11, rr, 11, tv[0], { size: 9, align: 'right', num: typeof tv[0] === 'number', fmt: '#,##0' });
-        tcols.forEach(function (tc, j) { var v = tv[j + 1]; if (v !== '' && v != null) d.text(rr, tc[0], rr, tc[1], v, { size: 9, align: 'right', num: typeof v === 'number', fmt: '#,##0' }); });
-      }
-    });
-    d.box(s + 1, 10, s + 9, 17, { outer: THIN, h: ['hair', K.grey] });
 
     /* --- bottom table --- */
     d.addRow(10);
@@ -654,7 +621,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.5 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.6 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -760,7 +727,7 @@ var FD = (function () {
         return P(function () {
           var s = me(), d = db(), now = new Date().toISOString(), i;
           if (b.id) { d.bookings.forEach(function (x) { if (x.id === b.id) FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { x[k] = b[k]; }); }); store.set(KEY, d); return { saved: 1 }; }
-          var nos = []; for (i = 0; i < qty; i++) { d.seq = (d.seq || 0) + 1; var n = { id: uid() + i, createdAt: now, dealerCode: s.code, dealerName: s.name, bookingNo: 'BK-' + ('00000' + d.seq).slice(-5), status: '' }; nos.push(n.bookingNo); FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { n[k] = b[k]; }); d.bookings.push(n); }
+          var nos = [], pf = s.code + '-' + b.bookDate.slice(8, 10) + '.' + b.bookDate.slice(5, 7) + '.' + b.bookDate.slice(2, 4) + '-'; d.runs = d.runs || {}; for (i = 0; i < qty; i++) { d.runs[pf] = (d.runs[pf] || 0) + 1; var n = { id: uid() + i, createdAt: now, dealerCode: s.code, dealerName: s.name, bookingNo: pf + ('000' + d.runs[pf]).slice(-3), status: '' }; nos.push(n.bookingNo); FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { n[k] = b[k]; }); d.bookings.push(n); }
           store.set(KEY, d); return { saved: qty, bookingNos: nos };
         });
       },
