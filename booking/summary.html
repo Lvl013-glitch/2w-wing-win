@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.17">
+<meta name="app-version" content="V1.18">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -294,7 +294,7 @@ td .acts{flex-wrap:nowrap}
         <p class="hint" id="r-msg" role="status"></p>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="r-save" disabled>บันทึกเข้าฐานข้อมูล</button></div>
       </div>
-      <div class="card"><h2 id="r-ttl">สรุปรายร้าน</h2><div class="tw"><table id="r-table"><thead><tr><th>Code</th><th>DEALER NAME</th><th>Target ปี</th><th>Target เดือน</th><th>AVG / เดือน</th><th>STK</th><th>BAL</th><th>THS เดือนนี้</th><th>DLS เดือนนี้</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h2 id="r-ttl">สรุปรายร้าน</h2><div class="tw"><table id="r-table"><thead><tr><th>Code</th><th>DEALER NAME</th><th>Target ปีนี้</th><th>Target เดือนนี้</th><th>AVG / เดือน</th><th>STK</th><th>BAL</th><th>THS เดือนนี้</th><th>DLS เดือนนี้</th></tr></thead><tbody></tbody></table></div></div>
     </div>
   </section>
 </main>
@@ -357,7 +357,7 @@ var FD = (function () {
      opt:  {date:Date, dateText:string|undefined}  (V1.12: dateText = ช่วง Accum ที่พิมพ์ในช่อง DATE) */
   function build(data, opt) {
     var d = new Doc(), r, i, c;
-    var date = opt.date || new Date(), Y = date.getFullYear(), M = MON[date.getMonth()];
+    var date = opt.date || new Date(), now = opt.now || new Date(), Y = now.getFullYear(), M = MON[now.getMonth()];   // V1.18: หัวปี/เดือนในตารางล่างรันตามวันปัจจุบัน ไม่ใช่ DATE ของฟอร์ม
     var groups = data.groups || [], dealers = data.dealers || [];
 
     /* --- title --- */
@@ -669,7 +669,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* XR V1.0 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
+/* XR V1.1 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
    และแปลงไฟล์ Raw_data_update_Quota เป็นชุดข้อมูล AVG / STK / BAL / Target สำหรับฟอร์ม Allocation Quota */
 var XR = (function () {
   'use strict';
@@ -744,6 +744,7 @@ var XR = (function () {
 
   /* ---------- Raw_data_update_Quota -> ชุดข้อมูล ---------- */
   var PIVOTS = ['DLS', 'DLS AVG', 'THS', 'BAL', 'STK'], WANT = ['DLR TG'].concat(PIVOTS);
+  var TARGET = '#TARGET';   // แถวเป้าร้าน: [dealer, '#TARGET', ปี, 'YEAR' | 'M01'..'M12', ค่า, 0, 0, 0, 0]
   function S(v) { return v == null ? '' : String(v).trim(); }
   function code(v) { var s = S(v).replace(/\.0+$/, ''); return /^\d{1,4}$/.test(s) && typeof v === 'number' ? ('00000' + s).slice(-5) : s; }
   function lvl(v) { return S(v).replace(/\.0+$/, ''); }
@@ -769,7 +770,7 @@ var XR = (function () {
   }
   // sheets: ผลจาก readSheets, dealerCodes: รหัสร้านในระบบ (เก็บรายละเอียดรายรุ่น/สีเฉพาะร้านเหล่านี้)
   function parseRaw(sheets, dealerCodes) {
-    var warn = [], pv = {}, keep = {}, cells = {}, order = [], dl = {}, trT = {}, blkT = {}, meta = { year: '', month: '', stkDay: '' };
+    var warn = [], pv = {}, keep = {}, cells = {}, order = [], targets = [], dl = {}, trT = {}, blkT = {}, meta = { year: '', month: '', stkDay: '' };
     dealerCodes.forEach(function (c) { keep[S(c)] = 1; });
     var F = { 'DLS': 4, 'DLS AVG': 5, 'THS': 6, 'BAL': 7, 'STK': 8 }, DF = { 'DLS': 'DLS', 'DLS AVG': 'DLS_AVG', 'THS': 'THS', 'BAL': 'BAL', 'STK': 'STK' };
     PIVOTS.forEach(function (name) {
@@ -806,13 +807,17 @@ var XR = (function () {
       for (i = 0; i < Math.min(tg.length, 20) && h < 0; i++) { var r = tg[i] || []; for (j = 0; j < 10; j++) if (/^DEALER\s*CODE$/i.test(S(r[j]))) { h = i; cc = j; break; } }
       if (h < 0) warn.push('ชีต DLR TG ไม่พบหัวตาราง DEALER CODE');
       else {
-        var hr = tg[h];
-        for (j = 0; j < hr.length; j++) { var t = S(hr[j]).toUpperCase().replace(/\s+/g, ' '); if (cy < 0 && (t === 'TG ' + meta.year || t === 'NEW TG ' + meta.year)) cy = j; if (cm < 0 && t === meta.year + '-' + meta.month) cm = j; }
+        var hr = tg[h], tcols = [], seen = {};
+        for (j = 0; j < hr.length; j++) { var t = S(hr[j]).toUpperCase().replace(/\s+/g, ' '); if (cy < 0 && (t === 'TG ' + meta.year || t === 'NEW TG ' + meta.year)) cy = j; if (cm < 0 && t === meta.year + '-' + meta.month) cm = j;
+          // V1.1: เก็บเป้าทั้งปีและรายเดือนทุกเดือน (ปีของไฟล์ขึ้นไป) เพื่อให้ฟอร์มเลือกเดือนตามวันปัจจุบันได้
+          var my = /^(?:NEW )?TG (\d{4})$/.exec(t), mm = /^(\d{4})-(M\d{2})$/.exec(t), tk = my ? my[1] + '|YEAR' : (mm ? mm[1] + '|' + mm[2] : '');
+          if (tk && !seen[tk] && +tk.slice(0, 4) >= +meta.year) { seen[tk] = 1; tcols.push([j, tk.slice(0, 4), tk.slice(5)]); } }
         if (cy < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ TG ' + meta.year); if (cm < 0) warn.push('ชีต DLR TG ไม่พบคอลัมน์ ' + meta.year + '-' + meta.month);
         for (i = h + 1; i < tg.length; i++) {
           var d = tg[i]; if (!d) continue; var c = code(d[cc]); if (!keep[c]) continue;
           var x = dl[c] || (dl[c] = { code: c, blk: lvl(d[cc - 2]), tr: lvl(d[cc - 1]), TG_Year: null, TG_Month: null, DLS: 0, DLS_AVG: 0, THS: 0, BAL: 0, STK: 0 });
           if (cy >= 0 && typeof d[cy] === 'number') x.TG_Year = d[cy]; if (cm >= 0 && typeof d[cm] === 'number') x.TG_Month = d[cm];
+          tcols.forEach(function (q) { if (typeof d[q[0]] === 'number') targets.push([c, TARGET, q[1], q[2], d[q[0]], 0, 0, 0, 0]); });
         }
       }
     }
@@ -823,12 +828,12 @@ var XR = (function () {
       return x;
     });
     var missing = dealerCodes.map(S).filter(function (c) { return !dl[c]; });
-    return { meta: meta, dealers: dealers, cells: order.map(function (k) { return cells[k]; }), warnings: warn, missing: missing, sheetsFound: Object.keys(pv).concat(tg ? ['DLR TG'] : []) };
+    return { meta: meta, dealers: dealers, cells: order.map(function (k) { return cells[k]; }).concat(targets), warnings: warn, missing: missing, sheetsFound: Object.keys(pv).concat(tg ? ['DLR TG'] : []) };
   }
-  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT };
+  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, TARGET: TARGET };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.17 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.18 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -881,7 +886,7 @@ var XR = (function () {
   function fail(code, msg) { var e = new Error(msg); e.code = code; return e; }
 
   /* ---------- API: remote (Google Apps Script) ---------- */
-  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {}, raw: null, rawC: {}, rawD: {} };
+  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {}, raw: null, rawC: {}, rawD: {}, rawT: {} };
   function remoteApi() {
     function call(action, payload) {
       var body = { action: action, token: S.session ? S.session.token : '' }, k;
@@ -990,6 +995,16 @@ var XR = (function () {
     if (!S.raw) return;
     S.raw.cells.forEach(function (c) { S.rawC[rawKey(c[0], c[1], c[2], c[3])] = c; });
     S.raw.dealers.forEach(function (d) { S.rawD[d.code] = d; });
+    S.rawT = targetMap(S.raw.cells);
+  }
+  // V1.18: เป้าร้านจากชีต DLR TG — ช่องปี = TG ของปีปัจจุบัน, ช่องเดือน = เป้าของเดือนปัจจุบัน (ตามวันที่วันนี้)
+  function isTarget(c) { return c[1] === XR.TARGET; }
+  function targetMap(cells) { var t = {}; cells.forEach(function (c) { if (isTarget(c)) ((t[c[0]] || (t[c[0]] = {}))[c[2]] || (t[c[0]][c[2]] = {}))[c[3]] = c[4]; }); return t; }
+  function nowYM() { var n = new Date(); return { y: String(n.getFullYear()), m: 'M' + pad2(n.getMonth() + 1) }; }
+  function targetOf(tmap, rd, meta) {
+    var n = nowYM(), t = (tmap[rd.code] || {})[n.y], same = meta.year === n.y && meta.month === n.m;
+    if (t) return { y: t.YEAR == null ? null : t.YEAR, m: t[n.m] == null ? null : t[n.m] };
+    return same && !tmap[rd.code] ? { y: rd.TG_Year, m: rd.TG_Month } : { y: null, m: null };
   }
   // V1.16: AVG = ยอดรวมชีต DLS AVG (ย้อนหลัง 3 เดือน ไม่นับเดือนปัจจุบัน) ÷ 3 — ชีต DLS AVG ไม่รวมเดือนปัจจุบันอยู่แล้ว จึงไม่หักยอดเดือนนี้
   // V1.17: ปัดขึ้นเป็นจำนวนเต็ม
@@ -1385,7 +1400,8 @@ var XR = (function () {
         if (rd.STK != null) x.stk = c ? c[8] : 0;
         if (rd.BAL != null) x.bal = c ? c[7] : 0;
       });
-      dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; o.tgY = rd.TG_Year; o.tgM = rd.TG_Month; o.ths = rd.THS; o.trThs = rd.TR_THS; o.blkThs = rd.BLK_THS; });
+      var ym = nowYM(), cur = meta.year === ym.y && meta.month === ym.m;   // THS เป็นยอดของเดือนในไฟล์ — แสดงเฉพาะเมื่อยังเป็นเดือนเดียวกับวันนี้
+      dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; var tg = targetOf(S.rawT, rd, meta); o.tgY = tg.y; o.tgM = tg.m; if (cur) { o.ths = rd.THS; o.trThs = rd.TR_THS; o.blkThs = rd.BLK_THS; } });
     }
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
@@ -1542,17 +1558,17 @@ var XR = (function () {
   var rawPending = null;
   function nfmt(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
   function rawSettings() { var n = parseInt($('#r-div').value, 10); return { avgDiv: n >= 1 && n <= 36 ? n : 3, avgSubCur: false }; }
-  function rawInfo(p) { var m = p.meta || {}; return 'ข้อมูลเดือน ' + (m.month || '-') + '/' + (m.year || '-') + (m.stkDay ? ' · สต็อก ณ วันที่ ' + m.stkDay : '') + ' · ' + p.dealers.length + ' ร้าน · ' + nfmt(p.cells.length) + ' รายการรุ่น/สี'; }
+  function rawInfo(p) { var m = p.meta || {}; return 'ข้อมูลเดือน ' + (m.month || '-') + '/' + (m.year || '-') + (m.stkDay ? ' · สต็อก ณ วันที่ ' + m.stkDay : '') + ' · ' + p.dealers.length + ' ร้าน · ' + nfmt(p.cells.filter(function (c) { return !isTarget(c); }).length) + ' รายการรุ่น/สี'; }
   function renderRaw(reset) {
     var cur = S.raw;
     if (reset) { rawPending = null; $('#r-file').value = ''; $('#r-msg').textContent = ''; if (cur) $('#r-div').value = cur.meta.avgDiv || 3; }
     $('#r-status').textContent = cur ? 'ในฐานข้อมูลตอนนี้: ' + (cur.meta.file ? 'ไฟล์ ' + cur.meta.file + ' · ' : '') + 'อัปเดตเมื่อ ' + (cur.meta.updatedAt || '-') + ' · ' + rawInfo(cur) : 'ยังไม่มี Raw data ในฐานข้อมูล — ช่อง AVG / STK / BAL / Target ในฟอร์มจะว่าง';
-    var show = rawPending || cur, st = rawSettings(), tb = $('#r-table tbody'); tb.textContent = '';
+    var show = rawPending || cur, st = rawSettings(), tb = $('#r-table tbody'), tmap = show ? targetMap(show.cells) : {}; tb.textContent = '';
     $('#r-ttl').textContent = rawPending ? 'สรุปรายร้าน — จากไฟล์ที่เลือก (ยังไม่ได้บันทึก)' : 'สรุปรายร้าน — ในฐานข้อมูล';
     $('#r-save').disabled = !show; $('#r-save').textContent = rawPending ? 'บันทึกเข้าฐานข้อมูล' : 'บันทึกการตั้งค่า AVG';
     if (!show) { tb.appendChild(el('tr', null, [el('td', { colspan: 9, class: 'empty', text: 'ยังไม่มีข้อมูล — เลือกไฟล์ Raw data ด้านบน' })])); return; }
     show.dealers.forEach(function (d) {
-      tb.appendChild(el('tr', null, [el('td', { text: d.code }), el('td', { text: dealerInfo(d.code).name || '' }), el('td', { text: nfmt(d.TG_Year) }), el('td', { text: nfmt(d.TG_Month) }),
+      tb.appendChild(el('tr', null, [el('td', { text: d.code }), el('td', { text: dealerInfo(d.code).name || '' }), el('td', { text: nfmt(targetOf(tmap, d, show.meta).y) }), el('td', { text: nfmt(targetOf(tmap, d, show.meta).m) }),
         el('td', { text: d.DLS_AVG == null ? '' : nfmt(rawAvgOf(d.DLS_AVG, st)) }), el('td', { text: nfmt(d.STK) }), el('td', { text: nfmt(d.BAL) }), el('td', { text: nfmt(d.THS) }), el('td', { text: nfmt(d.DLS) })]));
     });
   }
