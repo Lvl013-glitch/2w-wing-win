@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.8">
+<meta name="app-version" content="V1.9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -229,13 +229,10 @@ td .acts{flex-wrap:nowrap}
         <div class="bar">
           <div><label for="x-date">DATE (วันที่ในฟอร์ม)</label><input id="x-date" type="date"></div>
           <div><label for="x-new">ป้ายสถานะ</label><select id="x-new"><option value="1">แสดงป้าย NEW</option><option value="0">ไม่แสดง</option></select></div>
+          <div><label for="x-from">วันที่รับจอง ตั้งแต่</label><input id="x-from" type="date"></div>
+          <div><label for="x-to">ถึงวันที่</label><input id="x-to" type="date"></div>
           <div><label for="x-prov">จังหวัด</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
           <div style="flex:0 0 auto" class="acts"><button class="btn sec" type="button" id="x-clear">ล้างตัวกรอง</button><button class="btn sec" type="button" id="x-refresh">รีเฟรชข้อมูล</button></div>
-        </div>
-        <div class="slcs">
-          <div class="slc"><h3>DAY NUMBER</h3><div class="pills" id="x-days"></div></div>
-          <div class="slc"><h3>MONTH</h3><div class="pills" id="x-months"></div></div>
-          <div class="slc"><h3>PERIOD</h3><div class="pills wide" id="x-periods"></div></div>
         </div>
         <p class="hint" id="x-info"></p>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="x-xlsx">ดาวน์โหลด Spreadsheet (.xlsx)</button><button class="btn dark" type="button" id="x-png">ดาวน์โหลดรูปภาพ (.png)</button></div>
@@ -630,7 +627,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.8 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.9 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -683,7 +680,7 @@ var FD = (function () {
   function fail(code, msg) { var e = new Error(msg); e.code = code; return e; }
 
   /* ---------- API: remote (Google Apps Script) ---------- */
-  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: { days: {}, months: {}, periods: {} } };
+  var S = { session: null, bookings: [], models: [], dealers: [], editing: null, view: '', F: {}, x: {} };
   function remoteApi() {
     function call(action, payload) {
       var body = { action: action, token: S.session ? S.session.token : '' }, k;
@@ -1137,24 +1134,15 @@ var FD = (function () {
 
   /* ---------- หน้า 4: export ---------- */
   var xTab = 'form';
-  function periodOf(dateStr) { var m = /^(\d{4})-(\d{2})/.exec(dateStr || ''); return m ? m[1] + String(+m[2]) : ''; }
   function docDate() { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#x-date').value); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); }
-  function periodList() {
-    var years = {}; years[docDate().getFullYear()] = 1;
-    S.bookings.forEach(function (b) { var y = String(b.bookDate || '').slice(0, 4); if (/^\d{4}$/.test(y)) years[y] = 1; });
-    var out = []; Object.keys(years).forEach(function (y) { for (var m = 1; m <= 12; m++) out.push(y + m); });
-    return out.sort();
-  }
-  function keys(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
   function formRows(rows) { return rows.filter(function (b) { return b.status !== 'REJECTED'; }); }
   function exportRows() {
-    var d = keys(S.x.days), mo = keys(S.x.months), pe = keys(S.x.periods), pv = $('#x-prov').value;
+    // V1.9: กรองด้วยช่วงวันที่รับจอง (ตั้งแต่ – ถึง) แทน DAY NUMBER / MONTH / PERIOD
+    var from = $('#x-from').value, to = $('#x-to').value, pv = $('#x-prov').value;
     return S.bookings.filter(function (b) {
       if (pv && dealerInfo(b.dealerCode).province !== pv) return false;
-      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(b.bookDate || ''); if (!m) return !d.length && !mo.length && !pe.length;
-      if (d.length && d.indexOf(m[3]) < 0) return false;
-      if (mo.length && mo.indexOf('M' + m[2]) < 0) return false;
-      if (pe.length && pe.indexOf(periodOf(b.bookDate)) < 0) return false;
+      if (from && String(b.bookDate || '') < from) return false;
+      if (to && String(b.bookDate || '') > to) return false;
       return true;
     }).sort(function (a, b) { return String(a.dealerCode).localeCompare(String(b.dealerCode)) || String(a.modelName).localeCompare(String(b.modelName)) || String(a.bookDate).localeCompare(String(b.bookDate)); });
   }
@@ -1172,19 +1160,14 @@ var FD = (function () {
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
   function buildDoc(rows) {
-    return FD.build(exportData(rows), { date: docDate(), isNew: $('#x-new').value === '1', days: keys(S.x.days), months: keys(S.x.months), periods: keys(S.x.periods), periodList: periodList(), tier: CFG.TIER });
-  }
-  function pills(box, items, sel) {
-    box.textContent = '';
-    items.forEach(function (it) { box.appendChild(el('button', { type: 'button', class: sel[it] ? 'on' : '', text: it, 'aria-pressed': sel[it] ? 'true' : 'false', onclick: function () { sel[it] = !sel[it]; renderExportForm(); } })); });
+    return FD.build(exportData(rows), { date: docDate(), isNew: $('#x-new').value === '1' });
   }
   function renderExportForm() {
-    var days = [], months = [], i; for (i = 1; i <= 31; i++) days.push(pad2(i)); for (i = 1; i <= 12; i++) months.push('M' + pad2(i));
-    pills($('#x-days'), days, S.x.days); pills($('#x-months'), months, S.x.months); pills($('#x-periods'), periodList(), S.x.periods);
+    var xf = $('#x-from').value, xt = $('#x-to').value; $('#x-to').min = xf || '';
     var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
     ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.length - rows.length;
-    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ไม่เลือกตัวกรอง = ทั้งหมด (กรองตามวันที่รับจอง)';
+    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ' + (xf || xt ? 'วันที่รับจอง ' + (xf ? dmy(xf) : 'เริ่มต้น') + ' ถึง ' + (xt ? dmy(xt) : 'ล่าสุด') : 'ไม่เลือกช่วงวันที่ = ทั้งหมด');
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
   }
   function fileStamp() { return ymd(docDate()); }
@@ -1203,7 +1186,8 @@ var FD = (function () {
       cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
     });
   });
-  $('#x-clear').addEventListener('click', function () { S.x = { days: {}, months: {}, periods: {} }; $('#x-prov').value = ''; renderExportForm(); });
+  $('#x-clear').addEventListener('click', function () { $('#x-from').value = ''; $('#x-to').value = ''; $('#x-prov').value = ''; renderExportForm(); });
+  $('#x-from').addEventListener('change', renderExportForm); $('#x-to').addEventListener('change', renderExportForm);
   $('#x-prov').addEventListener('change', renderExportForm);
   $('#x-refresh').addEventListener('click', function () { refresh($('#x-refresh'), renderExportForm); });
   $('#x-date').addEventListener('change', renderExportForm); $('#x-new').addEventListener('change', renderExportForm);
