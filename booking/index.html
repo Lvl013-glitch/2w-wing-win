@@ -2,20 +2,22 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.2.2">
+<meta name="app-version" content="V1.3">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — เข้าสู่ระบบ / กรอกข้อมูล</title>
 <style>
+@font-face{font-family:"AP Honda Loop";src:url("../fonts/aphl-400.woff") format("woff");font-weight:100 549;font-style:normal;font-display:swap}
+@font-face{font-family:"AP Honda Loop";src:url("../fonts/aphl-700.woff") format("woff");font-weight:550 900;font-style:normal;font-display:swap}
 :root{--red:#D2000F;--red-d:#A8000C;--ink:#18191C;--muted:#6A6E76;--line:#E2E4E8;--bg:#F3F4F6;--card:#fff;--ok:#18794E;--ok-bg:#E6F4EC;--warn:#9A5B00;--warn-bg:#FFF3D9;--blue:#1F5FBF;--blue-bg:#E7EFFB;--r:12px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Leelawadee UI","Noto Sans Thai",Thonburi,Tahoma,"Segoe UI",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "AP Honda Loop","Leelawadee UI","Noto Sans Thai",Thonburi,Tahoma,"Segoe UI",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .top{background:#fff;border-bottom:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;overflow:hidden}.brand>div{min-width:0}
-.brand i{flex:none;width:34px;height:34px;border-radius:9px;background:var(--red);display:grid;place-items:center;color:#fff;font:800 13px/1 Arial,sans-serif;font-style:normal;letter-spacing:.5px}
+.brand i{flex:none;width:34px;height:34px;border-radius:9px;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;line-height:1;font-style:normal;letter-spacing:.5px}
 .brand b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;flex:0 0 auto}.chip .btn{white-space:nowrap}
@@ -31,7 +33,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
 input[type=text],input[type=password],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:44px}
-textarea{min-height:120px;font:13px/1.45 Consolas,Menlo,monospace}
+textarea{min-height:120px;font-size:13.5px;line-height:1.5}
 label{white-space:nowrap}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .btn{border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;min-height:44px}
@@ -77,7 +79,7 @@ tbody tr:hover{background:#FAFAFB}
 .tag.cash{background:var(--blue-bg);color:var(--blue)}.tag.fin{background:#F1E9FB;color:#5B2FA6}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.wait{background:var(--warn-bg);color:var(--warn)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
-.mono{font-family:Consolas,Menlo,monospace;font-weight:700;letter-spacing:.06em}
+.mono{font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 /* dashboard */
 .dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -265,8 +267,8 @@ var FD = (function () {
   'use strict';
   // column widths in px (A..U) – proportions follow the original form
   var COLW = [57, 78, 252, 51, 63, 65, 66, 78, 50, 52, 50, 50, 12, 51, 51, 70, 72, 70, 9, 87, 87];
-  var FONT = "Tahoma,'Leelawadee UI','Noto Sans Thai',Thonburi,'Segoe UI',sans-serif";
-  var XFONT = 'Tahoma';
+  var FONT = "'AP Honda Loop',Tahoma,'Leelawadee UI','Noto Sans Thai',Thonburi,'Segoe UI',sans-serif";
+  var XFONT = 'AP Honda Loop';
   var K = {
     red: 'FF0000', white: 'FFFFFF', black: '000000', yellow: 'FFFFE1', peach: 'FCD5B4', green: 'D8E4BC',
     pink: 'FFC7CE', dark: '404040', band: 'EDEDED', dred: 'C0504D', purple: '8064A2', lpurple: 'B1A0C7',
@@ -643,12 +645,17 @@ var FD = (function () {
     return { name: name, colW: cols.map(function (c) { return c.w; }), rows: rows, merges: [], grid: true, freeze: true, fitH: 0, filter: 'A1:' + colName(cols.length - 1) + '1' };
   }
 
-  return { build: build, render: render, xlsx: xlsx, docToSheet: docToSheet, tableSheet: tableSheet, fmtDate: fmtDate, COLW: COLW };
+  // รอให้ฟอนต์ AP Honda Loop โหลดเสร็จก่อนวาดรูป (ถ้าโหลดไม่ได้จะใช้ฟอนต์สำรอง)
+  function fontsReady() {
+    try { if (document.fonts && document.fonts.load) return Promise.all([document.fonts.load("400 12px 'AP Honda Loop'", 'ก'), document.fonts.load("700 12px 'AP Honda Loop'", 'ก')]).then(function () {}, function () {}); } catch (e) {}
+    return Promise.resolve();
+  }
+  return { fontsReady: fontsReady, build: build, render: render, xlsx: xlsx, docToSheet: docToSheet, tableSheet: tableSheet, fmtDate: fmtDate, COLW: COLW };
 })();
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.2 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.3 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1175,8 +1182,10 @@ var FD = (function () {
     toast('สร้างไฟล์ Spreadsheet แล้ว');
   });
   $('#x-png').addEventListener('click', function () {
-    var cv = FD.render(buildDoc(exportRows()), 2);
-    cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
+    FD.fontsReady().then(function () {
+      var cv = FD.render(buildDoc(exportRows()), 2);
+      cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
+    });
   });
   $('#x-clear').addEventListener('click', function () { S.x = { days: {}, months: {}, periods: {} }; $('#x-prov').value = ''; renderExportForm(); });
   $('#x-prov').addEventListener('change', renderExportForm);
@@ -1247,6 +1256,7 @@ var FD = (function () {
   $$('#x-tabs button').forEach(function (b) { b.addEventListener('click', function () { xTab = b.dataset.t; renderExport(); }); });
 
   /* ---------- start ---------- */
+  FD.fontsReady().then(function () { if (S.view === 'export' && xTab === 'form') renderExportForm(); });
   $('#demo').hidden = !DEMO;
   var saved = store.get(SKEY);
   if (saved && saved.exp > Date.now() && saved.token) {
