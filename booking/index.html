@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.16">
+<meta name="app-version" content="V1.17">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — เข้าสู่ระบบ / กรอกข้อมูล</title>
@@ -289,7 +289,7 @@ td .acts{flex-wrap:nowrap}
         <div class="bar" style="margin-top:10px">
           <div class="grow"><label for="r-file">ไฟล์ Raw data (.xlsx)</label><input id="r-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
           <div><label for="r-div">AVG = ชีต DLS AVG ÷ กี่เดือน</label><input id="r-div" type="number" min="1" max="36" step="1" value="3" inputmode="numeric"></div>
-          <div class="grow"><p class="hint" style="margin:0 0 12px">AVG. = ยอดรวมชีต DLS AVG (ย้อนหลัง 3 เดือน ไม่นับเดือนปัจจุบัน) ÷ 3</p></div>
+          <div class="grow"><p class="hint" style="margin:0 0 12px">AVG. = ยอดรวมชีต DLS AVG (ย้อนหลัง 3 เดือน ไม่นับเดือนปัจจุบัน) ÷ 3 แล้วปัดขึ้นเป็นจำนวนเต็ม</p></div>
         </div>
         <p class="hint" id="r-msg" role="status"></p>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="r-save" disabled>บันทึกเข้าฐานข้อมูล</button></div>
@@ -828,7 +828,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.16 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.17 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -992,7 +992,8 @@ var XR = (function () {
     S.raw.dealers.forEach(function (d) { S.rawD[d.code] = d; });
   }
   // V1.16: AVG = ยอดรวมชีต DLS AVG (ย้อนหลัง 3 เดือน ไม่นับเดือนปัจจุบัน) ÷ 3 — ชีต DLS AVG ไม่รวมเดือนปัจจุบันอยู่แล้ว จึงไม่หักยอดเดือนนี้
-  function rawAvgOf(total, meta) { var v = Number(total || 0) / (Number(meta.avgDiv) || 3); return v > 0 ? Math.round(v * 10) / 10 : 0; }
+  // V1.17: ปัดขึ้นเป็นจำนวนเต็ม
+  function rawAvgOf(total, meta) { var v = Number(total || 0) / (Number(meta.avgDiv) || 3); return v > 0 ? Math.ceil(v - 1e-9) : 0; }
   function home() { return isAdmin() ? 'export' : (PAGE === 'entry' ? 'form' : 'summary'); }
   function loadData() {
     return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null), isAdmin() ? api.getRaw().catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; if (isAdmin()) setRaw(r[3]); S.loadedAt = new Date(); });
