@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.3.1">
+<meta name="app-version" content="V1.4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -148,15 +148,14 @@ td .acts{flex-wrap:nowrap}
   <!-- หน้า 1: ล็อคอิน -->
   <section id="v-login" class="login" hidden>
     <div class="card">
-      <div class="tabs" id="login-tabs"><button type="button" data-m="dealer" class="on">ร้านผู้จำหน่าย</button><button type="button" data-m="admin">ผู้จัด (Organizer)</button></div>
       <form id="login-form" autocomplete="off" novalidate>
         <div id="lg-dealer">
-          <h1>เข้าสู่ระบบ</h1><p class="sub">กรอกรหัสร้าน 5 หลัก และ PIN ที่ได้รับ</p>
+          <h1>เข้าสู่ระบบ · ร้านผู้จำหน่าย</h1><p class="sub">กรอกรหัสร้าน 5 หลัก และ PIN ที่ได้รับ</p>
           <div class="fld"><label for="lg-code">รหัสร้าน (Dealer Code) 5 หลัก</label><input id="lg-code" class="code" type="text" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="username"></div>
           <div class="fld"><label for="lg-pin">PIN 6 หลัก</label><input id="lg-pin" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password"></div>
         </div>
         <div id="lg-admin" hidden>
-          <h1>ผู้จัด (Organizer)</h1><p class="sub">ใช้สำหรับดูสรุปทุกร้านและ Export ข้อมูล</p>
+          <h1>เข้าสู่ระบบ · ผู้จัด (Organizer)</h1><p class="sub">Dashboard ทุกร้าน · Export Data · ร้าน &amp; PIN · Model Master</p>
           <div class="fld"><label for="lg-apin">PIN ผู้จัด</label><input id="lg-apin" class="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password"></div>
         </div>
         <button class="btn" style="width:100%" id="lg-btn" type="submit">เข้าสู่ระบบ</button>
@@ -654,7 +653,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.3.1 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.4 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -776,7 +775,9 @@ var FD = (function () {
   function onErr(e) { if (e && e.code === 'AUTH') { logout(); toast(e.message, true); return; } toast((e && e.message) || 'เกิดข้อผิดพลาด', true); }
 
   /* ---------- session / routing ---------- */
-  var SKEY = 'hbk_session_v1';
+  // V1.4: แยกลิ้งร้านกับลิ้งผู้จัด — หน้า export เป็นของผู้จัดเท่านั้น หน้าอื่นเป็นของร้านเท่านั้น (แยก session คนละชุด)
+  var ROLE = PAGE === 'export' ? 'admin' : 'dealer';
+  var SKEY = ROLE === 'admin' ? 'hbk_admin_session_v1' : 'hbk_dealer_session_v1';
   function logout() { S.session = null; S.bookings = []; S.editing = null; store.del(SKEY); show('login'); }
   function isAdmin() { return S.session && S.session.role === 'admin'; }
   function dealerInfo(code) { for (var i = 0; i < S.dealers.length; i++) if (S.dealers[i].code === code) return S.dealers[i]; return {}; }
@@ -797,20 +798,18 @@ var FD = (function () {
     if (view === 'login') renderLogin(); else if (view === 'form') renderForm(); else if (view === 'summary') renderSummary(); else if (view === 'export') renderExport();
     window.scrollTo(0, 0);
   }
-  function home() { return isAdmin() ? (PAGE === 'export' ? 'export' : 'summary') : (PAGE === 'entry' ? 'form' : 'summary'); }
+  function home() { return isAdmin() ? 'export' : (PAGE === 'entry' ? 'form' : 'summary'); }
   function loadData() {
     return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; S.loadedAt = new Date(); });
   }
 
   /* ---------- หน้า 1: login ---------- */
-  var loginMode = PAGE === 'export' ? 'admin' : 'dealer';
+  var loginMode = ROLE;
   function renderLogin() {
-    $$('#login-tabs button').forEach(function (b) { b.className = b.dataset.m === loginMode ? 'on' : ''; });
     $('#lg-dealer').hidden = loginMode !== 'dealer'; $('#lg-admin').hidden = loginMode !== 'admin'; $('#lg-err').textContent = '';
     var d = $('#lg-demo'); d.hidden = !DEMO;
     if (DEMO) d.textContent = loginMode === 'dealer' ? 'โหมดทดลอง: รหัสร้าน 78001 · PIN 123456 (หรือ 78002 · 654321)' : 'โหมดทดลอง: PIN ผู้จัด ' + DEMO_ADMIN;
   }
-  $$('#login-tabs button').forEach(function (b) { b.addEventListener('click', function () { loginMode = b.dataset.m; renderLogin(); }); });
   ['#lg-code', '#lg-pin', '#lg-apin'].forEach(function (s) { $(s).addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); }); });
   $('#login-form').addEventListener('submit', function (ev) {
     ev.preventDefault(); var err = $('#lg-err'), btn = $('#lg-btn'), p; err.textContent = '';
@@ -1259,7 +1258,7 @@ var FD = (function () {
   FD.fontsReady().then(function () { if (S.view === 'export' && xTab === 'form') renderExportForm(); });
   $('#demo').hidden = !DEMO;
   var saved = store.get(SKEY);
-  if (saved && saved.exp > Date.now() && saved.token) {
+  if (saved && saved.exp > Date.now() && saved.token && saved.role === ROLE) {
     S.session = saved;
     loadData().then(function () { show(home()); }).catch(function (e) { if (e.code === 'AUTH') { logout(); } else { show(home()); onErr(e); } });
   } else show('login');
