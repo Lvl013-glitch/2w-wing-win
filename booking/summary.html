@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.4.1">
+<meta name="app-version" content="V1.4.2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -183,8 +183,6 @@ td .acts{flex-wrap:nowrap}
           <div class="seg" id="f-con" role="radiogroup" aria-labelledby="lb-con">
             <label><input type="radio" name="con" value="PASSED">สัญญาผ่าน</label><label><input type="radio" name="con" value="PENDING">ยังไม่ได้ทำสัญญา</label>
           </div></div>
-        <div class="fld" id="f-qtybox"><label for="f-qty">จำนวนคัน (ข้อมูลเหมือนกันทุกคัน)</label>
-          <div class="qty"><button type="button" id="q-minus" aria-label="ลด">−</button><input id="f-qty" type="number" inputmode="numeric" min="1" max="50" value="1"><button type="button" id="q-plus" aria-label="เพิ่ม">+</button></div></div>
         <div class="acts"><button class="btn" id="f-save" type="submit">บันทึกยอดจอง</button><button class="btn sec" id="f-cancel" type="button" hidden>ยกเลิกการแก้ไข</button></div>
         <p class="err" id="f-err" role="alert"></p>
       </form>
@@ -653,7 +651,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.4.1 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.4.2 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -868,9 +866,9 @@ var FD = (function () {
     if (S.editing) { var b = S.editing; S.F = { id: b.id }; FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { S.F[k] = b[k] || ''; }); }
     else if (!S.F || S.F.id || !S.F.bookDate) S.F = blankF();
     $('#f-title').textContent = S.editing ? 'แก้ไขรายการจอง' : 'บันทึกยอดจอง';
-    $('#f-sub').textContent = S.editing ? 'ร้าน ' + S.editing.dealerCode + ' · ' + (S.editing.dealerName || '') : 'ร้าน ' + S.session.code + ' · ' + S.session.name + ' — กรอก 1 รายการต่อ 1 คัน (หรือระบุจำนวนคันถ้าข้อมูลเหมือนกัน)';
+    $('#f-sub').textContent = S.editing ? 'ร้าน ' + S.editing.dealerCode + ' · ' + (S.editing.dealerName || '') : 'ร้าน ' + S.session.code + ' · ' + S.session.name + ' — บันทึกทีละคัน: 1 ครั้ง = 1 คัน';
     $('#f-save').textContent = S.editing ? 'บันทึกการแก้ไข' : 'บันทึกยอดจอง';
-    $('#f-cancel').hidden = !S.editing; $('#f-qtybox').hidden = !!S.editing; $('#f-err').textContent = '';
+    $('#f-cancel').hidden = !S.editing; $('#f-err').textContent = '';
     $('#f-book').value = S.F.bookDate || ''; $('#f-pick').value = S.F.pickupDate || ''; $('#f-pick').min = S.F.bookDate || '';
     renderModelFields(); syncSeg(); renderRecent();
   }
@@ -893,9 +891,6 @@ var FD = (function () {
   $('#f-pick').addEventListener('change', function (e) { S.F.pickupDate = e.target.value; });
   $$('#f-pay input').forEach(function (i) { i.addEventListener('change', function () { S.F.payType = i.value; if (i.value !== 'FINANCE') S.F.contract = ''; syncSeg(); }); });
   $$('#f-con input').forEach(function (i) { i.addEventListener('change', function () { S.F.contract = i.value; syncSeg(); }); });
-  function qtyVal() { var n = Math.floor(Number($('#f-qty').value) || 1); return Math.min(50, Math.max(1, n)); }
-  $('#q-minus').addEventListener('click', function () { $('#f-qty').value = Math.max(1, qtyVal() - 1); });
-  $('#q-plus').addEventListener('click', function () { $('#f-qty').value = Math.min(50, qtyVal() + 1); });
   $('#f-cancel').addEventListener('click', function () { S.editing = null; S.F = blankF(); show('summary'); });
   $('#f-toSummary').addEventListener('click', function () { S.editing = null; show('summary'); });
   $('#bk-form').addEventListener('submit', function (ev) {
@@ -909,13 +904,13 @@ var FD = (function () {
     if (F.pickupDate < F.bookDate) { err.textContent = 'วันที่นัดรับรถต้องไม่ก่อนวันที่รับจอง'; return; }
     if (!F.payType) { err.textContent = 'กรุณาเลือก สด หรือ ผ่อน'; return; }
     if (F.payType === 'FINANCE' && !F.contract) { err.textContent = 'กรุณาเลือกสถานะสัญญา (สัญญาผ่าน / ยังไม่ได้ทำสัญญา)'; return; }
-    var qty = S.editing ? 1 : qtyVal(), editing = !!S.editing, payload = {};
+    var qty = 1, editing = !!S.editing, payload = {}; // V1.4.2: บันทึกทีละคัน
     for (i in F) payload[i] = F[i];
     busy(btn, true, 'กำลังบันทึก…');
     api.saveBooking(payload, qty).then(function () { return api.listBookings(); }).then(function (list) {
       S.bookings = list; busy(btn, false);
       if (editing) { S.editing = null; S.F = blankF(); toast('บันทึกการแก้ไขแล้ว'); show('summary'); return; }
-      toast('บันทึกแล้ว ' + qty + ' คัน'); $('#f-qty').value = 1;
+      toast('บันทึกแล้ว 1 คัน');
       S.F = blankF(); S.F.bookDate = F.bookDate; renderForm();
     }).catch(function (e) { busy(btn, false); if (e.code === 'AUTH') return onErr(e); err.textContent = e.message || 'บันทึกไม่สำเร็จ'; });
   });
