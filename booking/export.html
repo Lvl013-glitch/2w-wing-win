@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.7.1">
+<meta name="app-version" content="V1.8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -261,10 +261,10 @@ td .acts{flex-wrap:nowrap}
   </section>
 </main>
 <div id="rj" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rj-title"><div class="card mbox">
-  <h2 id="rj-title">ไม่อนุมัติ — กรุณาระบุเหตุผล</h2><p class="sub" id="rj-sub"></p>
+  <h2 id="rj-title">แก้ไขเหตุผลที่ไม่อนุมัติ</h2><p class="sub" id="rj-sub"></p>
   <label for="rj-text">เหตุผลที่ไม่อนุมัติ</label><textarea id="rj-text" maxlength="200" placeholder="เช่น เอกสารไม่ครบ / โควตารุ่นนี้เต็ม"></textarea>
   <p class="err" id="rj-err" role="alert"></p>
-  <div class="acts"><button class="btn" type="button" id="rj-ok">ยืนยันไม่อนุมัติ</button><button class="btn sec" type="button" id="rj-cancel">ยกเลิก</button></div>
+  <div class="acts"><button class="btn" type="button" id="rj-ok">บันทึกเหตุผล</button><button class="btn sec" type="button" id="rj-cancel">ยกเลิก</button></div>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
@@ -630,7 +630,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.7.1 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.8 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -863,13 +863,16 @@ var FD = (function () {
   }
   function conCell(b) { return b.payType === 'FINANCE' ? [el('span', { class: 'tag ' + (b.contract === 'PASSED' ? 'ok' : 'wait'), text: CONTXT[b.contract] || '-' })] : ['–']; }
   function stTag(b) { return el('span', { class: 'tag st-' + (b.status || 'NONE'), text: stText(b.status) }); }
-  function rjNote(b) { return b.status === 'REJECTED' && b.rejectReason ? el('div', { class: 'rjn', text: 'เหตุผล: ' + b.rejectReason }) : null; }
+  // V1.8: เหตุผลเริ่มต้นเมื่อไม่อนุมัติ — ใส่ให้อัตโนมัติ ผู้จัดกดแก้ภายหลังได้
+  var RJ_DEFAULT = 'โควต้าเดือนนี้เต็มแล้วครับ';
+  function rjText(b) { return b.status === 'REJECTED' ? (b.rejectReason || RJ_DEFAULT) : ''; }
+  function rjNote(b) { return b.status === 'REJECTED' ? el('div', { class: 'rjn', text: 'เหตุผล: ' + rjText(b) }) : null; }
   // V1.7: กล่องถามเหตุผลเมื่อเลือก "ไม่อนุมัติ"
   var rjCb = null;
   function askReason(b, onOk, onCancel) {
     rjCb = { ok: onOk, cancel: onCancel };
     $('#rj-sub').textContent = (b.bookingNo || '') + ' · ' + b.dealerCode + ' ' + (b.dealerName || '') + ' · ' + b.modelName + ' ' + b.colorCode;
-    $('#rj-text').value = b.rejectReason || ''; $('#rj-err').textContent = ''; $('#rj').hidden = false; $('#rj-text').focus();
+    $('#rj-text').value = rjText(b) || RJ_DEFAULT; $('#rj-err').textContent = ''; $('#rj').hidden = false; $('#rj-text').focus();
   }
   function rjClose(ok) { var cb = rjCb, v = $('#rj-text').value.trim(); if (!cb) return; if (ok && !v) { $('#rj-err').textContent = 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'; $('#rj-text').focus(); return; } rjCb = null; $('#rj').hidden = true; if (ok) cb.ok(v); else cb.cancel(); }
   $('#rj-text').addEventListener('input', function () { $('#rj-err').textContent = ''; });
@@ -1101,12 +1104,10 @@ var FD = (function () {
         };
         stCell.addEventListener('change', function () {
           var sel = this, v = sel.value;
-          if (v === 'REJECTED') askReason(b, function (reason) { applySt(sel, v, reason); }, function () { sel.value = b.status || ''; });
-          else applySt(sel, v, '');
+          applySt(sel, v, v === 'REJECTED' ? RJ_DEFAULT : '');
         });
       }
       var note = rjNote(b);
-      if (!note && admin && b.status === 'REJECTED') note = el('div', { class: 'rjn', text: 'ยังไม่ได้ระบุเหตุผล — กดเพื่อใส่' }); // รายการที่ไม่อนุมัติไว้ก่อน V1.7
       if (note && admin) { note.classList.add('ed'); note.title = 'กดเพื่อแก้เหตุผล'; note.tabIndex = 0; note.setAttribute('role', 'button'); note.addEventListener('click', function () { askReason(b, function (reason) { applySt(stCell, 'REJECTED', reason); }, function () {}); }); }
       tbd.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
         [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
@@ -1191,7 +1192,7 @@ var FD = (function () {
     var rows = exportRows(), doc = buildDoc(formRows(rows));
     var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'Booking No.', w: 95, key: 'bookingNo' }, { title: 'สถานะ', w: 100, key: 'st' }, { title: 'เหตุผลที่ไม่อนุมัติ', w: 220, key: 'rj', align: 'left' }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Dealer name (E)', w: 260, key: 'nameE', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
       { title: 'Model type', w: 100, key: 'modelType' }, { title: 'Color code', w: 100, key: 'colorCode' }, { title: 'วันที่รับจอง', w: 105, key: 'bookDate', date: true }, { title: 'วันที่นัดรับรถ', w: 105, key: 'pickupDate', date: true }, { title: 'สด / ผ่อน', w: 85, key: 'pay' }, { title: 'สถานะสัญญา', w: 140, key: 'con' }, { title: 'บันทึกเมื่อ', w: 150, key: 'createdAt' }];
-    var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.st = stText(b.status); o.rj = b.status === 'REJECTED' ? (b.rejectReason || '') : ''; o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
+    var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.st = stText(b.status); o.rj = rjText(b); o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
     var u8 = FD.xlsx([FD.docToSheet(doc, 'ALLOCATION FORM'), FD.tableSheet('DATA รายคัน', cols, items)]);
     download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Allocation_Quota_Approval_Form_' + fileStamp() + '.xlsx');
     toast('สร้างไฟล์ Spreadsheet แล้ว');
