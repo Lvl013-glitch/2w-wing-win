@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.6">
+<meta name="app-version" content="V1.7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -79,6 +79,9 @@ tbody tr:hover{background:#FAFAFB}
 .tag.cash{background:var(--blue-bg);color:var(--blue)}.tag.fin{background:#F1E9FB;color:#5B2FA6}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.wait{background:var(--warn-bg);color:var(--warn)}
 .st-NONE{background:#ECEDEF;color:#555B63}.st-APPROVED{background:var(--ok-bg);color:var(--ok)}.st-REJECTED{background:#FDE8E8;color:#B42318}.st-WAIT_SHIP{background:var(--warn-bg);color:var(--warn)}.st-SHIPPED{background:var(--blue-bg);color:var(--blue)}.st-WAIT_HANDOVER{background:#F1E9FB;color:#5B2FA6}
+.modal{position:fixed;inset:0;background:rgba(15,16,18,.5);display:grid;place-items:center;z-index:70;padding:16px}.mbox{width:min(480px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)}.mbox textarea{min-height:96px}
+.rjn{font-size:12px;color:#8A1C12;margin-top:4px;white-space:normal;max-width:230px;line-height:1.35}.rjn.ed{cursor:pointer;text-decoration:underline dotted}
+td.stc{white-space:normal;min-width:150px}
 select.stsel{width:auto;min-width:128px;min-height:34px;padding:4px 8px;border-radius:99px;font-weight:700;font-size:13px;border:1px solid transparent;cursor:pointer}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .mono{font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
@@ -257,6 +260,12 @@ td .acts{flex-wrap:nowrap}
     </div>
   </section>
 </main>
+<div id="rj" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rj-title"><div class="card mbox">
+  <h2 id="rj-title">ไม่อนุมัติ — กรุณาระบุเหตุผล</h2><p class="sub" id="rj-sub"></p>
+  <label for="rj-text">เหตุผลที่ไม่อนุมัติ</label><textarea id="rj-text" maxlength="200" placeholder="เช่น เอกสารไม่ครบ / โควตารุ่นนี้เต็ม"></textarea>
+  <p class="err" id="rj-err" role="alert"></p>
+  <div class="acts"><button class="btn" type="button" id="rj-ok">ยืนยันไม่อนุมัติ</button><button class="btn sec" type="button" id="rj-cancel">ยกเลิก</button></div>
+</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
@@ -621,7 +630,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.6 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.7 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -695,7 +704,7 @@ var FD = (function () {
       upsertDealers: function (rows) { return call('upsertDealers', { rows: rows }); },
       genPins: function (mode) { return call('genPins', { mode: mode }); },
       saveModels: function (rows) { return call('saveModels', { rows: rows }); },
-      setStatus: function (id, status) { return call('setStatus', { id: id, status: status }); }
+      setStatus: function (id, status, reason) { return call('setStatus', { id: id, status: status, reason: reason || '' }); }
     };
   }
 
@@ -731,7 +740,7 @@ var FD = (function () {
           store.set(KEY, d); return { saved: qty, bookingNos: nos };
         });
       },
-      setStatus: function (id, status) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) x.status = status; }); store.set(KEY, d); return { id: id, status: status }; }); },
+      setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
       deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
       listDealers: function () { return P(function () { me(); return db().dealers; }); },
       upsertDealers: function (rows) {
@@ -854,13 +863,26 @@ var FD = (function () {
   }
   function conCell(b) { return b.payType === 'FINANCE' ? [el('span', { class: 'tag ' + (b.contract === 'PASSED' ? 'ok' : 'wait'), text: CONTXT[b.contract] || '-' })] : ['–']; }
   function stTag(b) { return el('span', { class: 'tag st-' + (b.status || 'NONE'), text: stText(b.status) }); }
+  function rjNote(b) { return b.status === 'REJECTED' && b.rejectReason ? el('div', { class: 'rjn', text: 'เหตุผล: ' + b.rejectReason }) : null; }
+  // V1.7: กล่องถามเหตุผลเมื่อเลือก "ไม่อนุมัติ"
+  var rjCb = null;
+  function askReason(b, onOk, onCancel) {
+    rjCb = { ok: onOk, cancel: onCancel };
+    $('#rj-sub').textContent = (b.bookingNo || '') + ' · ' + b.dealerCode + ' ' + (b.dealerName || '') + ' · ' + b.modelName + ' ' + b.colorCode;
+    $('#rj-text').value = b.rejectReason || ''; $('#rj-err').textContent = ''; $('#rj').hidden = false; $('#rj-text').focus();
+  }
+  function rjClose(ok) { var cb = rjCb, v = $('#rj-text').value.trim(); if (!cb) return; if (ok && !v) { $('#rj-err').textContent = 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'; $('#rj-text').focus(); return; } rjCb = null; $('#rj').hidden = true; if (ok) cb.ok(v); else cb.cancel(); }
+  $('#rj-text').addEventListener('input', function () { $('#rj-err').textContent = ''; });
+  $('#rj-ok').addEventListener('click', function () { rjClose(true); });
+  $('#rj-cancel').addEventListener('click', function () { rjClose(false); });
+  $('#rj').addEventListener('keydown', function (e) { if (e.key === 'Escape') rjClose(false); });
   function renderRecent() {
     var box = $('#f-recent'); box.textContent = '';
     var mine = S.bookings.slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0, 5);
     if (!mine.length) { box.appendChild(el('div', { class: 'empty', text: 'ยังไม่มีรายการ' })); return; }
     var tb = el('tbody');
     mine.forEach(function (b) {
-      tb.appendChild(el('tr', null, [el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)), el('td', null, [stTag(b)])]));
+      tb.appendChild(el('tr', null, [el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)), el('td', { class: 'stc' }, [stTag(b), rjNote(b)])]));
     });
     box.appendChild(el('div', { class: 'tw' }, [el('table', null, [el('thead', null, [el('tr', null, ['Booking No.', 'Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'วันที่นัดรับรถ', 'สด/ผ่อน', 'สัญญา', 'สถานะ'].map(function (t) { return el('th', { text: t }); }))]), tb])]));
   }
@@ -1073,12 +1095,19 @@ var FD = (function () {
       if (admin) {
         stCell = el('select', { class: 'stsel st-' + (b.status || 'NONE'), 'aria-label': 'สถานะ ' + (b.bookingNo || '') }, [el('option', { value: '', text: 'ยังไม่ระบุ' })].concat(STATUS.map(function (x) { return el('option', { value: x[0], text: x[1] }); })));
         stCell.value = b.status || '';
+        var applySt = function (sel, v, reason) {
+          sel.disabled = true;
+          api.setStatus(b.id, v, reason).then(function () { b.status = v; b.rejectReason = v === 'REJECTED' ? reason : ''; toast((b.bookingNo ? b.bookingNo + ' → ' : 'สถานะ → ') + stText(v)); renderSummary(); }).catch(function (e) { sel.disabled = false; sel.value = b.status || ''; onErr(e); });
+        };
         stCell.addEventListener('change', function () {
-          var sel = this, v = sel.value; sel.disabled = true;
-          api.setStatus(b.id, v).then(function () { b.status = v; toast((b.bookingNo ? b.bookingNo + ' → ' : 'สถานะ → ') + stText(v)); renderSummary(); }).catch(function (e) { sel.disabled = false; sel.value = b.status || ''; onErr(e); });
+          var sel = this, v = sel.value;
+          if (v === 'REJECTED') askReason(b, function (reason) { applySt(sel, v, reason); }, function () { sel.value = b.status || ''; });
+          else applySt(sel, v, '');
         });
       }
-      tbd.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', null, [stCell]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
+      var note = rjNote(b);
+      if (note && admin) { note.classList.add('ed'); note.title = 'กดเพื่อแก้เหตุผล'; note.tabIndex = 0; note.setAttribute('role', 'button'); note.addEventListener('click', function () { askReason(b, function (reason) { applySt(stCell, 'REJECTED', reason); }, function () {}); }); }
+      tbd.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
         [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
           el('td', null, [el('div', { class: 'acts' }, [edit, del])])])));
     });
@@ -1115,6 +1144,7 @@ var FD = (function () {
     return out.sort();
   }
   function keys(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
+  function formRows(rows) { return rows.filter(function (b) { return b.status !== 'REJECTED'; }); }
   function exportRows() {
     var d = keys(S.x.days), mo = keys(S.x.months), pe = keys(S.x.periods), pv = $('#x-prov').value;
     return S.bookings.filter(function (b) {
@@ -1151,23 +1181,23 @@ var FD = (function () {
     pills($('#x-days'), days, S.x.days); pills($('#x-months'), months, S.x.months); pills($('#x-periods'), periodList(), S.x.periods);
     var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
     ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
-    var rows = exportRows(), data = exportData(rows);
-    $('#x-info').textContent = 'ตรงเงื่อนไข ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ไม่เลือกตัวกรอง = ทั้งหมด (กรองตามวันที่รับจอง)';
+    var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.length - rows.length;
+    $('#x-info').textContent = (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — ไม่เลือกตัวกรอง = ทั้งหมด (กรองตามวันที่รับจอง)';
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
   }
   function fileStamp() { return ymd(docDate()); }
   $('#x-xlsx').addEventListener('click', function () {
-    var rows = exportRows(), doc = buildDoc(rows);
-    var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'Booking No.', w: 95, key: 'bookingNo' }, { title: 'สถานะ', w: 100, key: 'st' }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Dealer name (E)', w: 260, key: 'nameE', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
+    var rows = exportRows(), doc = buildDoc(formRows(rows));
+    var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'Booking No.', w: 95, key: 'bookingNo' }, { title: 'สถานะ', w: 100, key: 'st' }, { title: 'เหตุผลที่ไม่อนุมัติ', w: 220, key: 'rj', align: 'left' }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Dealer name (E)', w: 260, key: 'nameE', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
       { title: 'Model type', w: 100, key: 'modelType' }, { title: 'Color code', w: 100, key: 'colorCode' }, { title: 'วันที่รับจอง', w: 105, key: 'bookDate', date: true }, { title: 'วันที่นัดรับรถ', w: 105, key: 'pickupDate', date: true }, { title: 'สด / ผ่อน', w: 85, key: 'pay' }, { title: 'สถานะสัญญา', w: 140, key: 'con' }, { title: 'บันทึกเมื่อ', w: 150, key: 'createdAt' }];
-    var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.st = stText(b.status); o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
+    var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.st = stText(b.status); o.rj = b.status === 'REJECTED' ? (b.rejectReason || '') : ''; o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
     var u8 = FD.xlsx([FD.docToSheet(doc, 'ALLOCATION FORM'), FD.tableSheet('DATA รายคัน', cols, items)]);
     download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Allocation_Quota_Approval_Form_' + fileStamp() + '.xlsx');
     toast('สร้างไฟล์ Spreadsheet แล้ว');
   });
   $('#x-png').addEventListener('click', function () {
     FD.fontsReady().then(function () {
-      var cv = FD.render(buildDoc(exportRows()), 2);
+      var cv = FD.render(buildDoc(formRows(exportRows())), 2);
       cv.toBlob(function (blob) { download(blob, 'Allocation_Quota_Approval_Form_' + fileStamp() + '.png'); toast('สร้างไฟล์รูปภาพแล้ว'); }, 'image/png');
     });
   });
