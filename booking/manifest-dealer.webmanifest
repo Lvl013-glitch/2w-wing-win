@@ -56,5 +56,12 @@
       "form_factor": "narrow",
       "label": "หน้าจอมือถือ"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://lvl013-glitch.github.io/2w-wing-win/booking/manifest-dealer.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }

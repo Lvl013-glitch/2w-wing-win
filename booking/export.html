@@ -2,10 +2,11 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.36">
+<meta name="app-version" content="V1.37">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-admin.webmanifest">
+<script>/* V1.37: เก็บสัญญาณ "ติดตั้งแอป" ของเบราว์เซอร์ตั้งแต่เปิดหน้า เพื่อให้กดปุ่มแล้วขึ้นหน้าต่าง Install ทันที */window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;document.dispatchEvent(new Event("hbk-bip"))});</script>
 <meta name="theme-color" content="#18191C">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-180.png">
 <link rel="apple-touch-icon" href="icons/admin-180.png">
@@ -970,7 +971,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.36 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.37 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1153,27 +1154,44 @@ var XR = (function () {
   function rawAvgOf(total, meta) { var v = Number(total || 0) / (Number(meta.avgDiv) || 3); return v > 0 ? Math.ceil(v - 1e-9) : 0; }
   // V1.31: ลงเป็นแอป (PWA) — service worker + ปุ่ม "ติดตั้งแอป" (Android/Chrome/Edge) และคำแนะนำสำหรับ iPhone
   (function pwa() {
+    // V1.37: กด "ติดตั้งแอป" แล้วขึ้นหน้าต่าง Install ของเบราว์เซอร์ทันที (Chrome / Edge บน Windows, Mac, Android, Tablet)
     try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
-    var btn = $('#install'), deferred = null, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    var btn = $('#install'), standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     if (standalone || !btn) return;
-    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
-    window.addEventListener('appinstalled', function () { btn.hidden = true; deferred = null; toast('ติดตั้งแอปแล้ว'); });
     var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    // V1.35: คอมพิวเตอร์ / Tablet — แสดงปุ่มเสมอ ถ้าเบราว์เซอร์ไม่เปิดหน้าติดตั้งเอง จะบอกวิธีตามเบราว์เซอร์ที่ใช้
-    var macSafari = !ios && /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), edge = /Edg\//.test(ua), firefox = /Firefox\//.test(ua), android = /Android/.test(ua);
-    var howTo = ios ? 'iPhone / iPad: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen) → เพิ่ม'
-      : macSafari ? 'Mac (Safari): เมนู ไฟล์ (File) → "เพิ่มไปยัง Dock" (Add to Dock) — หรือเปิดหน้านี้ใน Chrome / Edge แล้วกดติดตั้ง'
-      : firefox ? 'Firefox ติดตั้งเป็นแอปไม่ได้ — เปิดลิงก์นี้ใน Google Chrome หรือ Microsoft Edge แล้วกดปุ่ม "ติดตั้งแอป" อีกครั้ง'
-      : edge ? 'Microsoft Edge: กดไอคอนติดตั้ง (⊞) ท้ายช่อง URL หรือเมนู ⋯ → แอป (Apps) → "ติดตั้งไซต์นี้เป็นแอป"'
-      : android ? 'Android / Tablet: เมนู ⋮ ของ Chrome → "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"'
-      : 'Chrome (Windows / Mac): กดไอคอนติดตั้ง (จอมีลูกศรลง) ท้ายช่อง URL หรือเมนู ⋮ → "บันทึกและแชร์" (Cast, save and share) → "ติดตั้งหน้าเว็บเป็นแอป"';
+    var macSafari = !ios && /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), firefox = /Firefox\//.test(ua);
+    var noPrompt = ios || macSafari || firefox;   // เบราว์เซอร์กลุ่มนี้ไม่อนุญาตให้เว็บเปิดหน้าต่างติดตั้งเอง
     btn.hidden = false;
+    var bip = function () { return window.__bip; };
+    document.addEventListener('hbk-bip', function () { btn.hidden = false; });
+    window.addEventListener('appinstalled', function () { window.__bip = null; btn.hidden = true; toast('ติดตั้งแอปแล้ว — เปิดได้จากไอคอนบนหน้าจอ'); });
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length && !bip()) { btn.textContent = 'เปิดแอป'; btn.dataset.installed = '1'; } }).catch(function () {});
+    function prompt(e) {
+      window.__bip = null; e.prompt();
+      e.userChoice.then(function (c) { if (c && c.outcome === 'accepted') btn.hidden = true; }).catch(function () {});
+    }
+    function tip(text) {
+      if ($('#iosTip')) $('#iosTip').remove();
+      var tp = el('div', { id: 'iosTip', role: 'dialog', 'aria-label': 'ติดตั้งแอป' }, [text, el('button', { type: 'button', 'aria-label': 'ปิด', text: '×', onclick: function () { tp.remove(); } })]);
+      document.body.appendChild(tp); setTimeout(function () { if (tp.parentNode) tp.remove(); }, 12000);
+    }
     btn.addEventListener('click', function () {
-      if (deferred) { deferred.prompt(); deferred.userChoice.then(function (c) { deferred = null; if (c && c.outcome === 'accepted') btn.hidden = true; }); return; }
-      if ($('#iosTip')) return;
-      var tip = el('div', { id: 'iosTip', role: 'dialog', 'aria-label': 'วิธีติดตั้งแอป' }, [howTo, el('button', { type: 'button', 'aria-label': 'ปิด', text: '×', onclick: function () { tip.remove(); } })]);
-      document.body.appendChild(tip);
+      if (bip()) return prompt(bip());
+      if (btn.dataset.installed) return tip('แอปนี้ติดตั้งในเครื่องนี้แล้ว — เปิดจากไอคอน "' + (ROLE === 'admin' ? 'ยอดจอง ผู้จัด' : 'ยอดจอง') + '" บนหน้าจอ / Start / Dock ได้เลย');
+      if (ios) return tip('iPad / iPhone: กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม" — Apple ไม่อนุญาตให้เว็บเปิดหน้าต่างติดตั้งเอง');
+      if (macSafari) return tip('Safari: เมนู ไฟล์ → "เพิ่มไปยัง Dock" — หรือเปิดลิงก์นี้ใน Chrome / Edge แล้วกดปุ่มนี้จะติดตั้งได้ทันที');
+      if (firefox) return tip('Firefox ติดตั้งแอปไม่ได้ — เปิดลิงก์นี้ใน Chrome หรือ Edge แล้วกดปุ่มนี้อีกครั้ง');
+      // Chrome / Edge: ถ้าเบราว์เซอร์ยังเตรียมไม่เสร็จ รอสัญญาณสั้น ๆ แล้วเปิดหน้าต่าง Install ให้เอง
+      var old = btn.textContent, done = false; btn.disabled = true; btn.textContent = 'กำลังเปิด Install…';
+      var finish = function (ok) {
+        if (done) return; done = true; btn.disabled = false; btn.textContent = old; document.removeEventListener('hbk-bip', onBip);
+        if (ok && bip()) return prompt(bip());
+        tip('ถ้าไม่มีหน้าต่าง Install ขึ้น แปลว่าแอปนี้ติดตั้งในเครื่องนี้แล้ว (ดูไอคอนบนหน้าจอ) หรือกดไอคอนติดตั้งท้ายช่อง URL ได้เลย');
+      };
+      var onBip = function () { finish(true); };
+      document.addEventListener('hbk-bip', onBip); setTimeout(function () { finish(false); }, 3500);
     });
+    if (noPrompt) btn.title = 'วิธีติดตั้งแอปบนเครื่องนี้';
   })();
   function home() { return isAdmin() ? 'export' : (PAGE === 'entry' ? 'form' : 'summary'); }
   function loadData() {
