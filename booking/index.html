@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.26">
+<meta name="app-version" content="V1.27">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — เข้าสู่ระบบ / กรอกข้อมูล</title>
@@ -878,7 +878,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.26 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.27 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1518,15 +1518,10 @@ var XR = (function () {
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
     // V1.26: รายการรับจองตามตัวกรอง (คันที่ยังไม่ได้เลือก) — ติ๊กเพื่อเลือกเข้า Allocation form ได้จากหน้านี้เลย
     var KU = tableKit(true, renderExportForm), un = all.filter(function (b) { return !KU.isPicked(b); }).sort(function (x, y) { return String(y.createdAt || '').localeCompare(String(x.createdAt || '')) || String(y.bookingNo || '').localeCompare(String(x.bookingNo || '')); });
-    var ushow = un.slice(0, 200), ucan = ushow.filter(function (b) { return b.status !== 'REJECTED'; }), uth = $('#u-table thead'), utb = $('#u-table tbody'), uall = null, dsel = $('#x-dealer').value;
-    uth.textContent = ''; utb.textContent = '';
+    var ushow = un.slice(0, 200), ucan = ushow.filter(function (b) { return b.status !== 'REJECTED'; }), uall = null, dsel = $('#x-dealer').value;
     if (ucan.length) { uall = el('input', { type: 'checkbox', class: 'pick', id: 'u-pickall', 'aria-label': 'เลือกทุกคันที่แสดง (' + ucan.length + ' คัน) เข้า Allocation form', title: 'เลือกทุกคันที่แสดง' }); uall.addEventListener('change', function () { if (uall.checked) KU.setPick(ucan.map(function (b) { return b.id; }), true); }); }
-    uth.appendChild(el('tr', null, [el('th', { class: 'pk' }, uall ? [uall] : null)].concat(['Booking No.', 'Dealer code', 'ชื่อร้าน', 'Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'วันที่นัดรับรถ', 'สด/ผ่อน', 'สัญญา', 'สถานะ'].map(function (t) { return el('th', { text: t }); }))));
-    ushow.forEach(function (b) {
-      utb.appendChild(el('tr', null, [el('td', { class: 'pk' }, [KU.pickBox(b)]), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'mono', text: b.dealerCode }), el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }),
-        el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)), el('td', { class: 'stc' }, [stTag(b), rjNote(b)])]));
-    });
-    if (!ushow.length) utb.appendChild(el('tr', null, [el('td', { colspan: 13, class: 'empty', text: all.length ? 'ทุกคันตามตัวกรองถูกเลือกเข้า Allocation form แล้ว' : 'ไม่มีรายการรับจองตามตัวกรองนี้' })]));
+    // V1.27: ใช้ตารางแบบเดียวกับกล่องด้านล่าง — มีช่องเปลี่ยนสถานะ (อยู่ต้นตาราง ไม่ต้องเลื่อนขวา) + แก้ไข/ลบ
+    KU.fillTable('#u-table', ushow, all.length ? 'ทุกคันตามตัวกรองถูกเลือกเข้า Allocation form แล้ว' : 'ไม่มีรายการรับจองตามตัวกรองนี้', uall);
     $('#u-title').textContent = 'รายการรับจอง' + (dsel ? 'ของร้าน ' + dsel : 'ตามตัวกรอง') + ' — ยังไม่ได้เลือก ' + un.length + ' คัน';
     $('#u-count').textContent = un.length > ushow.length ? 'แสดง ' + ushow.length + ' จาก ' + un.length + ' คัน — ใช้ตัวกรอง DATE / จังหวัด / Dealer code เพื่อดูคันที่เหลือ' : '';
     // V1.25: กล่อง "คันที่เลือกเข้า Allocation form" (เฉพาะคันที่ตรงกับตัวกรองด้านบน = คันที่อยู่ในฟอร์มตอนนี้)
