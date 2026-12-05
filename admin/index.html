@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:16:14.859Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:24:17.377Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -514,7 +514,7 @@ body.locked .top,body.locked main{display:none}
     <a href="#history" data-v="history">ประวัติและเปรียบเทียบ</a>
     <a href="#data" data-v="data">นำเข้า / ส่งออก</a>
   </nav>
-  <div class="s-tools" id="s-tools" hidden><button class="btn mini inst" type="button" hidden>⤓ ติดตั้งแอป</button><button class="btn mini" data-act="fs" id="fs-btn">เต็มจอ</button><button class="btn mini" data-act="s-out">ออกจากระบบ</button></div>
+  <div class="s-tools" id="s-tools" hidden><button class="btn mini inst" type="button" hidden>⤓ ติดตั้งแอป</button><button class="btn mini" data-act="exp-dir" id="exp-dir" hidden title="ไฟล์ที่ส่งออกทุกไฟล์จะบันทึกลงโฟลเดอร์นี้">📁 Update Campaign</button><button class="btn mini" data-act="fs" id="fs-btn">เต็มจอ</button><button class="btn mini" data-act="s-out">ออกจากระบบ</button></div>
 </div></div>
 <main>
   <div class="note" id="note" hidden></div>
@@ -1639,7 +1639,7 @@ function staticLoad(d) {
   S.cfg = { ...S.cfg, ...d.cfg }; S.dealers = new Map(d.dealers.map(x => [x.code, x])); S.pins = new Map(Object.entries(d.pins || {}));
   S.snaps = d.snaps.map(x => x.meta).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   d.snaps.forEach(x => S.hData.set(x.meta.id, x.rows.map(r => snapRow(Object.fromEntries(SNAPF.map((k, i) => [k, r[i]]))))));
-  S.ready = true; S.loaded = true; document.body.classList.remove("locked"); $("#gate").hidden = true; $("#s-tools").hidden = false; route();
+  S.ready = true; S.loaded = true; document.body.classList.remove("locked"); $("#gate").hidden = true; $("#s-tools").hidden = false; dirGet().then(h => { expDir = h; dirLabel(); }); route();
 }
 function staticBoot() {
   document.body.classList.add("static", "locked"); document.title = STATIC.name + " ผู้จัด";
@@ -1884,8 +1884,47 @@ function exportRows(onlyPending) {
   return [head, ...rows];
 }
 const toCsv = aoa => "﻿" + aoa.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(",")).join("\r\n");
+/* organizer site: every export goes into one folder the user picks once (Desktop/Update Campaign), remembered in this browser */
+const EXP_DIR = "Update Campaign", canDir = () => STATIC && "showDirectoryPicker" in window;
+const dirDb = () => new Promise((res, rej) => { const r = indexedDB.open("upd-camp", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const dirGet = async () => { try { const db = await dirDb(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get("dir"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch { return null; } };
+const dirPut = async h => { try { const db = await dirDb(); db.transaction("kv", "readwrite").objectStore("kv").put(h, "dir"); } catch {} };
+let expDir = null;
+async function pickExpDir() {
+  try {
+    const h = await window.showDirectoryPicker({ id: "update-campaign", mode: "readwrite", startIn: "desktop" });
+    expDir = h; await dirPut(h); dirLabel();
+    toast(h.name === EXP_DIR ? `ไฟล์ส่งออกจะบันทึกลงโฟลเดอร์ "${EXP_DIR}"` : `เลือกโฟลเดอร์ "${h.name}" แล้ว (แนะนำให้สร้างและเลือกโฟลเดอร์ชื่อ "${EXP_DIR}" บน Desktop)`);
+    return h;
+  } catch { return null; }
+}
+const dirLabel = () => { const b = $("#exp-dir"); if (!b) return; b.hidden = !canDir(); b.textContent = "📁 " + (expDir ? expDir.name : "เลือกโฟลเดอร์ Export"); };
+/* ask for the folder / its permission while the click still counts as a user action, before the slow export work starts */
+const EXP_ACTS = new Set(["bulk-img", "export", "export-pending", "h-export", "k-export", "pin-export", "save-img", "sp-export", "sp-img-all", "sp-img-size", "template"]);
+let dirReady = null;
+async function prepDir() {
+  if (!expDir) expDir = await dirGet();
+  if (!expDir) { toast(`เลือกโฟลเดอร์ "${EXP_DIR}" บน Desktop (สร้างใหม่ได้ในหน้าต่างที่เปิดขึ้น)`); return !!(await pickExpDir()); }
+  try { return (await expDir.queryPermission({ mode: "readwrite" })) === "granted" || (await expDir.requestPermission({ mode: "readwrite" })) === "granted"; } catch { return false; }
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act]"); if (b && canDir() && EXP_ACTS.has(b.dataset.act)) dirReady = prepDir(); }, true);
+async function writeToDir(filename, data) {
+  if (!canDir()) return false;
+  if (dirReady) { const ok = await dirReady; if (!ok) return false; }
+  if (!expDir) expDir = await dirGet();
+  if (!expDir) { toast(`เลือกโฟลเดอร์ "${EXP_DIR}" บน Desktop (สร้างใหม่ได้ในหน้าต่างที่เปิดขึ้น)`); if (!(await pickExpDir())) return false; }
+  try {
+    let perm = await expDir.queryPermission({ mode: "readwrite" });
+    if (perm !== "granted") perm = await expDir.requestPermission({ mode: "readwrite" });
+    if (perm !== "granted") return false;
+    const fh = await expDir.getFileHandle(filename, { create: true }), w = await fh.createWritable();
+    await w.write(data instanceof Blob ? data : new Blob([data])); await w.close();
+    dirLabel(); return true;
+  } catch (e) { console.warn("export folder", e); return false; }
+}
 async function saveFile(filename, data) {
   if (S.dl) return S.dl.save({ filename, data });
+  if (await writeToDir(filename, data)) { setTimeout(() => toast(`บันทึก ${filename} ลงโฟลเดอร์ "${expDir.name}" แล้ว`), 60); return; }
   const bl = data instanceof Blob ? data : new Blob([data]), a = document.createElement("a");
   a.href = URL.createObjectURL(bl); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
@@ -1975,6 +2014,7 @@ document.addEventListener("click", async ev => {
   else if (act === "sh-prev") shopStep(-1);
   else if (act === "sh-next") shopStep(1);
   else if (act === "shop-view") { S.shopView = b.dataset.v; renderShop(); }
+  else if (act === "exp-dir") pickExpDir();
   else if (act === "fs") { const de = document.documentElement;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (de.requestFullscreen) de.requestFullscreen().catch(() => toast("อุปกรณ์นี้เปิดเต็มจอจากปุ่มไม่ได้ ให้ติดตั้งเป็นแอปบนหน้าจอโฮมแทน"));
