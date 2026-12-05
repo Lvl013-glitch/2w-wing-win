@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.35">
+<meta name="app-version" content="V1.36">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -171,6 +171,61 @@ select.stsel{width:auto;min-width:128px;min-height:34px;padding:4px 8px;border-r
 td .acts{flex-wrap:nowrap}
 @media(max-width:560px){.chip span{max-width:30vw}.brand small{display:none}.top{padding:8px 12px}main{padding:12px 12px 60px}nav{padding:10px 12px 0}h1{font-size:18px}.card{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== V1.36 THEME — Global · Modern · Booking (AP Honda Loop ทั้งระบบ) ===== */
+:root{--bg:#F4F5F8;--line:#E6E8EE;--muted:#646A76;--r:16px;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05);--ring:0 0 0 3px rgba(210,0,15,.14)}
+*,*::before,*::after{font-family:"AP Honda Loop","Leelawadee UI","Noto Sans Thai",Thonburi,Tahoma,"Segoe UI",system-ui,sans-serif}
+body{font-size:15px;-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,#fff 0,#F4F5F8 220px) no-repeat,#F4F5F8}
+.top{border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02);padding:10px 22px;backdrop-filter:saturate(1.4) blur(8px);background:rgba(255,255,255,.92)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--red),#FF4B55 60%,transparent)}
+.brand i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#FF2D3A,var(--red) 55%,#9E000B);box-shadow:0 4px 10px rgba(210,0,15,.25)}
+.brand b{font-size:16px;font-weight:700;letter-spacing:.1px}
+.chip span{background:#F1F3F7;border:1px solid var(--line)}
+nav{max-width:1240px;padding:16px 22px 0;gap:4px}
+nav{background:none}
+nav button,.tabs button{border:0;background:transparent;border-radius:12px;padding:9px 16px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+nav button:hover,.tabs button:hover{background:#fff;color:var(--ink)}
+nav button.on,.tabs button.on{background:#fff;color:var(--red);box-shadow:var(--shadow);border:0}
+main{max-width:1240px;padding:16px 22px 70px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.2px}h2{font-size:17px;font-weight:700}
+.card{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card+.card{margin-top:16px}
+label{font-size:12.5px;font-weight:600;color:#3B3F47;letter-spacing:.15px}
+input,select,textarea{border-radius:12px!important;border:1px solid #D9DCE3!important;background:#fff;min-height:44px;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:#BFC4CE!important}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red)!important;box-shadow:var(--ring)}
+.btn{border-radius:12px;font-weight:700;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .08s,filter .15s,box-shadow .15s}
+.btn:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 4px 12px rgba(16,24,40,.12)}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.sec{border:1px solid #D9DCE3;box-shadow:none}.btn.sm{border-radius:10px}
+.btn:disabled{opacity:.5}
+.tw{border-radius:14px;border-color:var(--line)}
+th{background:#F7F8FB;color:#4A4F59;font-weight:700;font-size:12.5px;letter-spacing:.2px;border-bottom:1px solid var(--line)}
+td{border-top:1px solid #EEF0F4}
+tbody tr:hover{background:#FFF7F7}
+.tag,.stsel{border-radius:999px!important}
+.chips button,#s-presets button{border-radius:999px}
+/* Dashboard: KPI แถวเดียวเท่ากัน + กริด 12 คอลัมน์ การ์ดแถวเดียวกันสูงเท่ากัน */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px}
+.kpi small{font-size:12.5px;line-height:1.35}
+.kpi b{font-size:28px;font-weight:700;margin-top:6px}
+.kpi.hero{grid-row:auto;border-left:0;background:linear-gradient(135deg,#E3000F,#B0000C);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(210,0,15,.25)}
+.kpi.hero small{color:rgba(255,255,255,.85)}.kpi.hero b{font-size:34px;color:#fff}
+.kpi.main{border-left:0}
+.dgrid{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+.dgrid .card{grid-column:span 12;display:flex;flex-direction:column}
+.dgrid .card.tall{grid-row:auto}
+.dgrid .card,.dgrid .card+.card{margin:0}.dgrid .card>.cols,.dgrid .card>.empty{flex:1}.dgrid .card>.lg{margin-top:auto;padding-top:12px}
+@media(min-width:900px){.dgrid .c4{grid-column:span 4}.dgrid .c5{grid-column:span 5}.dgrid .c6{grid-column:span 6}.dgrid .c7{grid-column:span 7}.dgrid .c8{grid-column:span 8}}
+@media(min-width:900px) and (max-width:1100px){.dgrid .c8,.dgrid .c7,.dgrid .c5{grid-column:span 12}.dgrid .c4{grid-column:span 6}}
+.dgrid .late{order:2}
+.dgrid .scrollc .hb{max-height:340px;overflow:auto;padding-right:6px;align-content:start}
+.ct{font-size:15.5px}
+.dbar{border:1px solid #D5E2F7}
+.boxh h2{font-size:17px}
+.fold{border-radius:10px}
+.login .card{box-shadow:0 10px 40px rgba(16,24,40,.10);border-radius:20px}
+@media(max-width:560px){main{padding:12px 12px 60px}nav{padding:12px 12px 0;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap}.top{padding:8px 12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.hero{grid-column:span 2}}
 </style>
 </head>
 <body data-page="summary">
@@ -915,7 +970,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.35 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.36 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1455,26 +1510,26 @@ var XR = (function () {
     // ----- charts -----
     var g = $('#s-charts'); g.textContent = '';
     var tb = timeBuckets(list, 'bookDate');
-    g.appendChild(card('ยอดจองตามวันที่รับจอง', tb.unit ? 'จำนวนคัน ' + tb.unit : 'จำนวนคัน', columns(tb.b)));
-    g.appendChild(card('สัดส่วนการซื้อและสถานะสัญญา', 'สด เทียบกับ ผ่อน (แยกสัญญาผ่าน / ยังไม่ได้ทำสัญญา)', segBar(c)));
+    g.appendChild(card('ยอดจองตามวันที่รับจอง', tb.unit ? 'จำนวนคัน ' + tb.unit : 'จำนวนคัน', columns(tb.b), 'c8'));
+    g.appendChild(card('สัดส่วนการซื้อและสถานะสัญญา', 'สด เทียบกับ ผ่อน (แยกสัญญาผ่าน / ยังไม่ได้ทำสัญญา)', segBar(c), 'c4'));
     if (admin) {
       var byD = {}; countBy(list, function (b) { return b.dealerCode; }).forEach(function (r) { byD[r.key] = r; });
       var rowsD = scope.map(function (d) { var r = byD[d.code] || { value: 0, parts: { cash: 0, ok: 0, wait: 0 } }; return { code: d.code, label: d.name || '', value: r.value, parts: r.parts }; });
       Object.keys(byD).forEach(function (code) { if (!scope.some(function (d) { return d.code === code; })) rowsD.push({ code: code, label: byD[code].label || '', value: byD[code].value, parts: byD[code].parts }); });
       rowsD.sort(function (a, b) { return b.value - a.value || a.code.localeCompare(b.code); });
-      g.appendChild(card('ยอดจองตามร้านผู้จำหน่าย', 'จำนวนคันต่อร้าน เรียงมากไปน้อย — ร้านที่เป็น 0 คือยังไม่ส่งยอดจอง · กดชื่อร้านเพื่อดู Dashboard ของร้านนั้น', hBars(rowsD, true, openDealerDash).concat([legend()]), 'tall'));
+      g.appendChild(card('ยอดจองตามร้านผู้จำหน่าย', 'จำนวนคันต่อร้าน เรียงมากไปน้อย — ร้านที่เป็น 0 คือยังไม่ส่งยอดจอง · กดชื่อร้านเพื่อดู Dashboard ของร้านนั้น', hBars(rowsD, true, openDealerDash).concat([legend()]), 'c7 scrollc'));
       var byP = countBy(list, function (b) { return dealerInfo(b.dealerCode).province || 'ไม่ระบุจังหวัด'; });
       uniq(scope.map(function (d) { return d.province; })).forEach(function (p) { if (!byP.some(function (r) { return r.key === p; })) byP.push({ key: p, label: p, value: 0, parts: { cash: 0, ok: 0, wait: 0 } }); });
-      g.appendChild(card('ยอดจองตามจังหวัด', 'จำนวนคัน', hBars(byP, false)));
+      g.appendChild(card('ยอดจองตามจังหวัด', 'จำนวนคัน', hBars(byP, false), 'c4 late'));
     }
-    g.appendChild(card('ยอดจองตามรุ่น (Model name)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName; }).slice(0, 12), false)));
+    g.appendChild(card('ยอดจองตามรุ่น (Model name)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName; }).slice(0, 12), false), admin ? 'c5 scrollc' : 'c6'));
     var stc = {}; list.forEach(function (b) { var k = b.status || 'NONE'; stc[k] = (stc[k] || 0) + 1; });
-    g.appendChild(card('สถานะการจอง', 'จำนวนคันตามสถานะ' + (admin ? ' — เปลี่ยนสถานะได้ที่ตารางรายคันด้านล่าง' : ''), list.length ? hBars([['NONE', 'ยังไม่ระบุ']].concat(STATUS).map(function (x) { return { label: x[1], value: stc[x[0]] || 0 }; }), false) : [noData()]));
-    if (!admin) g.appendChild(card('ยอดจองตามสี (Color code)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName + ' · ' + b.colorCode; }).slice(0, 12), false)));
+    g.appendChild(card('สถานะการจอง', 'จำนวนคันตามสถานะ' + (admin ? ' — เปลี่ยนสถานะได้ที่ตารางรายคันด้านล่าง' : ''), list.length ? hBars([['NONE', 'ยังไม่ระบุ']].concat(STATUS).map(function (x) { return { label: x[1], value: stc[x[0]] || 0 }; }), false) : [noData()], admin ? 'c4' : 'c6'));
+    if (!admin) g.appendChild(card('ยอดจองตามสี (Color code)', 'จำนวนคัน เรียงมากไปน้อย', hBars(countBy(list, function (b) { return b.modelName + ' · ' + b.colorCode; }).slice(0, 12), false), 'c6'));
     var pk = [], pi = {}, n14 = 0, t;
     for (t = t0; t < t0 + 14 * DAY; t += DAY) { pi[t] = pk.length; pk.push({ label: dm(t), tip: 'นัดรับรถ ' + dmy(ymdU(t)), value: 0 }); }
     list.forEach(function (b) { var x = utc(b.pickupDate); if (pi[x] != null) { pk[pi[x]].value++; n14++; } });
-    g.appendChild(card('กำหนดนัดรับรถ 14 วันข้างหน้า', 'จำนวนคันตามวันที่นัดรับรถ — รวม ' + n14 + ' คัน', columns(pk), 'w2'));
+    g.appendChild(card('กำหนดนัดรับรถ 14 วันข้างหน้า', 'จำนวนคันตามวันที่นัดรับรถ — รวม ' + n14 + ' คัน', columns(pk), admin ? 'c4' : 'c6'));
 
     // ----- table (V1.25: ผู้จัดติ๊กเลือกคันเข้า Allocation form -> คันนั้นย้ายไปกล่องในหน้า Export Data) -----
     var K = tableKit(admin, renderSummary), isPicked = K.isPicked, setPick = K.setPick, fillTable = K.fillTable;
