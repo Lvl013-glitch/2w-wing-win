@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.37">
+<meta name="app-version" content="V1.38">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -227,6 +227,16 @@ tbody tr:hover{background:#FFF7F7}
 .fold{border-radius:10px}
 .login .card{box-shadow:0 10px 40px rgba(16,24,40,.10);border-radius:20px}
 @media(max-width:560px){main{padding:12px 12px 60px}nav{padding:12px 12px 0;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap}.top{padding:8px 12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.hero{grid-column:span 2}}
+
+/* V1.38 รอส่งมอบ / Record / คู่มือ */
+.wdn{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#E7EFFB;color:#1F5FBF}.wdn.warm{background:#FFF3D9;color:#9A5B00}.wdn.hot{background:#FDE7E9;color:#B0000C}.wdn.done{background:#EEF0F3;color:#4A4F59;font-weight:600}
+.stc .wdn{display:block;width:max-content}
+.hoalert{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #F6C7CB;background:linear-gradient(90deg,#FFF1F2,#FFF8F0);color:#8A0009;border-radius:14px;padding:12px 16px;margin:0 0 14px;cursor:pointer;font-size:15px;box-shadow:var(--shadow)}
+.hoalert b{font-weight:700}.hoalert i{font-style:normal;font-size:20px}.hoalert span{margin-left:auto;font-weight:700;white-space:nowrap}
+.hoalert.calm{border-color:#CFDDF5;background:#F2F7FF;color:#163E7A}
+.hocard{border-color:#F2C8CC}.hocard h2{color:#8A0009}
+.days{font-weight:700;border-radius:999px;padding:3px 10px;font-size:12.5px;background:#E7EFFB;color:#1F5FBF}.days.warm{background:#FFF3D9;color:#9A5B00}.days.hot{background:#FDE7E9;color:#B0000C}
+.gwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:auto}.gwrap canvas{display:block;width:100%;height:auto;border-radius:8px}
 </style>
 </head>
 <body data-page="entry">
@@ -238,6 +248,7 @@ tbody tr:hover{background:#FFF7F7}
 <div class="demo" id="demo" hidden>โหมดทดลอง — ข้อมูลเก็บเฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมฐานข้อมูลกลาง (ข้อมูลร้าน/Model ที่เห็นเป็นข้อมูลตัวอย่าง)</div>
 <nav id="nav" hidden></nav>
 <main>
+  <button type="button" class="hoalert" id="ho-alert" hidden></button>
   <!-- หน้า 1: ล็อคอิน -->
   <section id="v-login" class="login" hidden>
     <div class="card">
@@ -301,11 +312,22 @@ tbody tr:hover{background:#FFF7F7}
     </div>
     <div class="dbar" id="s-dbar" hidden><b id="s-dname"></b><button class="btn sec sm" type="button" id="s-alld">← กลับไปดูทุกร้าน</button></div>
     <div class="kpis" id="s-kpis" style="margin-top:14px"></div>
+    <div class="card hocard" id="s-ho" hidden><!-- V1.38: ดีลเลอร์ยืนยันส่งมอบหลายคัน -->
+      <h2 id="s-ho-title">รอส่งมอบให้ลูกค้า</h2>
+      <p class="sub">รถที่ "จัดส่งแล้ว" ถึงร้าน · ส่งมอบให้ลูกค้าแล้ว ติ๊กเลือกคัน แล้วกด "ยืนยันส่งมอบ" — คันที่ส่งมอบจะย้ายไปเก็บที่ "ส่งมอบแล้ว (Record)"</p>
+      <div class="acts bulk"><span class="hint" id="s-ho-seln"></span><button class="btn ok sm" type="button" id="s-ho-sel" disabled>ยืนยันส่งมอบที่เลือก</button><button class="btn sec sm" type="button" id="s-ho-all">ยืนยันส่งมอบทั้งหมด</button></div>
+      <div class="tw"><table id="s-ho-table"><thead></thead><tbody></tbody></table></div>
+    </div>
     <div class="dgrid" id="s-charts"></div>
     <div class="card" id="s-card">
       <h2 id="s-ttl">รายละเอียดรายคัน</h2>
       <div class="tw"><table id="s-table"><thead></thead><tbody></tbody></table></div>
       <div class="acts" style="margin-top:8px"><p class="hint" id="s-count" style="margin:0"></p><button class="btn sec sm" type="button" id="s-go" hidden></button><button class="btn sec sm" type="button" id="s-more" hidden>แสดงเพิ่มอีก 100 คัน</button></div>
+    </div>
+    <div class="card" id="s-rec" hidden><!-- V1.38: Record คันที่ส่งมอบแล้ว -->
+      <h2 id="s-rec-title">ส่งมอบแล้ว (Record)</h2>
+      <p class="sub">ประวัติรถที่ร้านยืนยันส่งมอบให้ลูกค้าแล้ว · เก็บไว้ตลอด ไม่หายไปไหน</p>
+      <div class="tw"><table id="s-rec-table"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>
 
@@ -374,11 +396,11 @@ tbody tr:hover{background:#FFF7F7}
     </div>
     <div id="x-dealers" hidden>
       <div class="card"><h2>นำเข้า / อัปเดตรายชื่อร้าน</h2>
-        <p class="sub">วางจาก Excel ได้เลย บรรทัดละ 1 ร้าน — แบบเต็ม 6 คอลัมน์: <b>BLK · TR · Code · DEALER NAME · DEALER NAME_E · Province</b> หรือแบบย่อ: <b>รหัสร้าน 5 หลัก</b> ตามด้วย <b>ชื่อร้าน</b> — ร้านใหม่ระบบจะสร้าง PIN 6 หลักให้อัตโนมัติ ร้านเดิมจะอัปเดตข้อมูลโดย PIN ไม่เปลี่ยน</p>
-        <textarea id="d-paste" placeholder="04&#9;19&#9;25114&#9;ชื่อร้าน&#9;DEALER NAME&#9;จังหวัด"></textarea>
+        <p class="sub">วางจาก Excel ได้เลย บรรทัดละ 1 ร้าน — แบบเต็ม 5 คอลัมน์: <b>BLK · TR · Code · DEALER NAME · Province</b> หรือแบบย่อ: <b>รหัสร้าน 5 หลัก</b> ตามด้วย <b>ชื่อร้าน</b> — ร้านใหม่ระบบจะสร้าง PIN 6 หลักให้อัตโนมัติ ร้านเดิมจะอัปเดตข้อมูลโดย PIN ไม่เปลี่ยน</p>
+        <textarea id="d-paste" placeholder="04&#9;19&#9;25114&#9;ชื่อร้าน&#9;จังหวัด"></textarea>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="d-import">นำเข้า / อัปเดต</button><button class="btn sec" type="button" id="d-gen">สร้าง PIN ให้ร้านที่ยังไม่มี</button><button class="btn sec" type="button" id="d-copy">คัดลอกรายชื่อ + PIN</button><button class="btn sec" type="button" id="d-xlsx">ดาวน์โหลด (.xlsx)</button></div>
         <p class="hint" id="d-msg"></p></div>
-      <div class="card"><div class="tw"><table id="d-table"><thead><tr><th>BLK</th><th>TR</th><th>Code</th><th>DEALER NAME</th><th>DEALER NAME_E</th><th>Province</th><th>PIN</th><th></th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><div class="tw"><table id="d-table"><thead><tr><th>BLK</th><th>TR</th><th>Code</th><th>DEALER NAME</th><th>Province</th><th>PIN</th><th></th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div id="x-models" hidden>
       <div class="card"><h2>Model Master (ตัวเลือกในหน้ากรอกข้อมูล)</h2>
@@ -387,6 +409,17 @@ tbody tr:hover{background:#FFF7F7}
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="m-save">บันทึกแทนที่ทั้งหมด</button><button class="btn sec" type="button" id="m-load">ดึงรายการปัจจุบันมาแก้ไข</button></div>
         <p class="hint" id="m-msg"></p></div>
       <div class="card"><div class="tw"><table id="m-table"><thead><tr><th>Model name</th><th>Model code</th><th>Model type</th><th>Color code</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div id="x-guide" hidden><!-- V1.38: คู่มือดีลเลอร์ 16:9 -->
+      <div class="card">
+        <div class="bar">
+          <div class="grow"><label for="g-dealer">ร้าน (ใส่ Dealer Code / Dealer name / PIN ในรูป)</label><select id="g-dealer"></select></div>
+          <div style="flex:0 0 auto"><label for="g-pin">PIN ในรูป</label><select id="g-pin"><option value="show">แสดง PIN</option><option value="hide">ซ่อน PIN</option></select></div>
+          <div style="flex:0 0 auto" class="acts"><button class="btn" type="button" id="g-png">Export รูปภาพ (.png)</button><button class="btn sec" type="button" id="g-all">Export ทุกร้าน</button></div>
+        </div>
+        <p class="hint" id="g-msg">รูปขนาด 16:9 (1920×1080) 1 หน้า สำหรับส่งให้ดีลเลอร์ทาง LINE / อีเมล — เลือก "ไม่ระบุร้าน" เพื่อได้แบบช่องว่างไว้เขียนเอง</p>
+      </div>
+      <div class="gwrap" id="g-preview"></div>
     </div>
     <div id="x-raw" hidden>
       <div class="card"><h2>Raw Data (AVG · STK · BAL · Target ในฟอร์ม)</h2>
@@ -971,7 +1004,113 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.37 ===== */
+/* ===== V1.38: คู่มือการใช้งานสำหรับดีลเลอร์ — รูป 16:9 (1920×1080) 1 หน้า พร้อมช่อง Dealer Code / Dealer name / PIN ===== */
+(function () {
+  var W = 1920, H = 1080, F = "'AP Honda Loop','Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif";
+  var RED = '#D2000F', INK = '#18191C', MUTED = '#646A76', LINE = '#E6E8EE', BG = '#F4F5F8';
+  var ST = [['ยังไม่ระบุ', '#EEF0F3', '#4A4F59'], ['อนุมัติ', '#E6F4EC', '#18794E'], ['รอจัดส่ง', '#FFF3D9', '#9A5B00'], ['จัดส่งแล้ว', '#E7EFFB', '#1F5FBF'], ['ส่งมอบแล้ว', '#E3E8F7', '#2B3F8C']];
+  var seg = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+  function words(s) { return seg ? Array.from(seg.segment(s), function (x) { return x.segment; }) : s.split(/(?=\s)|(?<=\s)/); }
+  function wrap(ctx, text, maxW) {
+    var out = [], line = '';
+    words(text).forEach(function (w) {
+      var t = line + w;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line.replace(/\s+$/, '')); line = w.replace(/^\s+/, ''); }
+      else line = t;
+      while (ctx.measureText(line).width > maxW && line.length > 1) { var k = line.length - 1; while (k > 1 && ctx.measureText(line.slice(0, k)).width > maxW) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  function rr(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = (weight || 400) + ' ' + size + 'px ' + F; ctx.fillStyle = color || INK; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+  function para(ctx, s, x, y, w, size, color, lh, weight) { ctx.font = (weight || 400) + ' ' + size + 'px ' + F; var ls = wrap(ctx, s, w); ls.forEach(function (l, i) { txt(ctx, l, x, y + i * lh, size, color, weight); }); return y + ls.length * lh; }
+  function bullets(ctx, items, x, y, w, size, lh) {
+    items.forEach(function (it) {
+      ctx.beginPath(); ctx.arc(x + 7, y - size * 0.32, 5, 0, Math.PI * 2); ctx.fillStyle = RED; ctx.fill();
+      y = para(ctx, it, x + 24, y, w - 24, size, '#2E3138', lh) + 12;
+    });
+    return y;
+  }
+  function stepCard(ctx, x, y, w, h, n, title, items) {
+    ctx.save(); ctx.shadowColor = 'rgba(16,24,40,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; rr(ctx, x, y, w, h, 24, '#fff'); ctx.restore(); rr(ctx, x, y, w, h, 24, null, LINE);
+    var g = ctx.createLinearGradient(x + 28, y + 28, x + 100, y + 100); g.addColorStop(0, '#FF2D3A'); g.addColorStop(1, '#A8000C');
+    rr(ctx, x + 28, y + 28, 72, 72, 20, g); txt(ctx, String(n), x + 64, y + 80, 40, '#fff', 700, 'center');
+    txt(ctx, 'ขั้นตอนที่ ' + n, x + 120, y + 54, 20, MUTED, 600); var ts = 30; ctx.font = '700 ' + ts + 'px ' + F; while (ctx.measureText(title).width > w - 146 && ts > 20) { ts--; ctx.font = '700 ' + ts + 'px ' + F; } txt(ctx, title, x + 120, y + 92, ts, INK, 700);
+    ctx.fillStyle = LINE; ctx.fillRect(x + 28, y + 128, w - 56, 2);
+    return bullets(ctx, items, x + 30, y + 182, w - 60, 23, 34);
+  }
+  function chip(ctx, s, x, y, bg, fg) { ctx.font = '700 19px ' + F; var w = ctx.measureText(s).width + 32; rr(ctx, x, y, w, 40, 20, bg); txt(ctx, s, x + w / 2, y + 27, 19, fg, 700, 'center'); return w; }
+
+  function draw(info, opt) {
+    info = info || {}; opt = opt || {};
+    var cv = document.createElement('canvas'), sc = opt.scale || 1; cv.width = W * sc; cv.height = H * sc;
+    var ctx = cv.getContext('2d'); ctx.scale(sc, sc);
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    // header
+    var hg = ctx.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#E3000F'); hg.addColorStop(.62, '#B0000C'); hg.addColorStop(1, '#7E0009');
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, 168);
+    ctx.globalAlpha = .08; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W - 160, -40, 260, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(W - 420, 210, 170, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    rr(ctx, 60, 40, 88, 88, 22, '#fff'); txt(ctx, '2W', 104, 99, 36, RED, 700, 'center');
+    txt(ctx, 'คู่มือการใช้งาน ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า', 176, 88, 46, '#fff', 700);
+    txt(ctx, 'สำหรับร้านผู้จำหน่าย (Dealer) · กรอกข้อมูล → อัปเดตสถานะ / ยืนยันส่งมอบ → ดู Dashboard สรุปยอดจองรายคัน', 178, 132, 24, 'rgba(255,255,255,.88)', 400);
+    // steps
+    var top = 204, sh = 676, sx = 60, gap = 28, sw = (1330 - 2 * gap) / 3;
+    stepCard(ctx, sx, top, sw, sh, 1, 'กรอกข้อมูลยอดจอง', [
+      'เปิดลิงก์ระบบ แล้วใส่ Dealer Code 5 หลัก และ PIN 6 หลัก (ในกรอบด้านขวา)',
+      'เลือก Model name → Model code → Model type → Color code ตามลำดับ',
+      'ใส่วันที่รับจอง และวันที่นัดรับรถ',
+      'เลือก สด หรือ ผ่อน (ถ้าผ่อน ให้เลือกสถานะสัญญา)',
+      'กด "บันทึกยอดจอง" — 1 ครั้ง = 1 คัน ระบบออก Booking No. ให้ทันที']);
+    stepCard(ctx, sx + sw + gap, top, sw, sh, 2, 'ติดตาม & อัปเดตสถานะ', [
+      'ผู้จัดตรวจสอบและเปลี่ยนสถานะเป็น อนุมัติ / ไม่อนุมัติ (มีเหตุผลแจ้ง)',
+      'คันที่อนุมัติจะเข้าฟอร์ม Allocation แล้วเป็น "รอจัดส่ง"',
+      'เมื่อรถถึงร้าน สถานะเป็น "จัดส่งแล้ว" ระบบแจ้งเตือนว่ารอส่งมอบมากี่วัน',
+      'ส่งมอบรถให้ลูกค้าแล้ว ติ๊กเลือกคัน กด "ยืนยันส่งมอบ" (เลือกได้หลายคันพร้อมกัน)',
+      'คันที่ส่งมอบแล้วถูกเก็บเป็น Record ดูย้อนหลังได้เสมอ']);
+    stepCard(ctx, sx + 2 * (sw + gap), top, sw, sh, 3, 'ดู Dashboard สรุปรายคัน', [
+      'กดเมนู "Dashboard สรุปรายคัน" ด้านบน',
+      'ดูยอดจองรวม สด / ผ่อน / สถานะสัญญา และนัดรับรถใน 7 วัน',
+      'กรองตามช่วงวันที่ การซื้อ สถานะ หรือค้นหา Booking No. / Model / สี',
+      'กราฟยอดตามวัน รุ่น สี และกำหนดนัดรับรถ 14 วันข้างหน้า',
+      'ตารางรายละเอียดรายคัน — แก้ไข / ลบรายการที่กรอกผิดได้']);
+    // right panel: credentials
+    var rx = 1420, rw = 440;
+    ctx.save(); ctx.shadowColor = 'rgba(210,0,15,.18)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; rr(ctx, rx, top, rw, 380, 24, '#fff'); ctx.restore();
+    rr(ctx, rx, top, rw, 380, 24, null, '#F2B8BC'); rr(ctx, rx, top, rw, 64, 24, RED); ctx.fillStyle = RED; ctx.fillRect(rx, top + 40, rw, 24);
+    txt(ctx, 'ข้อมูลเข้าระบบของร้าน', rx + rw / 2, top + 43, 24, '#fff', 700, 'center');
+    var code = info.code || '', name = info.name || '', pin = opt.hidePin ? '••••••' : (info.pin || '');
+    txt(ctx, 'DEALER CODE', rx + 32, top + 112, 17, MUTED, 700);
+    rr(ctx, rx + 28, top + 124, rw - 56, 62, 14, BG); txt(ctx, code || '—', rx + 48, top + 168, 36, INK, 700);
+    txt(ctx, 'DEALER NAME', rx + 32, top + 220, 17, MUTED, 700);
+    ctx.font = '700 25px ' + F; var nl = wrap(ctx, name || '—', rw - 80).slice(0, 2); rr(ctx, rx + 28, top + 232, rw - 56, nl.length > 1 ? 82 : 52, 14, BG); nl.forEach(function (l, i) { txt(ctx, l, rx + 48, top + 266 + i * 32, 25, INK, 700); });
+    var py = top + (nl.length > 1 ? 340 : 312);
+    txt(ctx, 'PIN', rx + 32, py, 17, MUTED, 700); rr(ctx, rx + 28, py + 12, rw - 56, 0, 0); txt(ctx, pin || '—', rx + rw - 44, py + 4, 42, RED, 700, 'right');
+    // status flow
+    var fy = top + 404; rr(ctx, rx, fy, rw, 272, 24, '#fff', LINE);
+    txt(ctx, 'ลำดับสถานะของรถ', rx + 28, fy + 46, 23, INK, 700);
+    var cx = rx + 28, cy = fy + 74, maxX = rx + rw - 28;
+    ST.forEach(function (s, i) {
+      ctx.font = '700 19px ' + F; var w = ctx.measureText(s[0]).width + 32;
+      if (cx + w > maxX) { cx = rx + 28; cy += 56; }
+      chip(ctx, s[0], cx, cy, s[1], s[2]); cx += w;
+      if (i < ST.length - 1) { if (cx + 34 > maxX) { cx = rx + 28; cy += 56; } txt(ctx, '→', cx + 17, cy + 28, 22, MUTED, 700, 'center'); cx += 34; }
+    });
+    txt(ctx, 'ไม่อนุมัติ = แจ้งเหตุผลในรายการ', rx + 28, fy + 252, 18, MUTED, 400);
+    // footer
+    var by = 912; rr(ctx, 60, by, 1800, 120, 24, '#fff', LINE);
+    txt(ctx, 'ลิงก์สำหรับร้าน', 92, by + 48, 20, MUTED, 700); txt(ctx, (info.link || '').replace(/^https?:\/\//, ''), 92, by + 90, 30, '#1F5FBF', 700);
+    ctx.fillStyle = LINE; ctx.fillRect(1010, by + 24, 2, 72);
+    para(ctx, 'ติดตั้งเป็นแอป: กดปุ่ม "ติดตั้งแอป" มุมขวาบนของหน้าเว็บ · เก็บ PIN เป็นความลับ ห้ามส่งต่อ · สอบถามผู้จัด Thai Honda', 1040, by + 52, 790, 21, '#2E3138', 32, 400);
+    return cv;
+  }
+  window.GUIDE = { draw: draw, W: W, H: H };
+})();
+
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.38 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -999,6 +1138,7 @@ var XR = (function () {
     return e;
   }
   function pad2(n) { return ('0' + n).slice(-2); }
+  function lnow() { var d = new Date(); return ymd(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
   function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || ''); }
   function uniq(a) { var s = {}, o = []; a.forEach(function (x) { if (x !== '' && x != null && !s[x]) { s[x] = 1; o.push(x); } }); return o; }
@@ -1042,6 +1182,7 @@ var XR = (function () {
       saveBooking: function (b, qty) { return call('saveBooking', { booking: b, qty: qty }); },
       deleteBooking: function (id) { return call('deleteBooking', { id: id }); },
       confirmHandover: function (id) { return call('confirmHandover', { id: id }); },
+      confirmHandoverMany: function (ids) { return call('confirmHandover', { ids: ids }); },
       listDealers: function () { return call('listDealers'); },
       upsertDealers: function (rows) { return call('upsertDealers', { rows: rows }); },
       genPins: function (mode) { return call('genPins', { mode: mode }); },
@@ -1085,9 +1226,10 @@ var XR = (function () {
           store.set(KEY, d); return { saved: qty, bookingNos: nos };
         });
       },
-      setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
-      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
-      confirmHandover: function (id) { return P(function () { var u = me(), d = db(), b = d.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) throw fail('NOT_FOUND', 'ไม่พบรายการนี้'); if (u.role !== 'admin' && b.dealerCode !== u.code) throw fail('FORBIDDEN', 'ไม่มีสิทธิ์แก้รายการนี้'); if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้ว'); b.status = 'HANDED_OVER'; store.set(KEY, d); return { id: id, status: 'HANDED_OVER' }; }); },
+      setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; if (status === 'SHIPPED') x.shippedAt = lnow(); if (status === 'HANDED_OVER') x.handedAt = lnow(); } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
+      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; if (o.status === 'SHIPPED') b.shippedAt = lnow(); if (o.status === 'HANDED_OVER') b.handedAt = lnow(); } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
+      confirmHandover: function (id) { return P(function () { var u = me(), d = db(), b = d.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) throw fail('NOT_FOUND', 'ไม่พบรายการนี้'); if (u.role !== 'admin' && b.dealerCode !== u.code) throw fail('FORBIDDEN', 'ไม่มีสิทธิ์แก้รายการนี้'); if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้ว'); b.status = 'HANDED_OVER'; b.handedAt = lnow(); store.set(KEY, d); return { id: id, status: 'HANDED_OVER', handedAt: b.handedAt }; }); },
+      confirmHandoverMany: function (ids) { return P(function () { var u = me(), d = db(), done = [], now = lnow(); d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (u.role !== 'admin' && b.dealerCode !== u.code) return; if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') return; b.status = 'HANDED_OVER'; b.handedAt = now; done.push(b.id); }); if (!done.length) throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้วของร้านตัวเอง'); store.set(KEY, d); return { ids: done, skipped: ids.length - done.length, status: 'HANDED_OVER', handedAt: now }; }); },
       deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
       listDealers: function () { return P(function () { me(); return db().dealers; }); },
       upsertDealers: function (rows) {
@@ -1122,12 +1264,13 @@ var XR = (function () {
     if (logged) {
       $('#who').textContent = isAdmin() ? 'ผู้จัด (Organizer)' : S.session.code + ' · ' + S.session.name;
       var nav = $('#nav'); nav.textContent = '';
-      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data', 'form'], ['export', 'ร้าน & PIN', 'dealers'], ['export', 'Model Master', 'models'], ['export', 'Raw Data', 'raw']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
+      (isAdmin() ? [['summary', 'Dashboard สรุปรายคัน'], ['export', 'Export Data', 'form'], ['export', 'ร้าน & PIN', 'dealers'], ['export', 'Model Master', 'models'], ['export', 'Raw Data', 'raw'], ['export', 'คู่มือดีลเลอร์', 'guide']] : [['form', 'กรอกข้อมูลยอดจอง'], ['summary', 'Dashboard สรุปรายคัน']]).forEach(function (n) {
         var on = n[0] === view && (!n[2] || n[2] === xTab);
         nav.appendChild(el('button', { type: 'button', class: on ? 'on' : '', 'data-t': n[2] || '', text: n[1], onclick: function () { S.editing = null; if (n[2]) xTab = n[2]; show(n[0]); } }));
       });
     }
     if (view === 'login') renderLogin(); else if (view === 'form') renderForm(); else if (view === 'summary') renderSummary(); else if (view === 'export') renderExport();
+    hoAlert();
     window.scrollTo(0, 0);
   }
   // V1.15: Raw data (AVG / STK / BAL / Target) — cells: [dealer, modelCode, modelType, color, DLS, DLS_AVG, THS, BAL, STK]
@@ -1278,6 +1421,16 @@ var XR = (function () {
   // V1.8: เหตุผลเริ่มต้นเมื่อไม่อนุมัติ — ใส่ให้อัตโนมัติ ผู้จัดกดแก้ภายหลังได้
   var RJ_DEFAULT = 'โควต้าเดือนนี้เต็มแล้วครับ';
   function rjText(b) { return b.status === 'REJECTED' ? (b.rejectReason || RJ_DEFAULT) : ''; }
+  // V1.38: นับวันรอส่งมอบ (ตั้งแต่สถานะ จัดส่งแล้ว) และวันที่ส่งมอบ
+  function tsDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function waitDays(b) { var d = tsDate(b.shippedAt || b.updatedAt); if (!d) return null; var n = new Date(); return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - d) / 864e5)); }
+  function isWaitHo(b) { return b.status === 'SHIPPED' || b.status === 'WAIT_HANDOVER'; }
+  function waitLevel(n) { return n == null ? '' : (n >= 7 ? 'hot' : (n >= 3 ? 'warm' : 'ok')); }
+  function waitNote(b) {
+    if (isWaitHo(b)) { var n = waitDays(b); return el('div', { class: 'wdn ' + waitLevel(n), text: n == null ? 'รอส่งมอบ' : (n ? 'รอส่งมอบ ' + n + ' วัน' : 'รอส่งมอบ · จัดส่งวันนี้') }); }
+    if (b.status === 'HANDED_OVER' && b.handedAt) return el('div', { class: 'wdn done', text: 'ส่งมอบ ' + dmy(b.handedAt) });
+    return null;
+  }
   function rjNote(b) { return b.status === 'REJECTED' ? el('div', { class: 'rjn', text: 'เหตุผล: ' + rjText(b) }) : null; }
   // V1.7: กล่องถามเหตุผลเมื่อเลือก "ไม่อนุมัติ"
   var rjCb = null;
@@ -1436,7 +1589,7 @@ var XR = (function () {
   function filtered() {
     var q = $('#s-q').value.trim().toLowerCase(), pay = $('#s-pay').value, from = $('#s-from').value, to = $('#s-to').value, pv = isAdmin() ? $('#s-prov').value : '', dc = isAdmin() ? $('#s-dealer').value : '', stf = $('#s-status').value;
     return S.bookings.filter(function (b) {
-      if (stf && (b.status || 'NONE') !== stf) return false;
+      if (stf && (b.status || 'NONE') !== stf && !(stf === 'WAIT_HANDOVER' && !isAdmin() && b.status === 'SHIPPED')) return false;   // V1.38: ดีลเลอร์ "รอส่งมอบ" = จัดส่งแล้วแต่ยังไม่ยืนยันส่งมอบ
       if (pay === 'CASH' && b.payType !== 'CASH') return false;
       if (pay === 'FINANCE' && b.payType !== 'FINANCE') return false;
       if ((pay === 'PASSED' || pay === 'PENDING') && (b.payType !== 'FINANCE' || b.contract !== pay)) return false;
@@ -1475,7 +1628,7 @@ var XR = (function () {
       var stCell = stTag(b);
       if (!admin && (b.status === 'SHIPPED' || b.status === 'WAIT_HANDOVER')) {   // V1.33: ดีลเลอร์กดยืนยันการส่งมอบ -> ส่งมอบแล้ว
         var hb = el('button', { type: 'button', class: 'btn sm ho', text: 'ยืนยันส่งมอบ' }), tg = stCell;
-        hb.addEventListener('click', function () { confirmBtn(hb, 'ยืนยันส่งมอบแล้ว?', function () { busy(hb, true, 'กำลังบันทึก…'); api.confirmHandover(b.id).then(function () { b.status = 'HANDED_OVER'; toast((b.bookingNo || '') + ' → ส่งมอบแล้ว'); rerender(); }).catch(function (e) { busy(hb, false); onErr(e); }); }); });
+        hb.addEventListener('click', function () { confirmBtn(hb, 'ยืนยันส่งมอบแล้ว?', function () { busy(hb, true, 'กำลังบันทึก…'); api.confirmHandover(b.id).then(function (r) { b.status = 'HANDED_OVER'; b.handedAt = (r && r.handedAt) || ''; toast((b.bookingNo || '') + ' → ส่งมอบแล้ว (เก็บใน Record)'); rerender(); hoAlert(); }).catch(function (e) { busy(hb, false); onErr(e); }); }); });
         stCell = el('div', { class: 'hov' }, [tg, hb]);
       }
       if (admin) {
@@ -1492,7 +1645,7 @@ var XR = (function () {
       }
       var note = rjNote(b);
       if (note && admin) { note.classList.add('ed'); note.title = 'กดเพื่อแก้เหตุผล'; note.tabIndex = 0; note.setAttribute('role', 'button'); note.addEventListener('click', function () { askReason(b, function (reason) { applySt(stCell, 'REJECTED', reason); }, function () {}); }); }
-      return el('tr', null, (pk ? [el('td', { class: 'pk' }, [pickBox(b)])] : []).concat([el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
+      return el('tr', null, (pk ? [el('td', { class: 'pk' }, [pickBox(b)])] : []).concat([el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note, waitNote(b)]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
         [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
           el('td', null, [el('div', { class: 'acts' }, [edit, del])])])));
     }
@@ -1557,6 +1710,7 @@ var XR = (function () {
     if (admin && can.length) { allBox = el('input', { type: 'checkbox', class: 'pick', id: 's-pickall', 'aria-label': 'เลือกทุกคันที่แสดง (' + can.length + ' คัน) เข้า Allocation form', title: 'เลือกทุกคันที่แสดง' }); allBox.addEventListener('change', function () { if (allBox.checked) setPick(can.map(function (b) { return b.id; }), true); }); }
     fillTable('#s-table', shown, S.bookings.length ? (admin && picked.length && list.length ? 'ทุกคันตามตัวกรองถูกเลือกเข้า Allocation form แล้ว (ดูที่หน้า Export Data)' : 'ไม่พบรายการตามเงื่อนไข') : 'ยังไม่มีข้อมูลยอดจอง', allBox);
     var dsel0 = admin ? $('#s-dealer').value : ''; $('#s-dbar').hidden = !dsel0; if (dsel0) { var di0 = dealerInfo(dsel0); $('#s-dname').textContent = 'Dashboard ร้าน ' + dsel0 + (di0.name ? ' · ' + di0.name : '') + (di0.province ? ' · ' + di0.province : ''); }
+    renderHo(admin);
     $('#s-card').hidden = admin;   // V1.28: ผู้จัดไม่มีตารางรายคันในหน้า Dashboard แล้ว (ซ้ำกับหน้า Export Data)
     if (admin) $('#s-ttl').textContent = 'รายละเอียดรายคัน — ติ๊กช่องหน้ารายการเพื่อเลือกเข้า Allocation form (คันที่เลือกจะย้ายไปอยู่ในหน้า Export Data)';
     $('#s-go').hidden = !(admin && picked.length); $('#s-go').textContent = 'ดูคันที่เลือกแล้ว ' + picked.length + ' คัน ที่หน้า Export Data';
@@ -1713,7 +1867,7 @@ var XR = (function () {
   }
   function fileStamp() { return ymd(docDate()); }
   function xlsxBlob(rows, doc) {
-    var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'Booking No.', w: 95, key: 'bookingNo' }, { title: 'สถานะ', w: 100, key: 'st' }, { title: 'เหตุผลที่ไม่อนุมัติ', w: 220, key: 'rj', align: 'left' }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Dealer name (E)', w: 260, key: 'nameE', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
+    var cols = [{ title: 'No.', w: 50, key: 'no', num: true }, { title: 'Booking No.', w: 95, key: 'bookingNo' }, { title: 'สถานะ', w: 100, key: 'st' }, { title: 'เหตุผลที่ไม่อนุมัติ', w: 220, key: 'rj', align: 'left' }, { title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Dealer code', w: 90, key: 'dealerCode' }, { title: 'Dealer name', w: 240, key: 'dealerName', align: 'left' }, { title: 'Province', w: 95, key: 'province' }, { title: 'Model name', w: 120, key: 'modelName' }, { title: 'Model code', w: 130, key: 'modelCode' },
       { title: 'Model type', w: 100, key: 'modelType' }, { title: 'Color code', w: 100, key: 'colorCode' }, { title: 'วันที่รับจอง', w: 105, key: 'bookDate', date: true }, { title: 'วันที่นัดรับรถ', w: 105, key: 'pickupDate', date: true }, { title: 'สด / ผ่อน', w: 85, key: 'pay' }, { title: 'สถานะสัญญา', w: 140, key: 'con' }, { title: 'บันทึกเมื่อ', w: 150, key: 'createdAt' }];
     var items = rows.map(function (b, i) { var o = {}, k; for (k in b) o[k] = b[k]; var di = dealerInfo(b.dealerCode); o.blk = di.blk || ''; o.tr = di.tr || ''; o.nameE = di.nameE || ''; o.province = di.province || ''; o.no = i + 1; o.st = stText(b.status); o.rj = rjText(b); o.pay = PAYTXT[b.payType] || ''; o.con = b.payType === 'FINANCE' ? (CONTXT[b.contract] || '') : '-'; o.createdAt = String(b.createdAt || '').replace('T', ' ').slice(0, 19); return o; });
     var u8 = FD.xlsx([FD.docToSheet(doc, 'ALLOCATION FORM'), FD.tableSheet('DATA รายคัน', cols, items)]);
@@ -1852,9 +2006,9 @@ var XR = (function () {
     S.dealers.forEach(function (d) {
       var b = el('button', { type: 'button', class: 'btn sec sm', text: 'สุ่ม PIN ใหม่' });
       b.addEventListener('click', function () { confirmBtn(b, 'ยืนยันเปลี่ยน PIN?', function () { api.genPins(d.code).then(function (r) { S.dealers = r.dealers; renderDealers(); toast('เปลี่ยน PIN ร้าน ' + d.code + ' แล้ว'); }).catch(onErr); }); });
-      tb.appendChild(el('tr', null, [el('td', { text: d.blk || '' }), el('td', { text: d.tr || '' }), el('td', { class: 'mono', text: d.code }), el('td', { class: 'wrap', text: d.name || '' }), el('td', { class: 'wrap', text: d.nameE || '' }), el('td', { text: d.province || '' }), el('td', { class: 'mono', text: d.pin || '—' }), el('td', null, [b])]));
+      tb.appendChild(el('tr', null, [el('td', { text: d.blk || '' }), el('td', { text: d.tr || '' }), el('td', { class: 'mono', text: d.code }), el('td', { class: 'wrap', text: d.name || '' }), el('td', { text: d.province || '' }), el('td', { class: 'mono', text: d.pin || '—' }), el('td', null, [b])]));
     });
-    if (!S.dealers.length) tb.appendChild(el('tr', null, [el('td', { colspan: 8, class: 'empty', text: 'ยังไม่มีรายชื่อร้าน' })]));
+    if (!S.dealers.length) tb.appendChild(el('tr', null, [el('td', { colspan: 7, class: 'empty', text: 'ยังไม่มีรายชื่อร้าน' })]));
   }
   function loadDealers() { return api.listDealers().then(function (d) { S.dealers = d || []; renderDealers(); }).catch(onErr); }
   $('#d-import').addEventListener('click', function () {
@@ -1862,9 +2016,9 @@ var XR = (function () {
     $('#d-paste').value.split(/\r?\n/).forEach(function (line) {
       if (!line.trim()) return;
       var p = line.split('\t').map(function (x) { return x.trim(); }), m;
-      // รูปแบบเต็ม 6 คอลัมน์: BLK, TR, Code, ชื่อร้าน, ชื่ออังกฤษ, จังหวัด
+      // V1.38: แบบเต็ม 5 คอลัมน์ BLK, TR, Code, ชื่อร้าน, จังหวัด (ไฟล์เก่า 6 คอลัมน์ที่มีชื่ออังกฤษยังวางได้ — ข้ามคอลัมน์ชื่ออังกฤษ)
       if (p.length >= 4 && /^\d{5}$/.test(p[2])) { rows.push({ blk: p[0].replace(/-[A-Za-z]+$/, ''), tr: p[1], code: p[2], name: p[3] || '',   // V1.21: BLK เอาเฉพาะเลข เช่น 04-W -> 04
-         nameE: p[4] || '', province: p[5] || '' }); return; }
+         province: (p.length >= 6 ? p[5] : p[4]) || '' }); return; }
       if (/^(blk|block)$/i.test(p[0])) return;
       m = /^\s*(\d{5})(?:[\t,;| ]+(.*))?$/.exec(line); if (m) rows.push({ code: m[1], name: (m[2] || '').trim() }); else skip++;
     });
@@ -1874,11 +2028,11 @@ var XR = (function () {
   });
   $('#d-gen').addEventListener('click', function () { api.genPins('missing').then(function (r) { S.dealers = r.dealers; renderDealers(); $('#d-msg').textContent = 'สร้าง PIN ใหม่ ' + r.changed + ' ร้าน'; }).catch(onErr); });
   $('#d-copy').addEventListener('click', function () {
-    var txt = 'BLK\tTR\tCode\tDEALER NAME\tDEALER NAME_E\tProvince\tPIN\n' + S.dealers.map(function (d) { return [d.blk, d.tr, d.code, d.name, d.nameE, d.province, d.pin].map(function (v) { return v || ''; }).join('\t'); }).join('\n');
+    var txt = 'BLK\tTR\tCode\tDEALER NAME\tProvince\tPIN\n' + S.dealers.map(function (d) { return [d.blk, d.tr, d.code, d.name, d.province, d.pin].map(function (v) { return v || ''; }).join('\t'); }).join('\n');
     try { navigator.clipboard.writeText(txt).then(function () { toast('คัดลอกแล้ว — วางใน Excel ได้เลย'); }, function () { toast('คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดแทน', true); }); } catch (e) { toast('คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดแทน', true); }
   });
   $('#d-xlsx').addEventListener('click', function () {
-    var u8 = FD.xlsx([FD.tableSheet('Dealer PIN', [{ title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Code', w: 80, key: 'code' }, { title: 'DEALER NAME', w: 260, key: 'name', align: 'left' }, { title: 'DEALER NAME_E', w: 300, key: 'nameE', align: 'left' }, { title: 'Province', w: 100, key: 'province' }, { title: 'PIN', w: 90, key: 'pin' }], S.dealers)]);
+    var u8 = FD.xlsx([FD.tableSheet('Dealer PIN', [{ title: 'BLK', w: 60, key: 'blk' }, { title: 'TR', w: 45, key: 'tr' }, { title: 'Code', w: 80, key: 'code' }, { title: 'DEALER NAME', w: 260, key: 'name', align: 'left' }, { title: 'Province', w: 100, key: 'province' }, { title: 'PIN', w: 90, key: 'pin' }], S.dealers)]);
     download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Dealer_PIN_List_' + ymd(new Date()) + '.xlsx');
   });
   // Model master
@@ -1965,12 +2119,103 @@ var XR = (function () {
         .catch(function (e) { busy(btn, false); onErr(e); });
     });
   });
+
+  // V1.38: ดีลเลอร์ — กล่องรอส่งมอบ (ติ๊กหลายคัน) + Record คันที่ส่งมอบแล้ว + แถบแจ้งเตือนจำนวนวันที่รอส่งมอบ
+  var HOSEL = {};
+  function hoList() { return S.bookings.filter(isWaitHo).sort(function (x, y) { return (waitDays(y) || 0) - (waitDays(x) || 0) || String(x.pickupDate || '').localeCompare(String(y.pickupDate || '')); }); }
+  function hoAlert() {
+    var a = $('#ho-alert'); if (!a) return;
+    if (!S.session || isAdmin() || S.view === 'login') { a.hidden = true; return; }
+    var w = hoList(); if (!w.length) { a.hidden = true; return; }
+    var mx = Math.max.apply(null, w.map(function (b) { return waitDays(b) || 0; })), late = w.filter(function (b) { return (waitDays(b) || 0) >= 7; }).length;
+    a.textContent = ''; a.className = 'hoalert' + (mx >= 3 ? '' : ' calm');
+    a.appendChild(el('i', { text: '🔔', 'aria-hidden': 'true' }));
+    a.appendChild(el('div', null, [el('b', { text: 'มีรถรอส่งมอบให้ลูกค้า ' + w.length + ' คัน' }), document.createTextNode(' · รอนานสุด ' + mx + ' วัน' + (late ? ' · เกิน 7 วัน ' + late + ' คัน' : ''))]));
+    a.appendChild(el('span', { text: 'ยืนยันส่งมอบ →' }));
+    a.hidden = false;
+  }
+  $('#ho-alert').addEventListener('click', function () { var go = function () { var c = $('#s-ho'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; if (S.view !== 'summary') { show('summary'); setTimeout(go, 80); } else go(); });
+  function renderHo(admin) {
+    $('#s-ho').hidden = $('#s-rec').hidden = !!admin; if (admin) return;
+    var w = hoList(), ids = {}; w.forEach(function (b) { ids[b.id] = 1; }); Object.keys(HOSEL).forEach(function (k) { if (!ids[k]) delete HOSEL[k]; });
+    var nsel = Object.keys(HOSEL).length, th = $('#s-ho-table thead'), tb = $('#s-ho-table tbody'); th.textContent = ''; tb.textContent = '';
+    var all = el('input', { type: 'checkbox', class: 'pick', id: 's-ho-pickall', 'aria-label': 'เลือกทุกคันที่รอส่งมอบ' }); all.checked = nsel > 0 && nsel === w.length; all.indeterminate = nsel > 0 && nsel < w.length;
+    all.addEventListener('change', function () { w.forEach(function (b) { if (all.checked) HOSEL[b.id] = 1; else delete HOSEL[b.id]; }); renderHo(false); });
+    th.appendChild(el('tr', null, [el('th', { class: 'pk' }, [all])].concat(['#', 'Booking No.', 'Model name', 'Model code', 'Model type', 'Color code', 'วันที่นัดรับรถ', 'จัดส่งเมื่อ', 'รอส่งมอบ'].map(function (h) { return el('th', { text: h }); }))));
+    w.forEach(function (b, i) {
+      var c = el('input', { type: 'checkbox', class: 'pick hosel', 'aria-label': 'เลือก ' + (b.bookingNo || '') }); c.checked = !!HOSEL[b.id];
+      c.addEventListener('change', function () { if (c.checked) HOSEL[b.id] = 1; else delete HOSEL[b.id]; renderHo(false); });
+      var n = waitDays(b);
+      tb.appendChild(el('tr', null, [el('td', { class: 'pk' }, [c]), el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.pickupDate) }), el('td', { text: dmy(b.shippedAt || b.updatedAt) || '-' }), el('td', null, [el('span', { class: 'days ' + waitLevel(n), text: n == null ? '-' : n + ' วัน' })])]));
+    });
+    if (!w.length) tb.appendChild(el('tr', null, [el('td', { colspan: 10, class: 'empty', text: 'ไม่มีรถที่รอส่งมอบ 👍' })]));
+    var mx = w.length ? Math.max.apply(null, w.map(function (b) { return waitDays(b) || 0; })) : 0;
+    $('#s-ho-title').textContent = 'รอส่งมอบให้ลูกค้า (' + w.length + ' คัน' + (w.length ? ' · นานสุด ' + mx + ' วัน' : '') + ')';
+    $('#s-ho-seln').textContent = nsel ? 'เลือกแล้ว ' + nsel + ' คัน' : 'ติ๊กเลือกคันที่ส่งมอบแล้ว';
+    $('#s-ho-sel').disabled = !nsel; $('#s-ho-sel').textContent = 'ยืนยันส่งมอบที่เลือก' + (nsel ? ' (' + nsel + ')' : '');
+    $('#s-ho-all').disabled = !w.length; $('#s-ho-all').textContent = 'ยืนยันส่งมอบทั้งหมด (' + w.length + ')';
+    $('#s-ho').hidden = !w.length;   // ไม่มีคันรอส่งมอบ = ซ่อนกล่อง
+    // Record
+    var rec = S.bookings.filter(function (b) { return b.status === 'HANDED_OVER'; }).sort(function (x, y) { return String(y.handedAt || y.updatedAt || '').localeCompare(String(x.handedAt || x.updatedAt || '')); });
+    var rh = $('#s-rec-table thead'), rb = $('#s-rec-table tbody'); rh.textContent = ''; rb.textContent = '';
+    rh.appendChild(el('tr', null, ['#', 'Booking No.', 'Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'จัดส่งเมื่อ', 'ส่งมอบเมื่อ', 'ใช้เวลาส่งมอบ'].map(function (h) { return el('th', { text: h }); })));
+    rec.slice(0, 500).forEach(function (b, i) {
+      var s0 = tsDate(b.shippedAt), h0 = tsDate(b.handedAt || b.updatedAt), took = s0 && h0 ? Math.max(0, Math.round((h0 - s0) / 864e5)) : null;
+      rb.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.shippedAt) || '-' }), el('td', { text: dmy(b.handedAt || b.updatedAt) || '-' }), el('td', { text: took == null ? '-' : took + ' วัน' })]));
+    });
+    if (!rec.length) rb.appendChild(el('tr', null, [el('td', { colspan: 10, class: 'empty', text: 'ยังไม่มีรถที่ส่งมอบ' })]));
+    $('#s-rec-title').textContent = 'ส่งมอบแล้ว (Record) — ' + rec.length + ' คัน';
+    $('#s-rec').hidden = !rec.length;
+    if (location.hash === '#ho' && !renderHo.done && w.length) { renderHo.done = 1; setTimeout(function () { $('#s-ho').scrollIntoView({ block: 'start' }); }, 300); }
+  }
+  function doHandover(btn, ids) {
+    if (!ids.length) return;
+    confirmBtn(btn, 'ยืนยันส่งมอบ ' + ids.length + ' คัน?', function () {
+      busy(btn, true, 'กำลังบันทึก…');
+      api.confirmHandoverMany(ids).then(function (r) {
+        busy(btn, false); S.bookings.forEach(function (b) { if (r.ids.indexOf(b.id) >= 0) { b.status = 'HANDED_OVER'; b.handedAt = r.handedAt || ''; delete HOSEL[b.id]; } });
+        toast('ยืนยันส่งมอบ ' + r.ids.length + ' คัน → เก็บใน "ส่งมอบแล้ว (Record)"' + (r.skipped ? ' · ข้าม ' + r.skipped + ' คัน' : '')); renderSummary(); hoAlert();
+      }).catch(function (e) { busy(btn, false); onErr(e); });
+    });
+  }
+  $('#s-ho-sel').addEventListener('click', function () { doHandover(this, Object.keys(HOSEL)); });
+  $('#s-ho-all').addEventListener('click', function () { doHandover(this, hoList().map(function (b) { return b.id; })); });
+
+  // V1.38: หน้า "คู่มือดีลเลอร์" (ผู้จัด) — รูป 16:9 พร้อม Dealer Code / Dealer name / PIN
+  var GLINK = location.href.replace(/[^\/]*([?#].*)?$/, '');
+  function gInfo(code) { var d = S.dealers.filter(function (x) { return x.code === code; })[0]; return d ? { code: d.code, name: d.name || '', pin: d.pin || '', link: GLINK } : { link: GLINK }; }
+  function gName(d) { return 'คู่มือดีลเลอร์_' + (d.code || 'ทั่วไป') + '.png'; }
+  function renderGuide() {
+    var s = $('#g-dealer'), cur = s.value;
+    var paint = function () {
+      s.textContent = ''; s.appendChild(el('option', { value: '', text: '— ไม่ระบุร้าน (ช่องว่างไว้เขียนเอง) —' }));
+      S.dealers.slice().sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); }).forEach(function (d) { s.appendChild(el('option', { value: d.code, text: d.code + ' · ' + (d.name || '') + (d.pin ? '' : ' (ยังไม่มี PIN)') })); });
+      s.value = [].some.call(s.options, function (o) { return o.value === cur; }) ? cur : ''; drawG();
+    };
+    if (!S.dealers.length) api.listDealers().then(function (d) { S.dealers = d || []; paint(); }).catch(onErr); else paint();
+  }
+  function drawG() { var pv = $('#g-preview'); pv.textContent = ''; FD.fontsReady().then(function () { pv.textContent = ''; pv.appendChild(GUIDE.draw(gInfo($('#g-dealer').value), { scale: 1, hidePin: $('#g-pin').value === 'hide' })); }); }
+  function gBlob(code) { return FD.fontsReady().then(function () { return new Promise(function (ok) { GUIDE.draw(gInfo(code), { scale: 1, hidePin: $('#g-pin').value === 'hide' }).toBlob(ok, 'image/png'); }); }); }
+  $('#g-dealer').addEventListener('change', drawG); $('#g-pin').addEventListener('change', drawG);
+  $('#g-png').addEventListener('click', function () { var c = $('#g-dealer').value; gBlob(c).then(function (b) { download(b, gName(gInfo(c))); toast('Export รูปคู่มือแล้ว'); }); });
+  $('#g-all').addEventListener('click', function () {
+    var btn = $('#g-all'), list = S.dealers.filter(function (d) { return d.code; }).sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); }); if (!list.length) return;
+    confirmBtn(btn, 'ยืนยัน Export ' + list.length + ' รูป?', function () {
+      busy(btn, true, 'กำลัง Export…'); var i = 0;
+      (function next() {
+        if (i >= list.length) { busy(btn, false); toast('Export ครบ ' + list.length + ' ร้าน'); $('#g-msg').textContent = 'Export ครบ ' + list.length + ' รูป — ถ้าเบราว์เซอร์ถาม "ดาวน์โหลดหลายไฟล์" ให้กดอนุญาต'; return; }
+        var d = list[i++]; $('#g-msg').textContent = 'กำลัง Export ' + i + ' / ' + list.length + ' · ร้าน ' + d.code;
+        gBlob(d.code).then(function (b) { download(b, gName(d)); setTimeout(next, 450); });
+      })();
+    });
+  });
   function renderExport() {
-    ['form', 'dealers', 'models', 'raw'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
+    ['form', 'dealers', 'models', 'raw', 'guide'].forEach(function (t) { $('#x-' + t).hidden = t !== xTab; });
     $('#x-title').textContent = xTab === 'form' ? 'Export Data' : (xTab === 'dealers' ? 'ร้าน & PIN' : (xTab === 'raw' ? 'Raw Data' : 'Model Master'));
     $('#x-sub').textContent = xTab === 'form' ? 'Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)' : (xTab === 'dealers' ? 'รายชื่อร้านผู้จำหน่ายและ PIN สำหรับล็อคอิน' : 'รายการรุ่นที่ร้านกดเลือกในหน้ากรอกข้อมูล');
     if (xTab === 'raw') $('#x-sub').textContent = 'ข้อมูลดิบสำหรับช่อง AVG · STK · BAL และ Target ในฟอร์ม Allocation Quota';
-    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else if (xTab === 'raw') renderRaw(true); else renderModels();
+    if (xTab === 'guide') { $('#x-title').textContent = 'คู่มือดีลเลอร์'; $('#x-sub').textContent = 'วิธีใช้งานระบบสำหรับร้านผู้จำหน่าย — กรอกข้อมูล · อัปเดตสถานะ / ยืนยันส่งมอบ · Dashboard สรุปยอดจองรายคัน (Export เป็นรูป 16:9)'; }
+    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else if (xTab === 'raw') renderRaw(true); else if (xTab === 'guide') renderGuide(); else renderModels();
   }
 
   /* ---------- start ---------- */
