@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.33">
+<meta name="app-version" content="V1.34">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -107,7 +107,8 @@ tbody tr:hover{background:#FAFAFB}
 .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700}
 .tag.cash{background:var(--blue-bg);color:var(--blue)}.tag.fin{background:#F1E9FB;color:#5B2FA6}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.wait{background:var(--warn-bg);color:var(--warn)}
-.st-NONE{background:#ECEDEF;color:#555B63}.st-HANDED_OVER{background:#E3E8F7;color:#2B3F8C}.hov{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.btn.ho{background:var(--ok);border-color:var(--ok);color:#fff}.st-APPROVED{background:var(--ok-bg);color:var(--ok)}.st-REJECTED{background:#FDE8E8;color:#B42318}.st-WAIT_SHIP{background:var(--warn-bg);color:var(--warn)}.st-SHIPPED{background:var(--blue-bg);color:var(--blue)}.st-WAIT_HANDOVER{background:#F1E9FB;color:#5B2FA6}
+.st-NONE{background:#ECEDEF;color:#555B63}.st-HANDED_OVER{background:#E3E8F7;color:#2B3F8C}.hov{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.boxh{display:flex;align-items:center;gap:10px}.boxh h2{flex:1;margin:0}.card.box .boxh+.sub{margin-top:6px}.card.box.folded>:not(.boxh){display:none}.fold{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink,#222)}.fold:hover{background:#f4f4f6}.foldall{display:flex;justify-content:flex-end;gap:8px;margin:0 2px 8px}.bulk{align-items:center;margin:0 0 10px;flex-wrap:wrap}.bulk .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 4px}.btn.ok{background:var(--ok);color:#fff;border-color:transparent}
+.btn.ho{background:var(--ok);border-color:var(--ok);color:#fff}.st-APPROVED{background:var(--ok-bg);color:var(--ok)}.st-REJECTED{background:#FDE8E8;color:#B42318}.st-WAIT_SHIP{background:var(--warn-bg);color:var(--warn)}.st-SHIPPED{background:var(--blue-bg);color:var(--blue)}.st-WAIT_HANDOVER{background:#F1E9FB;color:#5B2FA6}
 .modal{position:fixed;inset:0;background:rgba(15,16,18,.5);display:grid;place-items:center;z-index:70;padding:16px}.mbox{width:min(480px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)}.mbox textarea{min-height:96px}
 .rjn{font-size:12px;color:#8A1C12;margin-top:4px;white-space:normal;max-width:230px;line-height:1.35}.rjn.ed{cursor:pointer;text-decoration:underline dotted}
 td.stc{white-space:normal;min-width:150px}
@@ -272,13 +273,21 @@ td .acts{flex-wrap:nowrap}
           <div class="grow"><label for="x-dealer">DEALER CODE</label><select id="x-dealer"><option value="">ทุกร้าน</option></select></div>
           <div style="flex:0 0 auto" class="acts"><button class="btn sec" type="button" id="x-clear">ล้างตัวกรอง</button><button class="btn sec" type="button" id="x-refresh">รีเฟรชข้อมูล</button></div>
         </div>
+        <div class="bar" id="x-mfilt"><!-- V1.34: ตัวกรองรุ่น -->
+          <div><label for="x-mname">MODEL NAME</label><select id="x-mname"><option value="">ทุกรุ่น</option></select></div>
+          <div><label for="x-mcode">MODEL CODE</label><select id="x-mcode"><option value="">ทุก Model code</option></select></div>
+          <div><label for="x-mtype">MODEL TYPE</label><select id="x-mtype"><option value="">ทุก Model type</option></select></div>
+          <div><label for="x-color">COLOR CODE</label><select id="x-color"><option value="">ทุกสี</option></select></div>
+        </div>
         <p class="hint" id="x-info"></p>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="x-export" disabled>Export ฟอร์ม</button><button class="btn sec" type="button" id="x-again" hidden></button><button class="btn sec sm" type="button" id="x-xlsx">ร่าง .xlsx</button><button class="btn sec sm" type="button" id="x-png">ร่าง .png</button></div>
       </div>
       <p class="hint" style="margin:-4px 4px 12px">ปุ่ม Export จะออกทั้ง Spreadsheet และรูปภาพของคันที่ติ๊กเลือกในกล่อง ② แล้วย้ายคันเหล่านั้นไปกล่อง ③ รอจัดส่ง · ปุ่ม "ร่าง" ดาวน์โหลดอย่างเดียว ไม่เปลี่ยนสถานะ</p>
+      <div class="foldall"><button type="button" class="fold" id="x-unfold">ขยายทุกกล่อง</button><button type="button" class="fold" id="x-fold">ย่อทุกกล่อง</button></div>
       <div class="card" id="u-card">
         <h2 id="u-title">① รอตรวจสอบ</h2>
         <p class="sub">คันที่ดีลเลอร์ส่งเข้ามาใหม่ · เปลี่ยนสถานะเป็น "อนุมัติ" (ไปกล่อง ②) หรือ "ไม่อนุมัติ" (ไปกล่องไม่อนุมัติ พร้อมเหตุผลอัตโนมัติ)</p>
+        <div class="acts bulk" id="u-bulk"><span class="hint" id="u-seln">ยังไม่ได้ติ๊กเลือก</span><button class="btn ok sm" type="button" id="u-ok-sel" disabled>อนุมัติที่เลือก</button><button class="btn danger sm" type="button" id="u-rj-sel" disabled>ไม่อนุมัติที่เลือก</button><span class="sep"></span><button class="btn ok sm" type="button" id="u-ok-all">อนุมัติทั้งหมด</button><button class="btn danger sm" type="button" id="u-rj-all">ไม่อนุมัติทั้งหมด</button></div>
         <div class="tw"><table id="u-table"><thead></thead><tbody></tbody></table></div>
         <p class="hint" id="u-count"></p>
       </div>
@@ -904,7 +913,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.33 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.34 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -982,7 +991,7 @@ var XR = (function () {
       getRaw: function () { return call('getRaw'); },
       saveRaw: function (p) { return call('saveRaw', { meta: p.meta, cells: p.cells, dealers: p.dealers }); },
       setStatus: function (id, status, reason) { return call('setStatus', { id: id, status: status, reason: reason || '' }); },
-      setMany: function (ids, o) { return call('setMany', { ids: ids, inForm: o.inForm, status: o.status }); }
+      setMany: function (ids, o) { return call('setMany', { ids: ids, inForm: o.inForm, status: o.status, reason: o.reason }); }
     };
   }
 
@@ -1019,7 +1028,7 @@ var XR = (function () {
         });
       },
       setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
-      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = ''; } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
+      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
       confirmHandover: function (id) { return P(function () { var u = me(), d = db(), b = d.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) throw fail('NOT_FOUND', 'ไม่พบรายการนี้'); if (u.role !== 'admin' && b.dealerCode !== u.code) throw fail('FORBIDDEN', 'ไม่มีสิทธิ์แก้รายการนี้'); if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้ว'); b.status = 'HANDED_OVER'; store.set(KEY, d); return { id: id, status: 'HANDED_OVER' }; }); },
       deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
       listDealers: function () { return P(function () { me(); return db().dealers; }); },
@@ -1355,7 +1364,7 @@ var XR = (function () {
   }
   // V1.25: ตัวช่วยวาดตารางรายคัน ใช้ร่วมกันทั้งหน้า Dashboard และกล่อง "คันที่เลือกเข้า Allocation form" ในหน้า Export Data
   function tableKit(admin, rerender, pick) {
-    var pk = admin && pick !== false;   // V1.33: ช่องติ๊กเฉพาะกล่อง "รอ Export"
+    var pk = admin && pick !== false, selMode = pick === 'sel';   // V1.33: ช่องติ๊กเฉพาะกล่อง "รอ Export" · V1.34: 'sel' = ติ๊กเลือกในกล่อง ① เพื่ออนุมัติ/ไม่อนุมัติหลายคัน
     var heads = (pk ? [''] : []).concat(['#', 'Booking No.', 'สถานะ', 'Dealer code'], admin ? ['ชื่อร้าน', 'จังหวัด'] : [], ['Model name', 'Model code', 'Model type', 'Color code', 'วันที่รับจอง', 'วันที่นัดรับรถ', 'สด / ผ่อน', 'สถานะสัญญา', '']);
     var isPicked = function (b) { return !!b.inForm && b.status === 'APPROVED'; };   // V1.33: เลือกเข้าฟอร์มได้เฉพาะคันที่อนุมัติ (รอ Export)
     function setPick(ids, on) {
@@ -1364,6 +1373,11 @@ var XR = (function () {
         .catch(function (e) { onErr(e); rerender(); });
     }
     function pickBox(b) {
+      if (selMode) {
+        var s = el('input', { type: 'checkbox', class: 'pick usel', 'aria-label': 'เลือก ' + (b.bookingNo || 'รายการนี้') });
+        s.checked = !!USEL[b.id]; s.addEventListener('change', function () { if (s.checked) USEL[b.id] = 1; else delete USEL[b.id]; rerender(); });
+        return s;
+      }
       var c = el('input', { type: 'checkbox', class: 'pick', 'aria-label': (isPicked(b) ? 'เอา ' : 'เลือก ') + (b.bookingNo || 'รายการนี้') + (isPicked(b) ? ' ออกจาก Allocation form' : ' เข้า Allocation form') });
       c.checked = isPicked(b); if (b.status !== 'APPROVED') { c.disabled = true; c.title = 'เลือกเข้าฟอร์มได้เฉพาะคันที่อนุมัติ'; }
       c.addEventListener('change', function () { setPick([b.id], c.checked); });
@@ -1497,12 +1511,17 @@ var XR = (function () {
   function dShort(s) { return +s.slice(8, 10) + '/' + +s.slice(5, 7) + '/' + s.slice(0, 4); }
   function docDateText() { var f = $('#x-from').value, t = $('#x-to').value; return f && t && f !== t ? dShort(f) + ' - ' + dShort(t) : undefined; }
   function formRows(rows) { return rows.filter(function (b) { return b.status === 'APPROVED' && b.inForm; }); }   // V1.33: คันอนุมัติที่ติ๊กเลือกในกล่อง "รอ Export"   // V1.24: เฉพาะคันที่ผู้จัดติ๊กเลือกเข้า Allocation form
+  // V1.34: ตัวกรองรุ่น MODEL NAME / MODEL CODE / MODEL TYPE / COLOR CODE (ตัวเลือกไล่ตามลำดับ และแสดงเฉพาะที่มีการขอ)
+  var MF = [['#x-mname', 'modelName', 'ทุกรุ่น'], ['#x-mcode', 'modelCode', 'ทุก Model code'], ['#x-mtype', 'modelType', 'ทุก Model type'], ['#x-color', 'colorCode', 'ทุกสี']];
+  function modelOk(b, upto) { for (var i = 0; i < (upto == null ? MF.length : upto); i++) { var v = $(MF[i][0]).value; if (v && String(b[MF[i][1]] || '') !== v) return false; } return true; }
+  var USEL = {};   // V1.34: คันที่ติ๊กเลือกในกล่อง ① (เก็บในหน้าเว็บ)
   function exportRows() {
     // V1.9: กรองด้วยช่วงวันที่รับจอง (ตั้งแต่ – ถึง) แทน DAY NUMBER / MONTH / PERIOD
     var from = $('#x-from').value, to = $('#x-to').value, pv = $('#x-prov').value, dc = $('#x-dealer').value;   // V1.25: + ตัวกรอง Dealer code
     return S.bookings.filter(function (b) {
       if (dc && b.dealerCode !== dc) return false;
       if (pv && dealerInfo(b.dealerCode).province !== pv) return false;
+      if (!modelOk(b)) return false;   // V1.34
       if (from && String(b.bookDate || '') < from) return false;
       if (to && String(b.bookDate || '') > to) return false;
       return true;
@@ -1557,18 +1576,33 @@ var XR = (function () {
     ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัดที่มีการขอ (' + provs.length + ')' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x + ' (' + pcnt[x] + ' คัน)' })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
     var ds = $('#x-dealer'), dcur = ds.value, dls = reqD.filter(function (x) { return !ps.value || x.province === ps.value; }).slice().sort(function (x, y) { return String(x.code).localeCompare(String(y.code)); });
     ds.textContent = ''; ds.appendChild(el('option', { value: '', text: 'ทุกร้านที่มีการขอ (' + dls.length + ')' })); dls.forEach(function (x) { ds.appendChild(el('option', { value: x.code, text: x.code + ' · ' + (x.name || '') + ' (' + cntBy[x.code] + ' คัน)' })); }); ds.value = dls.some(function (x) { return x.code === dcur; }) ? dcur : '';
+    var pv0 = ps.value, dc0 = ds.value, base = S.bookings.filter(function (b) { return (!dc0 || b.dealerCode === dc0) && (!pv0 || dealerInfo(b.dealerCode).province === pv0); });
+    MF.forEach(function (f, i) {
+      var s = $(f[0]), cur = s.value, cnt = {};
+      base.forEach(function (b) { if (!modelOk(b, i)) return; var v = String(b[f[1]] || ''); if (v) cnt[v] = (cnt[v] || 0) + 1; });
+      var ks = Object.keys(cnt).sort(); s.textContent = ''; s.appendChild(el('option', { value: '', text: f[2] + ' (' + ks.length + ')' }));
+      ks.forEach(function (k) { s.appendChild(el('option', { value: k, text: k + ' (' + cnt[k] + ' คัน)' })); }); s.value = cnt[cur] ? cur : '';
+    });
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.filter(function (b) { return b.status === 'REJECTED'; }).length, nns = all.length - rows.length - nrj;
     $('#x-info').textContent = (!rows.length && all.length ? 'ยังไม่ได้เลือกคันเข้าฟอร์ม — ติ๊กเลือกในกล่อง ② รอ Export · ' : '') + (nns ? 'ยังไม่เลือกเข้าฟอร์ม ' + nns + ' คัน · ' : '') + (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE ในฟอร์ม: ' + dmy(ymd(new Date())) + ' · ' + (S.raw ? 'Raw data อัปเดต ' + (S.raw.meta.updatedAt || '-') : 'ยังไม่มี Raw data (ช่อง AVG / STK / BAL / Target ว่าง — อัปโหลดที่เมนู Raw Data)');
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
     // V1.33: กล่องตามขั้นตอน — ① รอตรวจสอบ → ② รอ Export (อนุมัติ, ติ๊กเลือกเข้าฟอร์ม) → ③ รอจัดส่ง → ④ จัดส่งแล้ว/ส่งมอบ · ไม่อนุมัติ
     var byNo = function (x, y) { return String(x.bookingNo || '').localeCompare(String(y.bookingNo || '')); }, byNew = function (x, y) { return String(y.createdAt || '').localeCompare(String(x.createdAt || '')) || byNo(y, x); };
     var byPick = function (x, y) { return String(x.pickupDate || '').localeCompare(String(y.pickupDate || '')) || byNo(x, y); };
-    var KS = tableKit(true, renderExportForm, false), KP = tableKit(true, renderExportForm, true), dsel = $('#x-dealer').value, lim = 300;
+    var KS = tableKit(true, renderExportForm, false), KU = tableKit(true, renderExportForm, 'sel'), KP = tableKit(true, renderExportForm, true), dsel = $('#x-dealer').value, lim = 300;
     var grp = function (f) { return all.filter(f); };
     var pend = grp(function (b) { return !b.status; }).sort(byNew), appr = grp(function (b) { return b.status === 'APPROVED'; }).sort(byPick), wship = grp(function (b) { return b.status === 'WAIT_SHIP'; }).sort(byPick);
     var done = grp(function (b) { return b.status === 'SHIPPED' || b.status === 'WAIT_HANDOVER' || b.status === 'HANDED_OVER'; }).sort(byPick), rj = grp(function (b) { return b.status === 'REJECTED'; }).sort(byNew);
     var more = function (n) { return n > lim ? ' (แสดง ' + lim + ' คันแรก — ใช้ตัวกรองเพื่อดูที่เหลือ)' : ''; };
-    KS.fillTable('#u-table', pend.slice(0, lim), 'ไม่มีคันที่รอตรวจสอบ');
+    var pshow = pend.slice(0, lim), pids = {}; pend.forEach(function (b) { pids[b.id] = 1; });
+    Object.keys(USEL).forEach(function (id) { if (!pids[id]) delete USEL[id]; });   // เลือกได้เฉพาะคันที่ยังรอตรวจสอบและอยู่ในตัวกรอง
+    var nsel = Object.keys(USEL).length, uall = null;
+    if (pshow.length) { uall = el('input', { type: 'checkbox', class: 'pick', id: 'u-pickall', 'aria-label': 'เลือกทุกคันในกล่องนี้ (' + pshow.length + ' คัน)', title: 'เลือกทั้งหมด' }); uall.checked = nsel > 0 && pshow.every(function (b) { return USEL[b.id]; }); uall.indeterminate = nsel > 0 && !uall.checked; uall.addEventListener('change', function () { pshow.forEach(function (b) { if (uall.checked) USEL[b.id] = 1; else delete USEL[b.id]; }); renderExportForm(); }); }
+    KU.fillTable('#u-table', pshow, 'ไม่มีคันที่รอตรวจสอบ', uall);
+    $('#u-seln').textContent = nsel ? 'เลือกแล้ว ' + nsel + ' คัน' : 'ยังไม่ได้ติ๊กเลือก';
+    $('#u-ok-sel').disabled = $('#u-rj-sel').disabled = !nsel; $('#u-ok-sel').textContent = 'อนุมัติที่เลือก' + (nsel ? ' (' + nsel + ')' : ''); $('#u-rj-sel').textContent = 'ไม่อนุมัติที่เลือก' + (nsel ? ' (' + nsel + ')' : '');
+    $('#u-ok-all').disabled = $('#u-rj-all').disabled = !pend.length; $('#u-ok-all').textContent = 'อนุมัติทั้งหมด (' + pend.length + ')'; $('#u-rj-all').textContent = 'ไม่อนุมัติทั้งหมด (' + pend.length + ')';
+    $('#u-bulk').hidden = !pend.length; uPend = pend;
     $('#u-title').textContent = '① รอตรวจสอบ' + (dsel ? ' — ร้าน ' + dsel : '') + ' (' + pend.length + ' คัน)'; $('#u-count').textContent = more(pend.length);
     var apick = appr.filter(function (b) { return b.inForm; }), aall = null;
     if (appr.length) { aall = el('input', { type: 'checkbox', class: 'pick', id: 'a-pickall', 'aria-label': 'เลือกทุกคันในกล่องนี้ (' + appr.length + ' คัน) เข้า Allocation form', title: 'เลือกทั้งหมด' }); aall.checked = apick.length === appr.length; aall.addEventListener('change', function () { KP.setPick(appr.map(function (b) { return b.id; }), aall.checked); }); }
@@ -1620,7 +1654,40 @@ var XR = (function () {
       cv.toBlob(function (blob) { download(blob, fname('png')); toast('สร้างไฟล์รูปภาพแล้ว (ไม่เปลี่ยนสถานะ)'); }, 'image/png');
     });
   });
-  $('#x-clear').addEventListener('click', function () { CAL.anchor = ''; $('#x-from').value = ''; $('#x-to').value = ''; $('#x-prov').value = ''; $('#x-dealer').value = ''; renderExportForm(); });
+  $('#x-clear').addEventListener('click', function () { CAL.anchor = ''; $('#x-from').value = ''; $('#x-to').value = ''; $('#x-prov').value = ''; $('#x-dealer').value = ''; MF.forEach(function (f) { $(f[0]).value = ''; }); renderExportForm(); });
+  MF.forEach(function (f) { $(f[0]).addEventListener('change', renderExportForm); });
+  // V1.34: อนุมัติ / ไม่อนุมัติ หลายคันในกล่อง ① — ที่ติ๊กเลือก หรือทั้งหมดตามตัวกรอง (ไม่อนุมัติใส่เหตุผลอัตโนมัติ)
+  var uPend = [];
+  function bulkSt(btn, all, st) {
+    var ids = all ? uPend.map(function (b) { return b.id; }) : Object.keys(USEL); if (!ids.length) return;
+    var word = st === 'REJECTED' ? 'ไม่อนุมัติ' : 'อนุมัติ';
+    confirmBtn(btn, 'ยืนยัน' + word + ' ' + ids.length + ' คัน?', function () {
+      $$('#u-bulk button').forEach(function (x) { x.disabled = true; }); busy(btn, true, 'กำลังบันทึก…');
+      var o = { status: st }; if (st === 'REJECTED') o.reason = RJ_DEFAULT;
+      api.setMany(ids, o).then(function (r) {
+        busy(btn, false); S.bookings.forEach(function (b) { if (r.ids.indexOf(b.id) >= 0) { b.status = st; b.rejectReason = st === 'REJECTED' ? RJ_DEFAULT : ''; if (st === 'REJECTED') b.inForm = false; delete USEL[b.id]; } });
+        toast(word + ' ' + r.ids.length + ' คัน' + (st === 'REJECTED' ? ' (เหตุผล: ' + RJ_DEFAULT + ')' : ' → กล่อง ② รอ Export')); renderExportForm();
+      }).catch(function (e) { busy(btn, false); onErr(e); renderExportForm(); });
+    });
+  }
+  $('#u-ok-sel').addEventListener('click', function () { bulkSt(this, false, 'APPROVED'); });
+  $('#u-rj-sel').addEventListener('click', function () { bulkSt(this, false, 'REJECTED'); });
+  $('#u-ok-all').addEventListener('click', function () { bulkSt(this, true, 'APPROVED'); });
+  $('#u-rj-all').addEventListener('click', function () { bulkSt(this, true, 'REJECTED'); });
+  // V1.34: ทุกกล่องในหน้า Export Data ย่อ/ขยายได้ (จำค่าไว้ในเครื่องนี้)
+  (function () {
+    var KEYF = 'hbk_fold', st = {}; try { st = JSON.parse(localStorage.getItem(KEYF) || '{}') || {}; } catch (e) { st = {}; }
+    var save = function () { try { localStorage.setItem(KEYF, JSON.stringify(st)); } catch (e) {} };
+    var boxes = ['u', 'a', 'w', 'h', 'j'].map(function (k) {
+      var c = $('#' + k + '-card'), h = $('#' + k + '-title'), hd = el('div', { class: 'boxh' }), bt = el('button', { type: 'button', class: 'fold', 'aria-controls': k + '-card' });
+      c.classList.add('box'); c.insertBefore(hd, h); hd.appendChild(h); hd.appendChild(bt);
+      var set = function (f) { c.classList.toggle('folded', f); bt.textContent = f ? 'ขยาย ▾' : 'ย่อ ▴'; bt.setAttribute('aria-expanded', String(!f)); bt.title = f ? 'ขยายกล่องนี้' : 'ย่อกล่องนี้'; st[k] = f; };
+      set(!!st[k]); bt.addEventListener('click', function () { set(!c.classList.contains('folded')); save(); });
+      return set;
+    });
+    $('#x-fold').addEventListener('click', function () { boxes.forEach(function (s) { s(true); }); save(); });
+    $('#x-unfold').addEventListener('click', function () { boxes.forEach(function (s) { s(false); }); save(); });
+  })();
 
   // V1.11: ปฏิทินเลือกช่วงวันที่รับจอง — โหมด Accum (วันที่ 1 ของเดือน ถึงวันที่กด) / เลือกช่วงเอง (กดวันเริ่ม แล้วกดวันสิ้นสุด)
   var MTH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
