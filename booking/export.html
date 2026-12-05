@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.28">
+<meta name="app-version" content="V1.29">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -258,8 +258,8 @@ td .acts{flex-wrap:nowrap}
               <div class="acts calf"><button class="btn sm sec" type="button" id="x-cal-mtd">Accum ถึงวันนี้</button><button class="btn sm sec" type="button" id="x-cal-month">ทั้งเดือนที่แสดง</button><button class="btn sm sec" type="button" id="x-cal-clear">ล้างช่วงวันที่</button><button class="btn sm dark" type="button" id="x-cal-ok">เสร็จ</button></div>
             </div>
           </div>
-          <div><label for="x-prov">จังหวัด</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
-          <div class="grow"><label for="x-dealer">Dealer code</label><select id="x-dealer"><option value="">ทุกร้าน</option></select></div>
+          <div><label for="x-prov">PROVINCE</label><select id="x-prov"><option value="">ทุกจังหวัด</option></select></div>
+          <div class="grow"><label for="x-dealer">DEALER CODE</label><select id="x-dealer"><option value="">ทุกร้าน</option></select></div>
           <div style="flex:0 0 auto" class="acts"><button class="btn sec" type="button" id="x-clear">ล้างตัวกรอง</button><button class="btn sec" type="button" id="x-refresh">รีเฟรชข้อมูล</button></div>
         </div>
         <p class="hint" id="x-info"></p>
@@ -883,7 +883,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.28 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.29 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
