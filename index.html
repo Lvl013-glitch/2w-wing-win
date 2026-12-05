@@ -525,7 +525,7 @@ body.fs .fit:not(.m){min-width:0;width:min(100vw,calc(100vh*16/9));width:min(100
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in"><div class="brand"><h1>แคมเปญ 2W Wing Win</h1><small>ผลแคมเปญสำหรับร้านผู้จำหน่าย · ข้อมูล ณ 3 ธ.ค. 2569 เวลา 20:44 น.</small></div><button class="btn inst" type="button" hidden>⤓ ติดตั้งแอป</button></div></div>
+<div class="top"><div class="top-in"><div class="brand"><h1>แคมเปญ 2W Wing Win</h1><small>ผลแคมเปญสำหรับร้านผู้จำหน่าย · ข้อมูล ณ 5 ธ.ค. 2569 เวลา 23:07 น.</small></div><button class="btn inst" type="button" hidden>⤓ ติดตั้งแอป</button></div></div>
 <main>
   <section class="panel login" id="login">
     <div><h2>เข้าดูผลของร้านคุณ</h2><p class="muted small">กรอกรหัสร้านและ PIN ที่ได้รับจากผู้ดูแลแคมเปญ</p></div>
@@ -557,7 +557,7 @@ body.fs .fit:not(.m){min-width:0;width:min(100vw,calc(100vh*16/9));width:min(100
 "use strict";
 const $ = s => document.querySelector(s);
 const SALT = "2w-wing-win", ITER = 600000;
-let data = null, month = "m11";
+let data = null, month = "m12";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3800); }
 function locked() { try { const u = Number(localStorage.getItem("lk") || 0); return u > Date.now() ? u : 0; } catch { return 0; } }
