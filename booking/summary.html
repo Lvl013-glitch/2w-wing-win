@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.20">
+<meta name="app-version" content="V1.21">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -269,7 +269,7 @@ td .acts{flex-wrap:nowrap}
     <div id="x-dealers" hidden>
       <div class="card"><h2>นำเข้า / อัปเดตรายชื่อร้าน</h2>
         <p class="sub">วางจาก Excel ได้เลย บรรทัดละ 1 ร้าน — แบบเต็ม 6 คอลัมน์: <b>BLK · TR · Code · DEALER NAME · DEALER NAME_E · Province</b> หรือแบบย่อ: <b>รหัสร้าน 5 หลัก</b> ตามด้วย <b>ชื่อร้าน</b> — ร้านใหม่ระบบจะสร้าง PIN 6 หลักให้อัตโนมัติ ร้านเดิมจะอัปเดตข้อมูลโดย PIN ไม่เปลี่ยน</p>
-        <textarea id="d-paste" placeholder="04-W&#9;19&#9;25114&#9;ชื่อร้าน&#9;DEALER NAME&#9;จังหวัด"></textarea>
+        <textarea id="d-paste" placeholder="04&#9;19&#9;25114&#9;ชื่อร้าน&#9;DEALER NAME&#9;จังหวัด"></textarea>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="d-import">นำเข้า / อัปเดต</button><button class="btn sec" type="button" id="d-gen">สร้าง PIN ให้ร้านที่ยังไม่มี</button><button class="btn sec" type="button" id="d-copy">คัดลอกรายชื่อ + PIN</button><button class="btn sec" type="button" id="d-xlsx">ดาวน์โหลด (.xlsx)</button></div>
         <p class="hint" id="d-msg"></p></div>
       <div class="card"><div class="tw"><table id="d-table"><thead><tr><th>BLK</th><th>TR</th><th>Code</th><th>DEALER NAME</th><th>DEALER NAME_E</th><th>Province</th><th>PIN</th><th></th></tr></thead><tbody></tbody></table></div></div>
@@ -428,24 +428,28 @@ var FD = (function () {
     grp(4, 5, b0, b1, 'DLR YEAR Target', K.dred);
     grp(6, 13, b0, b0, 'THAI HONDA SALE and QUOTA BALANCE', K.purple);
     grp(6, 7, b1, b1, 'DEALER CODE', K.lpurple); grp(8, 9, b1, b1, 'TR NO.', K.lpurple); grp(10, 11, b1, b1, 'BLOCK NO.', K.lpurple); grp(12, 13, b1, b1, 'ALL THAI', K.lpurple);
-    grp(15, 16, b0, b1, '1st PM Vs DLS', K.orange);
-    grp(17, 19, b0, b1, 'SERVICE INCOMING', K.blue);
+    // V1.21: แทนที่ 1st PM Vs DLS / SERVICE INCOMING ด้วยช่อง "หลังเติม" = (THS + BAL + QTY ที่ขอ) และ % ของเป้า — ปี / เดือนปัจจุบัน
+    grp(15, 19, b0, b1, 'AFTER ALLOCATION (หลังเติม)', K.blue);
     grp(21, 22, b0, b1, 'PART ORDER', K.lgreen);
     var sub = { size: 9.5, bold: true, color: K.white };
     var labels = { 1: 'DLR CODE', 2: 'DEALER NAME', 3: 'QTY.', 4: String(Y), 5: M, 6: String(Y), 7: M, 8: String(Y), 9: M, 10: String(Y), 11: M, 12: String(Y), 13: M,
-      15: String(Y - 2), 16: String(Y - 1), 17: 'Capacity', 18: String(Y - 2), 19: String(Y - 1), 21: String(Y - 2), 22: String(Y - 1) };
-    [[1, 13], [15, 16], [17, 19], [21, 22]].forEach(function (seg) {
+      21: String(Y - 2), 22: String(Y - 1) };
+    [[1, 13], [15, 19, [17]], [21, 22]].forEach(function (seg) {
       d.fill(b2, seg[0], b2, seg[1], K.dark);
-      d.box(b2, seg[0], bEnd, seg[1], { h: DOT, v: THIN, outer: MED });
-      d.box(b2, seg[0], b2, seg[1], { v: WDOT });
+      d.box(b2, seg[0], bEnd, seg[1], seg[2] ? { h: DOT, v: THIN, vAt: seg[2], outer: MED } : { h: DOT, v: THIN, outer: MED });
+      d.box(b2, seg[0], b2, seg[1], seg[2] ? { v: WDOT, vAt: seg[2] } : { v: WDOT });
       for (var cc = seg[0]; cc <= seg[1]; cc++) { d.c(b2, cc).bb = THIN; d.c(bd, cc).bt = THIN; }
     });
     for (c in labels) d.text(b2, +c, b2, +c, labels[c], sub);
+    d.text(b2, 15, b2, 17, String(Y), sub); d.text(b2, 18, b2, 19, M, sub);
+    for (r = bd; r <= bEnd; r++) { d.merge(r, 15, r, 17); d.merge(r, 18, r, 19); }
     dealers.forEach(function (dl, k) {
       var rr = bd + k;
       d.text(rr, 1, rr, 1, dl.code, { size: 11.5 });
       d.text(rr, 2, rr, 2, dl.name || '', { size: 11.5, align: 'left' });
       d.text(rr, 3, rr, 3, dl.qty, { size: 12, bold: true, num: true });
+      if (dl.aftY != null && dl.aftY !== '') d.text(rr, 15, rr, 17, dl.aftY, { size: 11.5, num: typeof dl.aftY === 'number' });
+      if (dl.aftM != null && dl.aftM !== '') d.text(rr, 18, rr, 19, dl.aftM, { size: 11.5, num: typeof dl.aftM === 'number' });
       // V1.20: ช่องร้าน = "THS+BAL (xx% ของเป้า)", ช่อง TR / BLOCK / ALL THAI = xx% ของเป้า
       [[4, 'tgY'], [5, 'tgM'], [6, 'thsY'], [7, 'ths'], [8, 'trThsY'], [9, 'trThs'], [10, 'blkThsY'], [11, 'blkThs'], [12, 'allY'], [13, 'allM']].forEach(function (q) { var v = dl[q[1]]; if (v != null && v !== '') d.text(rr, q[0], rr, q[0], v, { size: q[0] === 6 || q[0] === 7 ? 10.5 : 11.5, num: typeof v === 'number' }); });   // V1.15: จาก Raw data
     });
@@ -871,7 +875,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.20 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.21 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1443,8 +1447,10 @@ var XR = (function () {
       dorder.forEach(function (code) { var rd = S.rawD[code], o = dl[code]; if (!rd) return; var tg = targetOf(S.rawT, rd, meta); o.tgY = tg.y; o.tgM = tg.m;
         // V1.20: ร้าน: ปี = THS ทั้งปี + BAL (% ของเป้าปี), เดือน = THS เดือนนี้ + BAL (% ของเป้าเดือน) — TR / BLOCK / ALL THAI แสดงเฉพาะ % แบบเดียวกันจากยอดรวมของระดับนั้น
         var ty = (S.rawY[code] || {})[ym.y], n;
-        if (ty && ty.DEALER != null && rd.BAL != null) { n = ty.DEALER + rd.BAL; o.thsY = tg.y > 0 ? n + ' (' + pctOf(n, tg.y) + ')' : n; }
-        if (cur && rd.THS != null && rd.BAL != null) { n = rd.THS + rd.BAL; o.ths = tg.m > 0 ? n + ' (' + pctOf(n, tg.m) + ')' : n; }
+        // V1.21: หลังเติม = ยอดเดิม (THS + BAL) + จำนวนคันที่ขอในฟอร์ม (QTY) และ % ของเป้า
+        var q = Number(o.qty) || 0, a;
+        if (ty && ty.DEALER != null && rd.BAL != null) { n = ty.DEALER + rd.BAL; o.thsY = tg.y > 0 ? n + ' (' + pctOf(n, tg.y) + ')' : n; a = n + q; o.aftY = tg.y > 0 ? a + ' (' + pctOf(a, tg.y) + ')' : a; }
+        if (cur && rd.THS != null && rd.BAL != null) { n = rd.THS + rd.BAL; o.ths = tg.m > 0 ? n + ' (' + pctOf(n, tg.m) + ')' : n; a = n + q; o.aftM = tg.m > 0 ? a + ' (' + pctOf(a, tg.m) + ')' : a; }
         [['TR:' + rd.tr, 'trThsY', 'trThs'], ['BLK:' + rd.blk, 'blkThsY', 'blkThs'], ['ALL', 'allY', 'allM']].forEach(function (q) {
           var sm = (S.rawS[q[0]] || {})[ym.y], tt = (S.rawT[q[0]] || {})[ym.y]; if (!sm || !tt || sm.BAL == null) return;
           if (sm.THSY != null) o[q[1]] = pctOf(sm.THSY + sm.BAL, tt.YEAR);
@@ -1565,7 +1571,8 @@ var XR = (function () {
       if (!line.trim()) return;
       var p = line.split('\t').map(function (x) { return x.trim(); }), m;
       // รูปแบบเต็ม 6 คอลัมน์: BLK, TR, Code, ชื่อร้าน, ชื่ออังกฤษ, จังหวัด
-      if (p.length >= 4 && /^\d{5}$/.test(p[2])) { rows.push({ blk: p[0], tr: p[1], code: p[2], name: p[3] || '', nameE: p[4] || '', province: p[5] || '' }); return; }
+      if (p.length >= 4 && /^\d{5}$/.test(p[2])) { rows.push({ blk: p[0].replace(/-[A-Za-z]+$/, ''), tr: p[1], code: p[2], name: p[3] || '',   // V1.21: BLK เอาเฉพาะเลข เช่น 04-W -> 04
+         nameE: p[4] || '', province: p[5] || '' }); return; }
       if (/^(blk|block)$/i.test(p[0])) return;
       m = /^\s*(\d{5})(?:[\t,;| ]+(.*))?$/.exec(line); if (m) rows.push({ code: m[1], name: (m[2] || '').trim() }); else skip++;
     });
