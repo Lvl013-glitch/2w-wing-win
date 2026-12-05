@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.31">
+<meta name="app-version" content="V1.32">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -893,7 +893,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.31 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.32 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1541,10 +1541,13 @@ var XR = (function () {
   }
   function renderExportForm() {
     var xf = $('#x-from').value, xt = $('#x-to').value; $('#x-range-t').textContent = rangeText(xf, xt);
-    var ps = $('#x-prov'), pcur = ps.value, provs = uniq(S.dealers.map(function (x) { return x.province; }));
-    ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัด' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
-    var ds = $('#x-dealer'), dcur = ds.value, dls = S.dealers.filter(function (x) { return !ps.value || x.province === ps.value; }).slice().sort(function (x, y) { return String(x.code).localeCompare(String(y.code)); });
-    ds.textContent = ''; ds.appendChild(el('option', { value: '', text: 'ทุกร้าน (' + dls.length + ')' })); dls.forEach(function (x) { ds.appendChild(el('option', { value: x.code, text: x.code + ' · ' + (x.name || '') })); }); ds.value = dls.some(function (x) { return x.code === dcur; }) ? dcur : '';
+    // V1.32: ตัวเลือก PROVINCE / DEALER CODE แสดงเฉพาะร้านและจังหวัดที่มีการขอ (มียอดจองในระบบ) พร้อมจำนวนคัน
+    var cntBy = {}; S.bookings.forEach(function (b) { cntBy[b.dealerCode] = (cntBy[b.dealerCode] || 0) + 1; });
+    var reqD = S.dealers.filter(function (x) { return cntBy[x.code]; }), pcnt = {}; reqD.forEach(function (x) { if (x.province) pcnt[x.province] = (pcnt[x.province] || 0) + cntBy[x.code]; });
+    var ps = $('#x-prov'), pcur = ps.value, provs = Object.keys(pcnt).sort(function (a, b) { return a.localeCompare(b, 'th'); });
+    ps.textContent = ''; ps.appendChild(el('option', { value: '', text: 'ทุกจังหวัดที่มีการขอ (' + provs.length + ')' })); provs.forEach(function (x) { ps.appendChild(el('option', { value: x, text: x + ' (' + pcnt[x] + ' คัน)' })); }); ps.value = provs.indexOf(pcur) >= 0 ? pcur : '';
+    var ds = $('#x-dealer'), dcur = ds.value, dls = reqD.filter(function (x) { return !ps.value || x.province === ps.value; }).slice().sort(function (x, y) { return String(x.code).localeCompare(String(y.code)); });
+    ds.textContent = ''; ds.appendChild(el('option', { value: '', text: 'ทุกร้านที่มีการขอ (' + dls.length + ')' })); dls.forEach(function (x) { ds.appendChild(el('option', { value: x.code, text: x.code + ' · ' + (x.name || '') + ' (' + cntBy[x.code] + ' คัน)' })); }); ds.value = dls.some(function (x) { return x.code === dcur; }) ? dcur : '';
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.filter(function (b) { return b.status === 'REJECTED'; }).length, nns = all.length - rows.length - nrj;
     $('#x-info').textContent = (!rows.length && all.length ? 'ยังไม่ได้เลือกคันเข้าฟอร์ม — ติ๊กเลือกในตารางรายการรับจองด้านล่าง · ' : '') + (nns ? 'ยังไม่เลือกเข้าฟอร์ม ' + nns + ' คัน · ' : '') + (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE ในฟอร์ม: ' + dmy(ymd(new Date())) + ' · ' + (S.raw ? 'Raw data อัปเดต ' + (S.raw.meta.updatedAt || '-') : 'ยังไม่มี Raw data (ช่อง AVG / STK / BAL / Target ว่าง — อัปโหลดที่เมนู Raw Data)');
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
