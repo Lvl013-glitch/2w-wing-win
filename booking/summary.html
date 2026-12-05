@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.34">
+<meta name="app-version" content="V1.35">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -80,7 +80,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ck{display:flex;align-items:center;gap:8px;white-space:normal;font-weight:400;min-height:44px;margin:0}.ck input{width:20px;height:20px;flex:none}
 #r-table td:nth-child(n+3),#r-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 input.pick{width:20px;height:20px;cursor:pointer;margin:0;accent-color:var(--red)}input.pick:disabled{cursor:not-allowed}td.pk,th.pk{text-align:center;width:44px;padding-left:10px;padding-right:6px}
-#install{margin-left:auto;margin-right:8px}#iosTip{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;background:#18191C;color:#fff;border-radius:12px;padding:14px 44px 14px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}#iosTip button{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+#install{margin-left:auto;margin-right:8px;white-space:nowrap;flex:0 0 auto}#iosTip{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;background:#18191C;color:#fff;border-radius:12px;padding:14px 44px 14px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}#iosTip button{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
 .calw{position:relative}
 .calbtn{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
 .calbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calbtn i{font-style:normal;color:var(--muted)}
@@ -137,6 +137,7 @@ select.stsel{width:auto;min-width:128px;min-height:34px;padding:4px 8px;border-r
 .seg28>div{border-radius:4px;color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;padding-left:8px;min-width:6px;white-space:nowrap}
 .hb{display:grid;grid-template-columns:minmax(96px,42%) 1fr;gap:7px 10px;align-items:center;font-size:13px}
 .hb .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .lb.lk{border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--blue);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(31,95,191,.35);text-underline-offset:3px}.hb .lb.lk:hover{text-decoration-color:currentColor}.dbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;background:var(--blue-bg);border-radius:var(--r);color:#163E7A}.dbar b{flex:1}
 .hb .lb small{color:var(--ink2);margin-right:7px;font-variant-numeric:tabular-nums}
 .hb .trk{display:flex;align-items:center;gap:6px;min-width:0;height:22px;border-left:1px solid var(--axis)}
 .hb .bars{display:flex;gap:2px;height:16px;min-width:3px}
@@ -242,6 +243,7 @@ td .acts{flex-wrap:nowrap}
         <div class="grow"><label for="s-q">ค้นหา</label><input id="s-q" type="search" placeholder="Booking No. / รหัสร้าน / Model / Color"></div>
       </div>
     </div>
+    <div class="dbar" id="s-dbar" hidden><b id="s-dname"></b><button class="btn sec sm" type="button" id="s-alld">← กลับไปดูทุกร้าน</button></div>
     <div class="kpis" id="s-kpis" style="margin-top:14px"></div>
     <div class="dgrid" id="s-charts"></div>
     <div class="card" id="s-card">
@@ -913,7 +915,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.34 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.35 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1101,12 +1103,20 @@ var XR = (function () {
     if (standalone || !btn) return;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
     window.addEventListener('appinstalled', function () { btn.hidden = true; deferred = null; toast('ติดตั้งแอปแล้ว'); });
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios) btn.hidden = false;
+    var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // V1.35: คอมพิวเตอร์ / Tablet — แสดงปุ่มเสมอ ถ้าเบราว์เซอร์ไม่เปิดหน้าติดตั้งเอง จะบอกวิธีตามเบราว์เซอร์ที่ใช้
+    var macSafari = !ios && /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), edge = /Edg\//.test(ua), firefox = /Firefox\//.test(ua), android = /Android/.test(ua);
+    var howTo = ios ? 'iPhone / iPad: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen) → เพิ่ม'
+      : macSafari ? 'Mac (Safari): เมนู ไฟล์ (File) → "เพิ่มไปยัง Dock" (Add to Dock) — หรือเปิดหน้านี้ใน Chrome / Edge แล้วกดติดตั้ง'
+      : firefox ? 'Firefox ติดตั้งเป็นแอปไม่ได้ — เปิดลิงก์นี้ใน Google Chrome หรือ Microsoft Edge แล้วกดปุ่ม "ติดตั้งแอป" อีกครั้ง'
+      : edge ? 'Microsoft Edge: กดไอคอนติดตั้ง (⊞) ท้ายช่อง URL หรือเมนู ⋯ → แอป (Apps) → "ติดตั้งไซต์นี้เป็นแอป"'
+      : android ? 'Android / Tablet: เมนู ⋮ ของ Chrome → "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"'
+      : 'Chrome (Windows / Mac): กดไอคอนติดตั้ง (จอมีลูกศรลง) ท้ายช่อง URL หรือเมนู ⋮ → "บันทึกและแชร์" (Cast, save and share) → "ติดตั้งหน้าเว็บเป็นแอป"';
+    btn.hidden = false;
     btn.addEventListener('click', function () {
-      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; btn.hidden = true; }); return; }
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function (c) { deferred = null; if (c && c.outcome === 'accepted') btn.hidden = true; }); return; }
       if ($('#iosTip')) return;
-      var tip = el('div', { id: 'iosTip', role: 'dialog', 'aria-label': 'วิธีติดตั้งแอป' }, [ios ? 'iPhone / iPad: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม"' : 'กดเมนูของเบราว์เซอร์ (⋮) → "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"', el('button', { type: 'button', 'aria-label': 'ปิด', text: '×', onclick: function () { tip.remove(); } })]);
+      var tip = el('div', { id: 'iosTip', role: 'dialog', 'aria-label': 'วิธีติดตั้งแอป' }, [howTo, el('button', { type: 'button', 'aria-label': 'ปิด', text: '×', onclick: function () { tip.remove(); } })]);
       document.body.appendChild(tip);
     });
   })();
@@ -1289,11 +1299,13 @@ var XR = (function () {
     return out;
   }
   // แท่งแนวนอน: rows [{label, code, parts:{cash,ok,wait}}] (stack) หรือ [{label, value}] (สีเดียว)
-  function hBars(rows, stacked) {
+  function hBars(rows, stacked, onPick) {   // V1.35: onPick(code) = กดชื่อร้านเพื่อเปิด Dashboard ของร้านนั้น
     if (!rows.length) return [noData()];
     var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1, box = el('div', { class: 'hb' + (stacked ? ' wl' : '') });
     rows.forEach(function (r) {
-      box.appendChild(el('div', { class: 'lb', title: r.label }, [r.code ? el('small', { text: r.code }) : null, r.label]));
+      var lb = el('div', { class: 'lb', title: r.label }, [r.code ? el('small', { text: r.code }) : null, r.label]);
+      if (onPick && r.code) { lb = el('button', { type: 'button', class: 'lb lk', title: 'ดู Dashboard ร้าน ' + r.code + ' ' + (r.label || ''), onclick: function () { onPick(r.code); } }, [el('small', { text: r.code }), r.label]); }
+      box.appendChild(lb);
       var bars = el('div', { class: 'bars', style: 'flex:0 0 ' + (r.value / max * 86).toFixed(2) + '%' });
       if (stacked) SERIES.forEach(function (s) { var v = r.parts[s[0]]; if (v) bars.appendChild(el('span', { style: 'flex:' + v + ' 1 0;background:' + COL[s[0]] })); });
       else if (r.value) bars.appendChild(el('span', { style: 'flex:1;background:' + COL.cash }));
@@ -1450,7 +1462,7 @@ var XR = (function () {
       var rowsD = scope.map(function (d) { var r = byD[d.code] || { value: 0, parts: { cash: 0, ok: 0, wait: 0 } }; return { code: d.code, label: d.name || '', value: r.value, parts: r.parts }; });
       Object.keys(byD).forEach(function (code) { if (!scope.some(function (d) { return d.code === code; })) rowsD.push({ code: code, label: byD[code].label || '', value: byD[code].value, parts: byD[code].parts }); });
       rowsD.sort(function (a, b) { return b.value - a.value || a.code.localeCompare(b.code); });
-      g.appendChild(card('ยอดจองตามร้านผู้จำหน่าย', 'จำนวนคันต่อร้าน เรียงมากไปน้อย — ร้านที่เป็น 0 คือยังไม่ส่งยอดจอง', hBars(rowsD, true).concat([legend()]), 'tall'));
+      g.appendChild(card('ยอดจองตามร้านผู้จำหน่าย', 'จำนวนคันต่อร้าน เรียงมากไปน้อย — ร้านที่เป็น 0 คือยังไม่ส่งยอดจอง · กดชื่อร้านเพื่อดู Dashboard ของร้านนั้น', hBars(rowsD, true, openDealerDash).concat([legend()]), 'tall'));
       var byP = countBy(list, function (b) { return dealerInfo(b.dealerCode).province || 'ไม่ระบุจังหวัด'; });
       uniq(scope.map(function (d) { return d.province; })).forEach(function (p) { if (!byP.some(function (r) { return r.key === p; })) byP.push({ key: p, label: p, value: 0, parts: { cash: 0, ok: 0, wait: 0 } }); });
       g.appendChild(card('ยอดจองตามจังหวัด', 'จำนวนคัน', hBars(byP, false)));
@@ -1471,12 +1483,20 @@ var XR = (function () {
     var shown = rest.slice(0, tlimit), can = shown.filter(function (b) { return b.status !== 'REJECTED'; }), allBox = null;
     if (admin && can.length) { allBox = el('input', { type: 'checkbox', class: 'pick', id: 's-pickall', 'aria-label': 'เลือกทุกคันที่แสดง (' + can.length + ' คัน) เข้า Allocation form', title: 'เลือกทุกคันที่แสดง' }); allBox.addEventListener('change', function () { if (allBox.checked) setPick(can.map(function (b) { return b.id; }), true); }); }
     fillTable('#s-table', shown, S.bookings.length ? (admin && picked.length && list.length ? 'ทุกคันตามตัวกรองถูกเลือกเข้า Allocation form แล้ว (ดูที่หน้า Export Data)' : 'ไม่พบรายการตามเงื่อนไข') : 'ยังไม่มีข้อมูลยอดจอง', allBox);
+    var dsel0 = admin ? $('#s-dealer').value : ''; $('#s-dbar').hidden = !dsel0; if (dsel0) { var di0 = dealerInfo(dsel0); $('#s-dname').textContent = 'Dashboard ร้าน ' + dsel0 + (di0.name ? ' · ' + di0.name : '') + (di0.province ? ' · ' + di0.province : ''); }
     $('#s-card').hidden = admin;   // V1.28: ผู้จัดไม่มีตารางรายคันในหน้า Dashboard แล้ว (ซ้ำกับหน้า Export Data)
     if (admin) $('#s-ttl').textContent = 'รายละเอียดรายคัน — ติ๊กช่องหน้ารายการเพื่อเลือกเข้า Allocation form (คันที่เลือกจะย้ายไปอยู่ในหน้า Export Data)';
     $('#s-go').hidden = !(admin && picked.length); $('#s-go').textContent = 'ดูคันที่เลือกแล้ว ' + picked.length + ' คัน ที่หน้า Export Data';
     $('#s-count').textContent = 'แสดง ' + Math.min(tlimit, rest.length) + ' จาก ' + rest.length + ' คันตามตัวกรอง (ทั้งหมด ' + S.bookings.length + ' คัน' + (picked.length ? ' · เลือกเข้า Allocation form แล้ว ' + picked.length + ' คัน' : '') + ')';
     $('#s-more').hidden = rest.length <= tlimit;
   }
+  // V1.35: กดชื่อร้านในกราฟ -> Dashboard ของร้านนั้น (ตั้งตัวกรองร้าน) · ปุ่มกลับไปดูทุกร้าน
+  function openDealerDash(code) {
+    var s = $('#s-dealer'); if (![].some.call(s.options, function (o) { return o.value === code; })) $('#s-prov').value = '';
+    renderSummary(); $('#s-dealer').value = code; tlimit = 50; renderSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' }); var d = dealerInfo(code); toast('Dashboard ร้าน ' + code + (d.name ? ' ' + d.name : ''));
+  }
+  $('#s-alld').addEventListener('click', function () { $('#s-dealer').value = ''; tlimit = 50; renderSummary(); });
   ['#s-q', '#s-pay', '#s-prov', '#s-dealer', '#s-status'].forEach(function (s) { $(s).addEventListener('input', function () { tlimit = 50; if (S.view === 'summary') renderSummary(); }); });
   $('#s-more').addEventListener('click', function () { tlimit += 100; renderSummary(); });
   // V1.33: ล้างการเลือกในกล่อง ② (ตามตัวกรอง)
