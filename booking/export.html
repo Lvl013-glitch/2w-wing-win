@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.29">
+<meta name="app-version" content="V1.30">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
@@ -246,7 +246,7 @@ td .acts{flex-wrap:nowrap}
     <div id="x-form">
       <div class="card">
         <div class="bar">
-          <div class="grow calw"><label for="x-range">DATE (วันที่ในฟอร์ม)</label>
+          <div class="grow calw" hidden><!-- V1.30: ตัด DATE ออกจากตัวกรอง (วันที่บนฟอร์ม = วันนี้) --><label for="x-range">DATE (วันที่ในฟอร์ม)</label>
             <button type="button" class="calbtn" id="x-range" aria-haspopup="dialog" aria-expanded="false"><span id="x-range-t"></span><i aria-hidden="true">▾</i></button>
             <input id="x-from" type="hidden"><input id="x-to" type="hidden">
             <div class="cal" id="x-cal" role="dialog" aria-label="เลือก DATE ของฟอร์ม" hidden>
@@ -883,7 +883,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.29 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.30 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1520,7 +1520,7 @@ var XR = (function () {
     var ds = $('#x-dealer'), dcur = ds.value, dls = S.dealers.filter(function (x) { return !ps.value || x.province === ps.value; }).slice().sort(function (x, y) { return String(x.code).localeCompare(String(y.code)); });
     ds.textContent = ''; ds.appendChild(el('option', { value: '', text: 'ทุกร้าน (' + dls.length + ')' })); dls.forEach(function (x) { ds.appendChild(el('option', { value: x.code, text: x.code + ' · ' + (x.name || '') })); }); ds.value = dls.some(function (x) { return x.code === dcur; }) ? dcur : '';
     var all = exportRows(), rows = formRows(all), data = exportData(rows), nrj = all.filter(function (b) { return b.status === 'REJECTED'; }).length, nns = all.length - rows.length - nrj;
-    $('#x-info').textContent = (!rows.length && all.length ? 'ยังไม่ได้เลือกคันเข้าฟอร์ม — ติ๊กเลือกในตารางรายการรับจองด้านล่าง · ' : '') + (nns ? 'ยังไม่เลือกเข้าฟอร์ม ' + nns + ' คัน · ' : '') + (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE: ' + rangeText(xf, xt) + ' · ' + (S.raw ? 'Raw data อัปเดต ' + (S.raw.meta.updatedAt || '-') : 'ยังไม่มี Raw data (ช่อง AVG / STK / BAL / Target ว่าง — อัปโหลดที่เมนู Raw Data)');
+    $('#x-info').textContent = (!rows.length && all.length ? 'ยังไม่ได้เลือกคันเข้าฟอร์ม — ติ๊กเลือกในตารางรายการรับจองด้านล่าง · ' : '') + (nns ? 'ยังไม่เลือกเข้าฟอร์ม ' + nns + ' คัน · ' : '') + (nrj ? 'ไม่อนุมัติ ' + nrj + ' คัน ไม่ขึ้นในฟอร์ม (ยังอยู่ในชีต DATA รายคัน) · ' : '') + 'ในฟอร์ม ' + rows.length + ' คัน · ' + data.groups.length + ' รายการ (ร้าน/รุ่น/สี) · ' + data.dealers.length + ' ร้าน — DATE ในฟอร์ม: ' + dmy(ymd(new Date())) + ' · ' + (S.raw ? 'Raw data อัปเดต ' + (S.raw.meta.updatedAt || '-') : 'ยังไม่มี Raw data (ช่อง AVG / STK / BAL / Target ว่าง — อัปโหลดที่เมนู Raw Data)');
     var pv = $('#x-preview'); pv.textContent = ''; pv.appendChild(FD.render(buildDoc(rows), Math.min(2, window.devicePixelRatio || 1.5)));
     // V1.26: รายการรับจองตามตัวกรอง (คันที่ยังไม่ได้เลือก) — ติ๊กเพื่อเลือกเข้า Allocation form ได้จากหน้านี้เลย
     var KU = tableKit(true, renderExportForm), un = all.filter(function (b) { return !KU.isPicked(b) && b.status !== 'REJECTED'; }).sort(function (x, y) { return String(y.createdAt || '').localeCompare(String(x.createdAt || '')) || String(y.bookingNo || '').localeCompare(String(x.bookingNo || '')); });
