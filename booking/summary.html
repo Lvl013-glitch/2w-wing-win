@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.21">
+<meta name="app-version" content="V1.22">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -415,14 +415,11 @@ var FD = (function () {
     approval(rh, 'AREA ADVISOR'); approval(rh + 7, 'MCS MANAGER'); approval(rh + 14, 'MCS GENERAL MANAGER');
 
     /* --- section 2: SPN CHECKING only (V1.6: slicers, Service KPI INDEX box and TIER table removed on request) --- */
+    /* --- bottom table (V1.22: ตัดกล่อง PART ORDER ออก และขยับตารางล่างขึ้นมาต่อจากตารางบน — SPN CHECKING อยู่ด้านขวาในแถวเดียวกัน) --- */
     d.addRow(14);
-    var s = d.addRows(6, 21);
-    approval(s, 'SPN CHECKING');
-
-    /* --- bottom table --- */
-    d.addRow(10);
     var b0 = d.addRows(3, 22), b1 = b0 + 1, b2 = b0 + 2;
     var Mn = Math.max(5, dealers.length), bd = d.addRows(Mn, 25), bEnd = bd + Mn - 1;
+    approval(b0, 'SPN CHECKING');
     var GH = { size: 9.5, bold: true, color: K.white };
     function grp(c1, c2, r1, r2, title, color, o) { d.fill(r1, c1, r2, c2, color); d.text(r1, c1, r2, c2, title, o || GH); d.box(r1, c1, r2, c2, { outer: THIN }); }
     grp(4, 5, b0, b1, 'DLR YEAR Target', K.dred);
@@ -430,11 +427,10 @@ var FD = (function () {
     grp(6, 7, b1, b1, 'DEALER CODE', K.lpurple); grp(8, 9, b1, b1, 'TR NO.', K.lpurple); grp(10, 11, b1, b1, 'BLOCK NO.', K.lpurple); grp(12, 13, b1, b1, 'ALL THAI', K.lpurple);
     // V1.21: แทนที่ 1st PM Vs DLS / SERVICE INCOMING ด้วยช่อง "หลังเติม" = (THS + BAL + QTY ที่ขอ) และ % ของเป้า — ปี / เดือนปัจจุบัน
     grp(15, 19, b0, b1, 'AFTER ALLOCATION (หลังเติม)', K.blue);
-    grp(21, 22, b0, b1, 'PART ORDER', K.lgreen);
     var sub = { size: 9.5, bold: true, color: K.white };
     var labels = { 1: 'DLR CODE', 2: 'DEALER NAME', 3: 'QTY.', 4: String(Y), 5: M, 6: String(Y), 7: M, 8: String(Y), 9: M, 10: String(Y), 11: M, 12: String(Y), 13: M,
-      21: String(Y - 2), 22: String(Y - 1) };
-    [[1, 13], [15, 19, [17]], [21, 22]].forEach(function (seg) {
+ };
+    [[1, 13], [15, 19, [17]]].forEach(function (seg) {
       d.fill(b2, seg[0], b2, seg[1], K.dark);
       d.box(b2, seg[0], bEnd, seg[1], seg[2] ? { h: DOT, v: THIN, vAt: seg[2], outer: MED } : { h: DOT, v: THIN, outer: MED });
       d.box(b2, seg[0], b2, seg[1], seg[2] ? { v: WDOT, vAt: seg[2] } : { v: WDOT });
@@ -875,7 +871,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.21 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.22 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
