@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:10:18.240Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:16:14.859Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -332,6 +332,8 @@ details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary h2{margin:0}
 details.fold[open]>summary{margin-bottom:12px}
+details.fold.stack>summary{align-self:stretch}
+details.fold.stack[open]>summary{margin-bottom:2px}
 details.fold .fold-sum{color:var(--ink-2);font-size:13.5px;font-variant-numeric:tabular-nums}
 details.fold[open] .fold-sum{display:none}
 details.fold .fold-btn{margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--ink);background:var(--surface);white-space:nowrap}
@@ -830,12 +832,12 @@ function skeleton() {
     </div>`;
   else if (S.view === "history") v.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px">
-      <section class="panel stack">
-        <h2>บันทึกข้อมูลแต่ละครั้ง</h2>
+      <details class="panel stack fold" data-fold="hist"${foldOpen("hist")}>
+        <summary><h2>บันทึกข้อมูลแต่ละครั้ง</h2><span class="fold-sum">${nf((S.snaps || []).length)} ครั้ง · ล่าสุด ${esc(dataStamp())}</span><span class="fold-btn"></span></summary>
         <p class="small muted">ระบบเก็บสำเนาข้อมูลทุกร้านไว้ให้เองทุกครั้งที่นำเข้าไฟล์หรืออัปเดตชุดข้อมูล และกดบันทึกเองได้ทุกเมื่อ เช่น หลังแก้ไขรายร้าน</p>
         <form id="h-form" class="rowx" style="width:100%"><label class="grow" style="flex:1 1 260px">หมายเหตุของการบันทึกครั้งนี้<input type="text" id="h-note" maxlength="100" placeholder="เช่น หลังอัปเดตกิจกรรมสัปดาห์ที่ 4" style="width:100%"></label><button class="btn primary" type="submit" style="align-self:end">บันทึกข้อมูลตอนนี้</button><span class="small muted" id="h-prog" style="align-self:end"></span></form>
         <div class="scroll" style="width:100%"><table style="min-width:900px"><thead><tr><th>วันที่บันทึก</th><th>หมายเหตุ</th><th>ที่มา</th><th class="n">Dealer Code</th><th class="n">เป้าจดทะเบียน</th><th class="n">ยอดจดทะเบียน</th><th class="n">ขาย พ.ย.</th><th class="n">กิจกรรมที่ทำ</th><th></th></tr></thead><tbody id="h-list" style="cursor:default"></tbody></table></div>
-      </section>
+      </details>
       <section class="panel">
         <h2>เปรียบเทียบข้อมูล 2 วันที่</h2>
         <div class="bar">
