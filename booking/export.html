@@ -2,9 +2,17 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.30">
+<meta name="app-version" content="V1.31">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<meta name="theme-color" content="#18191C">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/admin-180.png">
+<link rel="apple-touch-icon" href="icons/admin-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ยอดจอง ผู้จัด">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — Export Data</title>
 <style>
 @font-face{font-family:"AP Honda Loop";src:url("../fonts/aphl-400.woff") format("woff");font-weight:100 549;font-style:normal;font-display:swap}
@@ -72,6 +80,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ck{display:flex;align-items:center;gap:8px;white-space:normal;font-weight:400;min-height:44px;margin:0}.ck input{width:20px;height:20px;flex:none}
 #r-table td:nth-child(n+3),#r-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 input.pick{width:20px;height:20px;cursor:pointer;margin:0;accent-color:var(--red)}input.pick:disabled{cursor:not-allowed}td.pk,th.pk{text-align:center;width:44px;padding-left:10px;padding-right:6px}
+#install{margin-left:auto;margin-right:8px}#iosTip{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;background:#18191C;color:#fff;border-radius:12px;padding:14px 44px 14px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}#iosTip button{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
 .calw{position:relative}
 .calbtn{width:100%;border:1px solid #C9CDD3;border-radius:9px;padding:10px 12px;background:#fff;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
 .calbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calbtn i{font-style:normal;color:var(--muted)}
@@ -165,6 +174,7 @@ td .acts{flex-wrap:nowrap}
 <body data-page="export">
 <header class="top">
   <div class="brand"><i>2W</i><div><b>ระบบรับข้อมูลยอดจอง</b><small>รถจักรยานยนต์ฮอนด้า · Booking Report</small></div></div>
+  <button class="btn sec sm" id="install" type="button" hidden>ติดตั้งแอป</button>
   <div class="chip" id="chip" hidden><span id="who"></span><button class="btn sec sm" id="logout" type="button">ออกจากระบบ</button></div>
 </header>
 <div class="demo" id="demo" hidden>โหมดทดลอง — ข้อมูลเก็บเฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมฐานข้อมูลกลาง (ข้อมูลร้าน/Model ที่เห็นเป็นข้อมูลตัวอย่าง)</div>
@@ -883,7 +893,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.30 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.31 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1062,6 +1072,22 @@ var XR = (function () {
   // V1.16: AVG = ยอดรวมชีต DLS AVG (ย้อนหลัง 3 เดือน ไม่นับเดือนปัจจุบัน) ÷ 3 — ชีต DLS AVG ไม่รวมเดือนปัจจุบันอยู่แล้ว จึงไม่หักยอดเดือนนี้
   // V1.17: ปัดขึ้นเป็นจำนวนเต็ม
   function rawAvgOf(total, meta) { var v = Number(total || 0) / (Number(meta.avgDiv) || 3); return v > 0 ? Math.ceil(v - 1e-9) : 0; }
+  // V1.31: ลงเป็นแอป (PWA) — service worker + ปุ่ม "ติดตั้งแอป" (Android/Chrome/Edge) และคำแนะนำสำหรับ iPhone
+  (function pwa() {
+    try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+    var btn = $('#install'), deferred = null, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (standalone || !btn) return;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; deferred = null; toast('ติดตั้งแอปแล้ว'); });
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) btn.hidden = false;
+    btn.addEventListener('click', function () {
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; btn.hidden = true; }); return; }
+      if ($('#iosTip')) return;
+      var tip = el('div', { id: 'iosTip', role: 'dialog', 'aria-label': 'วิธีติดตั้งแอป' }, [ios ? 'iPhone / iPad: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม"' : 'กดเมนูของเบราว์เซอร์ (⋮) → "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"', el('button', { type: 'button', 'aria-label': 'ปิด', text: '×', onclick: function () { tip.remove(); } })]);
+      document.body.appendChild(tip);
+    });
+  })();
   function home() { return isAdmin() ? 'export' : (PAGE === 'entry' ? 'form' : 'summary'); }
   function loadData() {
     return Promise.all([api.listBookings(), api.getModels(), isAdmin() ? api.listDealers() : Promise.resolve(null), isAdmin() ? api.getRaw().catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) { S.bookings = r[0] || []; S.models = r[1] || []; if (r[2]) S.dealers = r[2]; if (isAdmin()) setRaw(r[3]); S.loadedAt = new Date(); });
