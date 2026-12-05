@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.22">
+<meta name="app-version" content="V1.23">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ยอดจองรถจักรยานยนต์ฮอนด้า — สรุปรายคัน</title>
@@ -450,13 +450,7 @@ var FD = (function () {
       [[4, 'tgY'], [5, 'tgM'], [6, 'thsY'], [7, 'ths'], [8, 'trThsY'], [9, 'trThs'], [10, 'blkThsY'], [11, 'blkThs'], [12, 'allY'], [13, 'allM']].forEach(function (q) { var v = dl[q[1]]; if (v != null && v !== '') d.text(rr, q[0], rr, q[0], v, { size: q[0] === 6 || q[0] === 7 ? 10.5 : 11.5, num: typeof v === 'number' }); });   // V1.15: จาก Raw data
     });
 
-    /* --- remark boxes --- */
-    var rl = d.addRow(20);
-    d.text(rl, 1, rl, 3, 'Remark Kadai and Action', { size: 10, color: K.red, align: 'left', pad: 3 });
-    var rb = d.addRows(4, 21);
-    d.box(rb, 1, rb + 3, 3, { outer: MED, h: DOT, v: THIN, vAt: [1] });
-    d.box(rb, 5, rb + 3, 22, { outer: MED, h: DOT });
-    for (r = rb; r <= rb + 3; r++) { d.merge(r, 2, r, 3); d.merge(r, 5, r, 22); }
+    /* V1.23: ตัดส่วน Remark Kadai and Action ออกตามคำขอ */
     d.addRow(6);
     return d;
   }
@@ -871,7 +865,7 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.22 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.23 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
