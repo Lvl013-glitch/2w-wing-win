@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:24:17.377Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"5 ธ.ค. 2569 เวลา 23:07 น.","built":"2026-12-05T16:39:00.152Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -627,6 +627,9 @@ const geo = (d, main, codes) => `<td class="num">${esc(blk(d.zone))}</td><td cla
 const cmpGeo = (a, b) => (parseFloat(blk(a.zone)) || 0) - (parseFloat(blk(b.zone)) || 0) || (parseFloat(a.tr) || 0) - (parseFloat(b.tr) || 0) || String(a.province).localeCompare(String(b.province), "th")
   || (a.subs ? a.code : ownerOf(a)).localeCompare(b.subs ? b.code : ownerOf(b)) || a.code.localeCompare(b.code);
 const clipT = d => d.clipTgt || S.cfg.clipTarget * (d.n || 1);
+/* TikTok clip target is split 50% Nov / 50% Dec, per Dealer Code (Nov rounded up), Owner = sum of its codes */
+const clipSplit = d => { const parts = d.subs && d.subs.length ? d.subs : [d], nov = parts.reduce((a, x) => a + Math.ceil(clipT(x) * 50 / 100 - 1e-9), 0), tot = clipT(d); return { nov, dec: Math.max(0, tot - nov), tot }; };
+const clipNote = d => { const c = clipSplit(d); return `เป้า Nov'26 ${nf(c.nov)} · Dec'26 ${nf(c.dec)} · รวม ${nf(c.tot)}`; };
 const ownerOf = d => d.mainCode && /^\d{5}$/.test(d.mainCode) ? d.mainCode : d.code;
 function owners() {
   const m = new Map();
@@ -1006,8 +1009,8 @@ function renderDash() {
     <div class="tile"><span>เวลาที่เหลือ</span><b>${esc(tl.n)}</b><em>${esc(tl.label)}</em></div>`;
   const tot = k => all.reduce((a, x) => a + (x.d[k] || 0), 0), clipSum = all.reduce((a, x) => a + clipT(x.d), 0);
   $("#totals").innerHTML = [["จดทะเบียนเทียบรับรถ ≥ 95%", tot("regTarget"), tot("registered"), "คัน"], ["จดทะเบียน Scoopy + Lead125", tot("modelTarget"), tot("modelReg"), "คัน"],
-    ["กิจกรรมช่วงแคมเปญ", tot("actTarget"), tot("actDone"), "ครั้ง"], ["คลิปประกวด TikTok", clipSum, tot("clips"), "คลิป"]].map(([name, t, r, u], i) => { const p = t ? r / t * 100 : 0;
-    return `<tr><td>${i + 1}. ${esc(name)}</td><td class="n">${nf(t)} ${u}</td><td class="n">${nf(r)} ${u}</td><td class="n ${dcl(r - t)}">${sgn(r - t)}</td><td class="n"><b>${p.toFixed(1)}%</b></td>
+    ["กิจกรรมช่วงแคมเปญ", tot("actTarget"), tot("actDone"), "ครั้ง"], ["คลิปประกวด TikTok", clipSum, tot("clips"), "คลิป", (() => { const nv = all.reduce((a, x) => a + clipSplit(x.d).nov, 0); return `เป้า Nov'26 ${nf(nv)} · Dec'26 ${nf(clipSum - nv)} คลิป (เดือนละ 50%)`; })()]].map(([name, t, r, u, note], i) => { const p = t ? r / t * 100 : 0;
+    return `<tr><td>${i + 1}. ${esc(name)}${note ? `<span class="sub">${esc(note)}</span>` : ""}</td><td class="n">${nf(t)} ${u}</td><td class="n">${nf(r)} ${u}</td><td class="n ${dcl(r - t)}">${sgn(r - t)}</td><td class="n"><b>${p.toFixed(1)}%</b></td>
       <td><div class="meter" title="${nf(r)} จาก ${nf(t)} ${u}"><i style="width:${Math.min(100, p).toFixed(1)}%"></i></div></td></tr>`; }).join("")
     + `<tr><td>งบสนับสนุนกิจกรรม</td><td class="n">${nf(tot("support"))} บาท</td><td class="n">${nf(tot("supportUsed"))} บาท</td><td class="n ${dcl(tot("supportUsed") - tot("support"))}">${sgn(tot("supportUsed") - tot("support"))}</td><td class="n"><b>${(tot("support") ? tot("supportUsed") / tot("support") * 100 : 0).toFixed(1)}%</b></td>
       <td><div class="meter"><i style="width:${Math.min(100, tot("support") ? tot("supportUsed") / tot("support") * 100 : 0).toFixed(1)}%"></i></div></td></tr>`
@@ -1051,7 +1054,7 @@ function condRows(d, s) {
     { ...COND[0], r: s.c1, big: nf(d.registered) + " คัน", tgt: "เป้า " + nf(d.regTarget) + " คัน", sub: `คิดเป็น ${s.rate.toFixed(1)}% ของเป้า · เป้าคือ 95% ของยอดรับรถ`, todo: d.regTarget ? `ต้องจดทะเบียนเพิ่มอีก ${nf(s.c1.gap)} คัน` : "ยังไม่มีเป้าจดทะเบียนในระบบ" },
     { ...COND[1], r: s.c2, big: nf(s.model) + " คัน", tgt: "เป้า " + nf(d.modelTarget) + " คัน", sub: "ยอดจดทะเบียน Scoopy และ Lead125 รวมกัน", todo: `ต้องจด Scoopy หรือ Lead125 เพิ่มอีก ${nf(s.c2.gap)} คัน` },
     { ...COND[2], r: s.c3, big: nf(d.actDone) + " ครั้ง", tgt: "เป้า " + nf(d.actTarget) + " ครั้ง", sub: (d.actApproved || d.actPending || d.actRejected ? `อนุมัติ ${nf(d.actApproved)} · รอตรวจสอบ ${nf(d.actPending)} · ไม่อนุมัติ ${nf(d.actRejected)} (ไม่นับ)` : "กิจกรรมที่จัดในช่วงแคมเปญ") + (d.support ? ` · งบสนับสนุน ${nf(d.support)} บาท เบิกแล้ว ${nf(d.supportUsed)} บาท` : ""), todo: `ต้องจัดกิจกรรมเพิ่มอีก ${nf(s.c3.gap)} ครั้ง` },
-    { ...COND[3], r: s.c4, big: nf(d.clips) + " คลิป", tgt: "เป้า " + nf(clipT(d)) + " คลิป", sub: "คลิปที่ส่งเข้าประกวดแล้ว", todo: `ต้องส่งคลิปเพิ่มอีก ${nf(s.c4.gap)} คลิป` },
+    { ...COND[3], r: s.c4, big: nf(d.clips) + " คลิป", tgt: "เป้ารวม " + nf(clipT(d)) + " คลิป", sub: clipNote(d), todo: `ต้องส่งคลิปเพิ่มอีก ${nf(s.c4.gap)} คลิป` },
   ];
 }
 function message(d, s) {
