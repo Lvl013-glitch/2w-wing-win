@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.38">
+<meta name="app-version" content="V1.39">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -237,6 +237,12 @@ tbody tr:hover{background:#FFF7F7}
 .hocard{border-color:#F2C8CC}.hocard h2{color:#8A0009}
 .days{font-weight:700;border-radius:999px;padding:3px 10px;font-size:12.5px;background:#E7EFFB;color:#1F5FBF}.days.warm{background:#FFF3D9;color:#9A5B00}.days.hot{background:#FDE7E9;color:#B0000C}
 .gwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:auto}.gwrap canvas{display:block;width:100%;height:auto;border-radius:8px}
+
+/* V2.0 รายงานค้างรอจัดส่ง / ตรวจ Model Master */
+.odcard{border-color:#F5D9A8}.odcard h2{color:#9A5B00}.odcard.ok{border-color:var(--line)}.odcard.ok h2{color:#18794E}
+.why{font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 10px;background:#EEF0F3;color:#4A4F59;white-space:nowrap}.why.bad{background:#FDE7E9;color:#B0000C}.why.mid{background:#FFF3D9;color:#9A5B00}
+.mcgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mcgrid h3{font-size:14.5px;margin:0 0 8px}.mcgrid .tw{max-height:320px;overflow:auto}
+@media(max-width:800px){.mcgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="entry">
@@ -377,6 +383,12 @@ tbody tr:hover{background:#FFF7F7}
         <div class="tw"><table id="a-table"><thead></thead><tbody></tbody></table></div>
         <div class="acts" style="margin-top:8px"><button class="btn sec" type="button" id="a-clear">ล้างการเลือก</button></div>
       </div>
+      <div class="card odcard" id="o-card"><!-- V2.0: รายงานคันค้างรอจัดส่ง -->
+        <h2 id="o-title">⚠️ คันค้างรอจัดส่ง</h2>
+        <div class="acts" style="align-items:center;margin:4px 0 10px"><label for="o-days" style="margin:0">ค้างเกิน</label><input id="o-days" type="number" min="1" max="90" value="7" style="width:90px;min-height:38px"><span class="hint" style="margin:0">วัน (นับจากวันที่ Export เข้า "รอจัดส่ง")</span></div>
+        <p class="sub" id="o-sub">ตรวจว่าทำไมยังไม่เปลี่ยนเป็น "จัดส่งแล้ว" — ดูคอลัมน์ "สาเหตุที่น่าจะเป็น"</p>
+        <div class="tw"><table id="o-table"><thead></thead><tbody></tbody></table></div>
+      </div>
       <div class="card" id="w-card">
         <h2 id="w-title">③ รอจัดส่ง</h2>
         <p class="sub">คันที่ Export แล้ว · เมื่ออัปโหลด Raw data ไฟล์ใหม่ที่เมนู Raw Data ระบบเทียบ THS กับไฟล์ก่อนหน้า ถ้าเพิ่มขึ้นจะเปลี่ยนเป็น "จัดส่งแล้ว" ให้อัตโนมัติ (เรียงวันนัดรับรถเร็วสุดก่อน)</p>
@@ -408,6 +420,15 @@ tbody tr:hover{background:#FFF7F7}
         <textarea id="m-paste" placeholder="Model name&#9;Model code&#9;Model type&#9;Color code"></textarea>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="m-save">บันทึกแทนที่ทั้งหมด</button><button class="btn sec" type="button" id="m-load">ดึงรายการปัจจุบันมาแก้ไข</button></div>
         <p class="hint" id="m-msg"></p></div>
+      <div class="card" id="m-check"><!-- V2.0: ตรวจ Model Master กับ Raw data -->
+        <h2>ตรวจ Model Master กับไฟล์ Raw data</h2>
+        <p class="sub" id="mc-sub">ยอดจองจะเปลี่ยนเป็น "จัดส่งแล้ว" อัตโนมัติได้ก็ต่อเมื่อ Model code · Model type · Color code ตรงกับไฟล์ Raw ทุกตัวอักษร</p>
+        <div class="mcgrid">
+          <div><h3 id="mc-a-t">ใน Master แต่ไม่มีในไฟล์ Raw</h3><div class="tw"><table id="mc-a"><thead><tr><th>Model name</th><th>Model code</th><th>Model type</th><th>Color code</th></tr></thead><tbody></tbody></table></div></div>
+          <div><h3 id="mc-b-t">ในไฟล์ Raw แต่ไม่มีใน Master</h3><div class="tw"><table id="mc-b"><thead><tr><th>Model code</th><th>Model type</th><th>Color code</th><th>THS / BAL / STK</th></tr></thead><tbody></tbody></table></div>
+            <div class="acts" style="margin-top:8px"><button class="btn sm" type="button" id="mc-add" disabled>เพิ่มเข้า Master</button></div></div>
+        </div>
+      </div>
       <div class="card"><div class="tw"><table id="m-table"><thead><tr><th>Model name</th><th>Model code</th><th>Model type</th><th>Color code</th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div id="x-guide" hidden><!-- V1.38: คู่มือดีลเลอร์ 16:9 -->
@@ -1004,113 +1025,137 @@ var XR = (function () {
   return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
-/* ===== V1.38: คู่มือการใช้งานสำหรับดีลเลอร์ — รูป 16:9 (1920×1080) 1 หน้า พร้อมช่อง Dealer Code / Dealer name / PIN ===== */
+/* ===== V1.39: คู่มือดีลเลอร์ แบบ Visual — รูป 16:9 (1920×1080) เน้นไอคอน ตัวอักษรน้อย คำสำคัญไฮไลต์ ลำดับชัด ===== */
 (function () {
   var W = 1920, H = 1080, F = "'AP Honda Loop','Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif";
-  var RED = '#D2000F', INK = '#18191C', MUTED = '#646A76', LINE = '#E6E8EE', BG = '#F4F5F8';
-  var ST = [['ยังไม่ระบุ', '#EEF0F3', '#4A4F59'], ['อนุมัติ', '#E6F4EC', '#18794E'], ['รอจัดส่ง', '#FFF3D9', '#9A5B00'], ['จัดส่งแล้ว', '#E7EFFB', '#1F5FBF'], ['ส่งมอบแล้ว', '#E3E8F7', '#2B3F8C']];
-  var seg = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
-  function words(s) { return seg ? Array.from(seg.segment(s), function (x) { return x.segment; }) : s.split(/(?=\s)|(?<=\s)/); }
-  function wrap(ctx, text, maxW) {
-    var out = [], line = '';
-    words(text).forEach(function (w) {
-      var t = line + w;
-      if (ctx.measureText(t).width > maxW && line) { out.push(line.replace(/\s+$/, '')); line = w.replace(/^\s+/, ''); }
-      else line = t;
-      while (ctx.measureText(line).width > maxW && line.length > 1) { var k = line.length - 1; while (k > 1 && ctx.measureText(line.slice(0, k)).width > maxW) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+  var RED = '#E0000F', RED2 = '#A8000C', INK = '#15171C', MUTED = '#5E6470', LINE = '#E7E9EF', BG = '#F3F4F8';
+  var C = { red: ['#FF3B47', '#C4000D'], blue: ['#3D8BFF', '#1F5FBF'], green: ['#2BC48A', '#12825A'], amber: ['#FFB547', '#D98200'], violet: ['#7C6CFF', '#4B3DD1'], ink: ['#4A4F5C', '#1E2129'] };
+
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function fillRR(ctx, x, y, w, h, r, fill, stroke, lw) { rr(ctx, x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); } }
+  function grad(ctx, x, y, w, h, cs) { var g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, cs[0]); g.addColorStop(1, cs[1]); return g; }
+  function font(ctx, size, weight) { ctx.font = (weight || 400) + ' ' + size + 'px ' + F; }
+  function text(ctx, s, x, y, size, color, weight, align) { font(ctx, size, weight); ctx.fillStyle = color || INK; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); return ctx.measureText(s).width; }
+
+  // ข้อความหลายสีในบรรทัดเดียว: "ปกติ **เน้นแดง+ไฮไลต์** [[ชิป]] {{น้ำเงิน}}" — ย่อขนาดอัตโนมัติให้พอดีความกว้าง
+  function parse(s) { var out = [], re = /(\*\*[^*]+\*\*|\[\[[^\]]+\]\]|\{\{[^}]+\}\})/g, last = 0, m; while ((m = re.exec(s))) { if (m.index > last) out.push({ t: s.slice(last, m.index), k: 'n' }); var v = m[0]; out.push(v[0] === '*' ? { t: v.slice(2, -2), k: 'b' } : v[0] === '[' ? { t: v.slice(2, -2), k: 'c' } : { t: v.slice(2, -2), k: 'u' }); last = re.lastIndex; } if (last < s.length) out.push({ t: s.slice(last), k: 'n' }); return out; }
+  function measureRich(ctx, segs, size) { var w = 0; segs.forEach(function (g) { font(ctx, size, g.k === 'n' ? 500 : 700); w += ctx.measureText(g.t).width + (g.k === 'c' ? size * 0.9 : 0); }); return w; }
+  function rich(ctx, s, x, y, size, maxW, color) {
+    var segs = parse(s), sz = size; while (measureRich(ctx, segs, sz) > maxW && sz > 14) sz--;
+    var cx = x;
+    segs.forEach(function (g) {
+      font(ctx, sz, g.k === 'n' ? 500 : 700); var tw = ctx.measureText(g.t).width;
+      if (g.k === 'c') { fillRR(ctx, cx, y - sz * 0.98, tw + sz * 0.8, sz * 1.36, sz * 0.68, '#FFE3E5'); text(ctx, g.t, cx + sz * 0.4, y, sz, RED2, 700); cx += tw + sz * 0.9; return; }
+      if (g.k === 'b') { ctx.fillStyle = 'rgba(255,212,0,.42)'; ctx.fillRect(cx - 2, y - sz * 0.30, tw + 4, sz * 0.36); text(ctx, g.t, cx, y, sz, RED, 700); cx += tw; return; }
+      text(ctx, g.t, cx, y, sz, g.k === 'u' ? '#1F5FBF' : (color || '#2A2D35'), g.k === 'u' ? 700 : 500); cx += tw;
     });
-    if (line) out.push(line);
-    return out;
   }
-  function rr(ctx, x, y, w, h, r, fill, stroke) {
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+
+  // ---------- ไอคอนวาดเอง (เส้นสีขาวบนวงกลมไล่สี) ----------
+  var ICON = {
+    login: function (ctx, s) { rr(ctx, -s * .30, -s * .46, s * .60, s * .92, s * .10); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * .08, s * .34); ctx.lineTo(s * .08, s * .34); ctx.stroke(); [-.16, 0, .16].forEach(function (dx) { ctx.beginPath(); ctx.arc(dx * s, -s * .05, s * .05, 0, Math.PI * 2); ctx.fill(); }); ctx.beginPath(); ctx.moveTo(-s * .17, -s * .25); ctx.lineTo(s * .17, -s * .25); ctx.stroke(); },
+    form: function (ctx, s) { rr(ctx, -s * .34, -s * .40, s * .68, s * .86, s * .08); ctx.stroke(); rr(ctx, -s * .16, -s * .50, s * .32, s * .18, s * .06); ctx.fill(); ctx.beginPath(); ctx.moveTo(-s * .18, -s * .12); ctx.lineTo(s * .18, -s * .12); ctx.moveTo(-s * .18, s * .04); ctx.lineTo(s * .10, s * .04); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * .16, s * .24); ctx.lineTo(-s * .06, s * .33); ctx.lineTo(s * .16, s * .15); ctx.stroke(); },
+    check: function (ctx, s) { ctx.beginPath(); ctx.arc(0, 0, s * .40, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * .18, s * .01); ctx.lineTo(-s * .04, s * .15); ctx.lineTo(s * .20, -s * .12); ctx.stroke(); },
+    truck: function (ctx, s) { rr(ctx, -s * .48, -s * .26, s * .56, s * .40, s * .05); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s * .08, -s * .12); ctx.lineTo(s * .30, -s * .12); ctx.lineTo(s * .46, s * .03); ctx.lineTo(s * .46, s * .14); ctx.lineTo(s * .08, s * .14); ctx.stroke(); [-.28, .28].forEach(function (dx) { ctx.beginPath(); ctx.arc(dx * s, s * .24, s * .10, 0, Math.PI * 2); ctx.fill(); }); },
+    key: function (ctx, s) { ctx.beginPath(); ctx.arc(-s * .18, -s * .12, s * .20, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(-s * .18, -s * .12, s * .06, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(-s * .04, s * .02); ctx.lineTo(s * .36, s * .40); ctx.moveTo(s * .20, s * .24); ctx.lineTo(s * .30, s * .14); ctx.moveTo(s * .29, s * .33); ctx.lineTo(s * .38, s * .24); ctx.stroke(); },
+    chart: function (ctx, s) { ctx.beginPath(); ctx.moveTo(-s * .40, -s * .40); ctx.lineTo(-s * .40, s * .38); ctx.lineTo(s * .42, s * .38); ctx.stroke(); [[-.24, .14], [-.02, -.06], [.20, -.28]].forEach(function (b) { rr(ctx, b[0] * s, b[1] * s, s * .14, s * (.30 - b[1]), s * .03); ctx.fill(); }); },
+    bell: function (ctx, s) { ctx.beginPath(); ctx.moveTo(-s * .30, s * .18); ctx.quadraticCurveTo(-s * .26, -s * .40, 0, -s * .40); ctx.quadraticCurveTo(s * .26, -s * .40, s * .30, s * .18); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-s * .38, s * .20); ctx.lineTo(s * .38, s * .20); ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * .32, s * .08, 0, Math.PI * 2); ctx.fill(); },
+    lock: function (ctx, s) { rr(ctx, -s * .32, -s * .04, s * .64, s * .46, s * .08); ctx.fill(); ctx.beginPath(); ctx.arc(0, -s * .08, s * .20, Math.PI, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-s * .20, -s * .08); ctx.lineTo(-s * .20, 0); ctx.moveTo(s * .20, -s * .08); ctx.lineTo(s * .20, 0); ctx.stroke(); },
+    app: function (ctx, s) { rr(ctx, -s * .36, -s * .36, s * .72, s * .72, s * .16); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -s * .18); ctx.lineTo(0, s * .14); ctx.moveTo(-s * .13, s * .02); ctx.lineTo(0, s * .15); ctx.lineTo(s * .13, s * .02); ctx.stroke(); },
+    chat: function (ctx, s) { ctx.beginPath(); ctx.moveTo(-s * .38, -s * .30); ctx.lineTo(s * .38, -s * .30); ctx.lineTo(s * .38, s * .16); ctx.lineTo(-s * .06, s * .16); ctx.lineTo(-s * .24, s * .34); ctx.lineTo(-s * .22, s * .16); ctx.lineTo(-s * .38, s * .16); ctx.closePath(); ctx.stroke(); [-.16, 0, .16].forEach(function (dx) { ctx.beginPath(); ctx.arc(dx * s, -s * .07, s * .045, 0, Math.PI * 2); ctx.fill(); }); }
+  };
+  function icon(ctx, name, cx, cy, r, cs, ink) {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.16)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = cs ? grad(ctx, cx - r, cy - r, 2 * r, 2 * r, cs) : '#fff'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = ctx.fillStyle = ink || '#fff'; ctx.lineWidth = Math.max(2.4, r * 0.1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ICON[name](ctx, r * 1.12); ctx.restore();
   }
-  function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = (weight || 400) + ' ' + size + 'px ' + F; ctx.fillStyle = color || INK; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
-  function para(ctx, s, x, y, w, size, color, lh, weight) { ctx.font = (weight || 400) + ' ' + size + 'px ' + F; var ls = wrap(ctx, s, w); ls.forEach(function (l, i) { txt(ctx, l, x, y + i * lh, size, color, weight); }); return y + ls.length * lh; }
-  function bullets(ctx, items, x, y, w, size, lh) {
-    items.forEach(function (it) {
-      ctx.beginPath(); ctx.arc(x + 7, y - size * 0.32, 5, 0, Math.PI * 2); ctx.fillStyle = RED; ctx.fill();
-      y = para(ctx, it, x + 24, y, w - 24, size, '#2E3138', lh) + 12;
-    });
-    return y;
+  function shadowCard(ctx, x, y, w, h, r) { ctx.save(); ctx.shadowColor = 'rgba(20,24,40,.10)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; fillRR(ctx, x, y, w, h, r, '#fff'); ctx.restore(); }
+
+  // การ์ดขั้นตอน: เลขลำดับ · ไอคอนใหญ่ · หัวข้อสั้น · 2 บรรทัด
+  function step(ctx, x, y, w, h, n, ic, cs, title, lines) {
+    shadowCard(ctx, x, y, w, h, 28);
+    ctx.save(); rr(ctx, x, y, w, h, 28); ctx.clip(); ctx.fillStyle = grad(ctx, x, y, w, 12, cs); ctx.fillRect(x, y, w, 12); ctx.restore();
+    fillRR(ctx, x + 28, y + 40, 112, 46, 23, grad(ctx, x + 28, y + 40, 112, 46, cs)); text(ctx, 'ขั้นที่ ' + n, x + 84, y + 72, 24, '#fff', 700, 'center');
+    icon(ctx, ic, x + w - 84, y + 92, 54, cs);
+    text(ctx, title, x + 28, y + 160, 40, INK, 700);
+    lines.forEach(function (l, i) { rich(ctx, l, x + 28, y + 222 + i * 50, 27, w - 56); });
   }
-  function stepCard(ctx, x, y, w, h, n, title, items) {
-    ctx.save(); ctx.shadowColor = 'rgba(16,24,40,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; rr(ctx, x, y, w, h, 24, '#fff'); ctx.restore(); rr(ctx, x, y, w, h, 24, null, LINE);
-    var g = ctx.createLinearGradient(x + 28, y + 28, x + 100, y + 100); g.addColorStop(0, '#FF2D3A'); g.addColorStop(1, '#A8000C');
-    rr(ctx, x + 28, y + 28, 72, 72, 20, g); txt(ctx, String(n), x + 64, y + 80, 40, '#fff', 700, 'center');
-    txt(ctx, 'ขั้นตอนที่ ' + n, x + 120, y + 54, 20, MUTED, 600); var ts = 30; ctx.font = '700 ' + ts + 'px ' + F; while (ctx.measureText(title).width > w - 146 && ts > 20) { ts--; ctx.font = '700 ' + ts + 'px ' + F; } txt(ctx, title, x + 120, y + 92, ts, INK, 700);
-    ctx.fillStyle = LINE; ctx.fillRect(x + 28, y + 128, w - 56, 2);
-    return bullets(ctx, items, x + 30, y + 182, w - 60, 23, 34);
+  function arrow(ctx, x1, y, x2) {
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#C3C8D2'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.setLineDash([1, 13]);
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 14, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 16, y - 11); ctx.lineTo(x2 - 16, y + 11); ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function chip(ctx, s, x, y, bg, fg) { ctx.font = '700 19px ' + F; var w = ctx.measureText(s).width + 32; rr(ctx, x, y, w, 40, 20, bg); txt(ctx, s, x + w / 2, y + 27, 19, fg, 700, 'center'); return w; }
 
   function draw(info, opt) {
     info = info || {}; opt = opt || {};
     var cv = document.createElement('canvas'), sc = opt.scale || 1; cv.width = W * sc; cv.height = H * sc;
     var ctx = cv.getContext('2d'); ctx.scale(sc, sc);
     ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-    // header
-    var hg = ctx.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#E3000F'); hg.addColorStop(.62, '#B0000C'); hg.addColorStop(1, '#7E0009');
-    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, 168);
-    ctx.globalAlpha = .08; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W - 160, -40, 260, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(W - 420, 210, 170, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-    rr(ctx, 60, 40, 88, 88, 22, '#fff'); txt(ctx, '2W', 104, 99, 36, RED, 700, 'center');
-    txt(ctx, 'คู่มือการใช้งาน ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า', 176, 88, 46, '#fff', 700);
-    txt(ctx, 'สำหรับร้านผู้จำหน่าย (Dealer) · กรอกข้อมูล → อัปเดตสถานะ / ยืนยันส่งมอบ → ดู Dashboard สรุปยอดจองรายคัน', 178, 132, 24, 'rgba(255,255,255,.88)', 400);
-    // steps
-    var top = 204, sh = 676, sx = 60, gap = 28, sw = (1330 - 2 * gap) / 3;
-    stepCard(ctx, sx, top, sw, sh, 1, 'กรอกข้อมูลยอดจอง', [
-      'เปิดลิงก์ระบบ แล้วใส่ Dealer Code 5 หลัก และ PIN 6 หลัก (ในกรอบด้านขวา)',
-      'เลือก Model name → Model code → Model type → Color code ตามลำดับ',
-      'ใส่วันที่รับจอง และวันที่นัดรับรถ',
-      'เลือก สด หรือ ผ่อน (ถ้าผ่อน ให้เลือกสถานะสัญญา)',
-      'กด "บันทึกยอดจอง" — 1 ครั้ง = 1 คัน ระบบออก Booking No. ให้ทันที']);
-    stepCard(ctx, sx + sw + gap, top, sw, sh, 2, 'ติดตาม & อัปเดตสถานะ', [
-      'ผู้จัดตรวจสอบและเปลี่ยนสถานะเป็น อนุมัติ / ไม่อนุมัติ (มีเหตุผลแจ้ง)',
-      'คันที่อนุมัติจะเข้าฟอร์ม Allocation แล้วเป็น "รอจัดส่ง"',
-      'เมื่อรถถึงร้าน สถานะเป็น "จัดส่งแล้ว" ระบบแจ้งเตือนว่ารอส่งมอบมากี่วัน',
-      'ส่งมอบรถให้ลูกค้าแล้ว ติ๊กเลือกคัน กด "ยืนยันส่งมอบ" (เลือกได้หลายคันพร้อมกัน)',
-      'คันที่ส่งมอบแล้วถูกเก็บเป็น Record ดูย้อนหลังได้เสมอ']);
-    stepCard(ctx, sx + 2 * (sw + gap), top, sw, sh, 3, 'ดู Dashboard สรุปรายคัน', [
-      'กดเมนู "Dashboard สรุปรายคัน" ด้านบน',
-      'ดูยอดจองรวม สด / ผ่อน / สถานะสัญญา และนัดรับรถใน 7 วัน',
-      'กรองตามช่วงวันที่ การซื้อ สถานะ หรือค้นหา Booking No. / Model / สี',
-      'กราฟยอดตามวัน รุ่น สี และกำหนดนัดรับรถ 14 วันข้างหน้า',
-      'ตารางรายละเอียดรายคัน — แก้ไข / ลบรายการที่กรอกผิดได้']);
-    // right panel: credentials
-    var rx = 1420, rw = 440;
-    ctx.save(); ctx.shadowColor = 'rgba(210,0,15,.18)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; rr(ctx, rx, top, rw, 380, 24, '#fff'); ctx.restore();
-    rr(ctx, rx, top, rw, 380, 24, null, '#F2B8BC'); rr(ctx, rx, top, rw, 64, 24, RED); ctx.fillStyle = RED; ctx.fillRect(rx, top + 40, rw, 24);
-    txt(ctx, 'ข้อมูลเข้าระบบของร้าน', rx + rw / 2, top + 43, 24, '#fff', 700, 'center');
-    var code = info.code || '', name = info.name || '', pin = opt.hidePin ? '••••••' : (info.pin || '');
-    txt(ctx, 'DEALER CODE', rx + 32, top + 112, 17, MUTED, 700);
-    rr(ctx, rx + 28, top + 124, rw - 56, 62, 14, BG); txt(ctx, code || '—', rx + 48, top + 168, 36, INK, 700);
-    txt(ctx, 'DEALER NAME', rx + 32, top + 220, 17, MUTED, 700);
-    ctx.font = '700 25px ' + F; var nl = wrap(ctx, name || '—', rw - 80).slice(0, 2); rr(ctx, rx + 28, top + 232, rw - 56, nl.length > 1 ? 82 : 52, 14, BG); nl.forEach(function (l, i) { txt(ctx, l, rx + 48, top + 266 + i * 32, 25, INK, 700); });
-    var py = top + (nl.length > 1 ? 340 : 312);
-    txt(ctx, 'PIN', rx + 32, py, 17, MUTED, 700); rr(ctx, rx + 28, py + 12, rw - 56, 0, 0); txt(ctx, pin || '—', rx + rw - 44, py + 4, 42, RED, 700, 'right');
-    // status flow
-    var fy = top + 404; rr(ctx, rx, fy, rw, 272, 24, '#fff', LINE);
-    txt(ctx, 'ลำดับสถานะของรถ', rx + 28, fy + 46, 23, INK, 700);
-    var cx = rx + 28, cy = fy + 74, maxX = rx + rw - 28;
-    ST.forEach(function (s, i) {
-      ctx.font = '700 19px ' + F; var w = ctx.measureText(s[0]).width + 32;
-      if (cx + w > maxX) { cx = rx + 28; cy += 56; }
-      chip(ctx, s[0], cx, cy, s[1], s[2]); cx += w;
-      if (i < ST.length - 1) { if (cx + 34 > maxX) { cx = rx + 28; cy += 56; } txt(ctx, '→', cx + 17, cy + 28, 22, MUTED, 700, 'center'); cx += 34; }
+    // หัวโค้งสีแดง
+    ctx.fillStyle = grad(ctx, 0, 0, W, 300, ['#F0000F', '#8E000A']); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 200); ctx.quadraticCurveTo(W * .5, 290, 0, 222); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .10; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W - 110, 20, 210, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(1240, 210, 80, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    fillRR(ctx, 64, 40, 92, 92, 26, '#fff'); text(ctx, '2W', 110, 101, 38, RED, 700, 'center');
+    text(ctx, 'ใช้งานระบบยอดจอง ง่ายๆ 6 ขั้น', 184, 96, 58, '#fff', 700);
+    text(ctx, 'สำหรับร้านผู้จำหน่ายฮอนด้า · ทำตามลำดับ 1 → 6 ได้เลย', 186, 142, 28, 'rgba(255,255,255,.92)', 500);
+
+    // 6 ขั้น (2 แถว × 3)
+    var gx = 64, gy = 196, cw = 410, ch = 344, gap = 38, rg = 30;
+    var S = [
+      [1, 'login', C.red, 'เข้าระบบ', ['ใส่ **รหัสร้าน 5 หลัก**', '+ **PIN 6 หลัก** (ดูกรอบขวา)']],
+      [2, 'form', C.blue, 'กรอกยอดจอง', ['เลือก [[รุ่น]] → [[สี]] → [[วันรับรถ]]', 'กด **บันทึก** · 1 ครั้ง = **1 คัน**']],
+      [3, 'check', C.green, 'รอผู้จัดตรวจ', ['ผู้จัดกด **อนุมัติ** ให้ ✓', 'ไม่อนุมัติ = มีเหตุผลบอกในรายการ']],
+      [4, 'truck', C.amber, 'รถถึงร้าน', ['สถานะเป็น **จัดส่งแล้ว**', 'ระบบ **นับวัน** เตือนให้ส่งมอบ']],
+      [5, 'key', C.violet, 'ส่งมอบลูกค้า', ['ติ๊ก ☑ คันที่ส่งมอบแล้ว', 'กด **ยืนยันส่งมอบ** (ทีละหลายคันได้)']],
+      [6, 'chart', C.ink, 'ดู Dashboard', ['ดูยอด · กรองวันที่ · ค้นหาได้', 'ประวัติ **ส่งมอบแล้ว** เก็บไว้ครบ']]
+    ];
+    S.forEach(function (s, i) {
+      var col = i % 3, row = Math.floor(i / 3), x = gx + col * (cw + gap), y = gy + row * (ch + rg);
+      step(ctx, x, y, cw, ch, s[0], s[1], s[2], s[3], s[4]);
+      if (col < 2) arrow(ctx, x + cw + 6, y + ch / 2, x + cw + gap - 2);
     });
-    txt(ctx, 'ไม่อนุมัติ = แจ้งเหตุผลในรายการ', rx + 28, fy + 252, 18, MUTED, 400);
-    // footer
-    var by = 912; rr(ctx, 60, by, 1800, 120, 24, '#fff', LINE);
-    txt(ctx, 'ลิงก์สำหรับร้าน', 92, by + 48, 20, MUTED, 700); txt(ctx, (info.link || '').replace(/^https?:\/\//, ''), 92, by + 90, 30, '#1F5FBF', 700);
-    ctx.fillStyle = LINE; ctx.fillRect(1010, by + 24, 2, 72);
-    para(ctx, 'ติดตั้งเป็นแอป: กดปุ่ม "ติดตั้งแอป" มุมขวาบนของหน้าเว็บ · เก็บ PIN เป็นความลับ ห้ามส่งต่อ · สอบถามผู้จัด Thai Honda', 1040, by + 52, 790, 21, '#2E3138', 32, 400);
+    // ต่อจากขั้น 3 ไปขั้น 4
+    ctx.save(); ctx.strokeStyle = '#C3C8D2'; ctx.lineWidth = 6; ctx.setLineDash([1, 13]); ctx.lineCap = 'round';
+    var x3 = gx + 2 * (cw + gap) + cw / 2, ym = gy + ch + rg / 2; ctx.beginPath(); ctx.moveTo(x3, gy + ch + 4); ctx.lineTo(x3, ym); ctx.lineTo(gx + cw / 2, ym); ctx.stroke(); ctx.restore();
+
+    // แผงขวา: ข้อมูลเข้าระบบของร้าน
+    var rx = 1442, rw = 414, ry = 196, rh = 470;
+    shadowCard(ctx, rx, ry, rw, rh, 28);
+    ctx.save(); rr(ctx, rx, ry, rw, rh, 28); ctx.clip(); ctx.fillStyle = grad(ctx, rx, ry, rw, 88, ['#F0000F', '#A8000C']); ctx.fillRect(rx, ry, rw, 88); ctx.restore();
+    icon(ctx, 'lock', rx + 52, ry + 44, 26, null, RED);
+    text(ctx, 'ข้อมูลเข้าระบบของร้าน', rx + 92, ry + 55, 27, '#fff', 700);
+    var code = info.code || '', name = info.name || '', pin = opt.hidePin ? '••••••' : (info.pin || ''), fy = ry + 122;
+    [['รหัสร้าน', code, 46, INK, 92], ['ชื่อร้าน', name, 28, INK, 80], ['PIN', pin, 58, RED, 104]].forEach(function (f, i) {
+      text(ctx, f[0], rx + 30, fy, 20, MUTED, 700);
+      var bx = rx + 26, byy = fy + 12, bw = rw - 52, bh = f[4] - 30;
+      fillRR(ctx, bx, byy, bw, bh, 16, i === 2 ? '#FFF0F1' : BG, i === 2 ? '#F7B7BC' : null, 2);
+      if (f[1]) { var sz = f[2]; font(ctx, sz, 700); while (ctx.measureText(f[1]).width > bw - 44 && sz > 18) { sz--; font(ctx, sz, 700); } text(ctx, f[1], bx + 22, byy + bh / 2 + sz * .36, sz, f[3], 700); }
+      else { ctx.save(); ctx.strokeStyle = '#B9BEC8'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 22, byy + bh - 16); ctx.lineTo(bx + bw - 22, byy + bh - 16); ctx.stroke(); ctx.restore(); }
+      fy += f[4] + 20;
+    });
+    // สีเตือนวันรอส่งมอบ
+    var by = ry + rh + 26, bh2 = gy + 2 * ch + rg - by;
+    shadowCard(ctx, rx, by, rw, bh2, 28);
+    icon(ctx, 'bell', rx + 52, by + 52, 28, C.amber);
+    text(ctx, 'สีเตือน รอส่งมอบกี่วัน', rx + 94, by + 62, 25, INK, 700);
+    [['#E7EFFB', '#1F5FBF', '0–2 วัน', 'ปกติ 🙂'], ['#FFF3D9', '#9A5B00', '3–6 วัน', 'รีบหน่อยนะ'], ['#FDE7E9', '#B0000C', '7 วัน+', 'ด่วนมาก!']].forEach(function (z, i) {
+      var yy = by + 116 + i * 46; fillRR(ctx, rx + 30, yy - 28, 136, 38, 19, z[0]); text(ctx, z[2], rx + 98, yy - 1, 22, z[1], 700, 'center'); text(ctx, z[3], rx + 186, yy - 1, 23, z[1] === '#B0000C' ? '#B0000C' : '#2A2D35', 700);
+    });
+
+    // แถบล่าง: ลิงก์ + เคล็ดลับเป็นไอคอน
+    var fy2 = gy + 2 * ch + rg + 26, fh = H - 30 - fy2; shadowCard(ctx, 64, fy2, 1792, fh, 26);
+    icon(ctx, 'app', 120, fy2 + fh / 2, 30, C.blue);
+    text(ctx, 'เปิดระบบที่', 166, fy2 + fh / 2 - 10, 19, MUTED, 700);
+    var link = (info.link || '').replace(/^https?:\/\//, ''), ls = 30; font(ctx, ls, 700); while (ctx.measureText(link).width > 560 && ls > 18) { ls--; font(ctx, ls, 700); } text(ctx, link, 166, fy2 + fh / 2 + 26, ls, '#1F5FBF', 700);
+    [['app', C.blue, 'กด **ติดตั้งแอป** มุมขวาบน'], ['lock', C.red, 'เก็บ **PIN** เป็นความลับนะ'], ['chat', C.green, 'สงสัยตรงไหน ทักผู้จัดได้เลย']].forEach(function (tp, i) {
+      var tx = 792 + i * 356; ctx.fillStyle = LINE; ctx.fillRect(tx - 24, fy2 + 22, 2, fh - 44); icon(ctx, tp[0], tx + 24, fy2 + fh / 2, 24, tp[1]); rich(ctx, tp[2], tx + 60, fy2 + fh / 2 + 9, 23, 282);
+    });
     return cv;
   }
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.38 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.39 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1189,6 +1234,7 @@ var XR = (function () {
       saveModels: function (rows) { return call('saveModels', { rows: rows }); },
       getRaw: function () { return call('getRaw'); },
       saveRaw: function (p) { return call('saveRaw', { meta: p.meta, cells: p.cells, dealers: p.dealers }); },
+      saveRawShip: function (p, allowOlder) { return call('saveRawShip', { meta: p.meta, cells: p.cells, dealers: p.dealers, allowOlder: !!allowOlder }); },
       setStatus: function (id, status, reason) { return call('setStatus', { id: id, status: status, reason: reason || '' }); },
       setMany: function (ids, o) { return call('setMany', { ids: ids, inForm: o.inForm, status: o.status, reason: o.reason }); }
     };
@@ -1226,8 +1272,8 @@ var XR = (function () {
           store.set(KEY, d); return { saved: qty, bookingNos: nos };
         });
       },
-      setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; if (status === 'SHIPPED') x.shippedAt = lnow(); if (status === 'HANDED_OVER') x.handedAt = lnow(); } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
-      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; if (o.status === 'SHIPPED') b.shippedAt = lnow(); if (o.status === 'HANDED_OVER') b.handedAt = lnow(); } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
+      setStatus: function (id, status, reason) { return P(function () { var s = me(); if (s.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); reason = status === 'REJECTED' ? String(reason || '').trim().slice(0, 200) : ''; if (status === 'REJECTED' && !reason) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); var d = db(); d.bookings.forEach(function (x) { if (x.id === id) { x.status = status; x.rejectReason = reason; if (status === 'SHIPPED') x.shippedAt = lnow(); if (status === 'HANDED_OVER') x.handedAt = lnow(); if (status === 'WAIT_SHIP') x.waitShipAt = lnow(); } }); store.set(KEY, d); return { id: id, status: status, reason: reason }; }); },
+      setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; if (o.status === 'SHIPPED') b.shippedAt = lnow(); if (o.status === 'HANDED_OVER') b.handedAt = lnow(); if (o.status === 'WAIT_SHIP') b.waitShipAt = lnow(); } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
       confirmHandover: function (id) { return P(function () { var u = me(), d = db(), b = d.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) throw fail('NOT_FOUND', 'ไม่พบรายการนี้'); if (u.role !== 'admin' && b.dealerCode !== u.code) throw fail('FORBIDDEN', 'ไม่มีสิทธิ์แก้รายการนี้'); if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้ว'); b.status = 'HANDED_OVER'; b.handedAt = lnow(); store.set(KEY, d); return { id: id, status: 'HANDED_OVER', handedAt: b.handedAt }; }); },
       confirmHandoverMany: function (ids) { return P(function () { var u = me(), d = db(), done = [], now = lnow(); d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (u.role !== 'admin' && b.dealerCode !== u.code) return; if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') return; b.status = 'HANDED_OVER'; b.handedAt = now; done.push(b.id); }); if (!done.length) throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้วของร้านตัวเอง'); store.set(KEY, d); return { ids: done, skipped: ids.length - done.length, status: 'HANDED_OVER', handedAt: now }; }); },
       deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
@@ -1242,7 +1288,15 @@ var XR = (function () {
       genPins: function (mode) { return P(function () { me(); var d = db(), n = 0; d.dealers.forEach(function (x) { if (mode === 'all' || (mode === 'missing' && !x.pin) || mode === x.code) { x.pin = newPin(d); n++; } }); store.set(KEY, d); return { changed: n, dealers: d.dealers }; }); },
       saveModels: function (rows) { return P(function () { me(); var d = db(); d.models = rows; store.set(KEY, d); return rows; }); },
       getRaw: function () { return P(function () { me(); return db().raw || { meta: {}, cells: [], dealers: [] }; }); },
-      saveRaw: function (p) { return P(function () { me(); var d = db(), m = {}, k; for (k in p.meta) m[k] = p.meta[k]; m.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' '); m.cells = p.cells.length; m.dealers = p.dealers.length; d.raw = { meta: m, cells: p.cells, dealers: p.dealers }; store.set(KEY, d); return d.raw; }); }
+      saveRaw: function (p) { return P(function () { me(); var d = db(), m = {}, k; for (k in p.meta) m[k] = p.meta[k]; m.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' '); m.cells = p.cells.length; m.dealers = p.dealers.length; d.raw = { meta: m, cells: p.cells, dealers: p.dealers }; store.set(KEY, d); return d.raw; }); },
+      saveRawShip: function (p, allowOlder) { return P(function () {
+        me(); var d = db(), cur = d.raw || { meta: {} }, x = shipCalc(cur.meta || {}, cur.hwm, p, d.bookings, allowOlder);
+        if (x.older && !allowOlder) throw fail('OLD_FILE', 'ไฟล์นี้เก่ากว่าไฟล์ในระบบ — ไม่รับไฟล์เก่า');
+        var now = lnow(); x.ship.forEach(function (b) { b.status = 'SHIPPED'; b.shippedAt = now; });
+        var m = {}, k; for (k in p.meta) m[k] = p.meta[k]; m.updatedAt = now; m.cells = p.cells.length; m.dealers = p.dealers.length; m.fileTs = x.older ? x.cts : (x.nts || x.cts || '');
+        d.raw = { meta: m, cells: p.cells, dealers: p.dealers, hwm: x.older ? (cur.hwm || { ym: '', max: {} }) : { ym: x.ym, max: x.newMax } }; store.set(KEY, d);
+        var out = JSON.parse(JSON.stringify(d.raw)); out.ship = { first: x.first, older: x.older, incKeys: Object.keys(x.inc).length, ids: x.ship.map(function (b) { return b.id; }), bookingNos: x.ship.map(function (b) { return b.bookingNo; }) }; return out;
+      }); },
     };
   }
   var api = DEMO ? localApi() : remoteApi();
@@ -1426,7 +1480,10 @@ var XR = (function () {
   function waitDays(b) { var d = tsDate(b.shippedAt || b.updatedAt); if (!d) return null; var n = new Date(); return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - d) / 864e5)); }
   function isWaitHo(b) { return b.status === 'SHIPPED' || b.status === 'WAIT_HANDOVER'; }
   function waitLevel(n) { return n == null ? '' : (n >= 7 ? 'hot' : (n >= 3 ? 'warm' : 'ok')); }
+  function shipDays(b) { var d = tsDate(b.waitShipAt || b.updatedAt); if (!d) return null; var n = new Date(); return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - d) / 864e5)); }
+  function odLimit() { var v = parseInt(($('#o-days') || {}).value, 10); return v >= 1 && v <= 90 ? v : 7; }
   function waitNote(b) {
+    if (b.status === 'WAIT_SHIP' && isAdmin()) { var sd = shipDays(b); if (sd != null) return el('div', { class: 'wdn ' + (sd >= odLimit() ? 'hot' : sd >= 3 ? 'warm' : 'ok'), text: 'รอจัดส่ง ' + sd + ' วัน' }); }
     if (isWaitHo(b)) { var n = waitDays(b); return el('div', { class: 'wdn ' + waitLevel(n), text: n == null ? 'รอส่งมอบ' : (n ? 'รอส่งมอบ ' + n + ' วัน' : 'รอส่งมอบ · จัดส่งวันนี้') }); }
     if (b.status === 'HANDED_OVER' && b.handedAt) return el('div', { class: 'wdn done', text: 'ส่งมอบ ' + dmy(b.handedAt) });
     return null;
@@ -1636,7 +1693,7 @@ var XR = (function () {
         stCell.value = b.status || '';
         var applySt = function (sel, v, reason) {
           sel.disabled = true;
-          api.setStatus(b.id, v, reason).then(function () { b.status = v; b.rejectReason = v === 'REJECTED' ? reason : ''; if (v === 'REJECTED') b.inForm = false; toast((b.bookingNo ? b.bookingNo + ' → ' : 'สถานะ → ') + stText(v)); rerender(); }).catch(function (e) { sel.disabled = false; sel.value = b.status || ''; onErr(e); });
+          api.setStatus(b.id, v, reason).then(function () { b.status = v; b.rejectReason = v === 'REJECTED' ? reason : ''; if (v === 'REJECTED') b.inForm = false; if (v === 'WAIT_SHIP') b.waitShipAt = lnow(); if (v === 'SHIPPED') b.shippedAt = lnow(); if (v === 'HANDED_OVER') b.handedAt = lnow(); toast((b.bookingNo ? b.bookingNo + ' → ' : 'สถานะ → ') + stText(v)); rerender(); }).catch(function (e) { sel.disabled = false; sel.value = b.status || ''; onErr(e); });
         };
         stCell.addEventListener('change', function () {
           var sel = this, v = sel.value;
@@ -1858,6 +1915,7 @@ var XR = (function () {
     $('#a-clear').disabled = !apick.length; $('#x-export').disabled = !rows.length; $('#x-export').textContent = rows.length ? 'Export ฟอร์ม ' + rows.length + ' คัน (Spreadsheet + รูปภาพ)' : 'Export ฟอร์ม — ติ๊กเลือกคันในกล่อง ② ก่อน';
     KS.fillTable('#w-table', wship.slice(0, lim), 'ไม่มีคันที่รอจัดส่ง');
     $('#w-title').textContent = '③ รอจัดส่ง (' + wship.length + ' คัน)' + more(wship.length);
+    renderOverdue(wship);
     KS.fillTable('#h-table', done.slice(0, lim), 'ยังไม่มีคันที่จัดส่ง');
     var nho = done.filter(function (b) { return b.status === 'HANDED_OVER'; }).length;
     $('#h-title').textContent = '④ จัดส่งแล้ว / ส่งมอบ (' + done.length + ' คัน · ส่งมอบแล้ว ' + nho + ')' + more(done.length);
@@ -1888,7 +1946,7 @@ var XR = (function () {
         download(xb, fname('xlsx', tag)); setTimeout(function () { download(pb, fname('png', tag)); }, 400);
         return api.setMany(sel.map(function (b) { return b.id; }), { status: 'WAIT_SHIP', inForm: false });
       }).then(function (r) {
-        busy(btn, false); S.bookings.forEach(function (b) { if (r.ids.indexOf(b.id) >= 0) { b.status = 'WAIT_SHIP'; b.inForm = false; b.rejectReason = ''; } });
+        busy(btn, false); S.bookings.forEach(function (b) { if (r.ids.indexOf(b.id) >= 0) { b.status = 'WAIT_SHIP'; b.inForm = false; b.rejectReason = ''; b.waitShipAt = lnow(); } });
         $('#x-again').hidden = false; $('#x-again').textContent = 'ดาวน์โหลดชุดที่ Export ล่าสุดอีกครั้ง (' + lastExport.n + ' คัน)';
         toast('Export ' + r.ids.length + ' คัน → ย้ายเป็น รอจัดส่ง'); renderExportForm();
       }).catch(function (e) { busy(btn, false); onErr(e); });
@@ -2036,10 +2094,56 @@ var XR = (function () {
     download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Dealer_PIN_List_' + ymd(new Date()) + '.xlsx');
   });
   // Model master
+
+  // V2.0: รายงาน "คันค้างรอจัดส่งเกิน X วัน" + สาเหตุที่น่าจะเป็น
+  function renderOverdue(wship) {
+    var X = odLimit(), mset = {}, rset = {}, rkeyAny = {};
+    S.models.forEach(function (m) { mset[hkey('', m.modelCode, m.modelType, m.colorCode)] = 1; });
+    ((S.raw || {}).cells || []).forEach(function (c) { if (String(c[1]).charAt(0) === '#') return; rset[hkey(c[0], c[1], c[2], c[3])] = c; rkeyAny[hkey('', c[1], c[2], c[3])] = 1; });
+    var list = wship.map(function (b) { return { b: b, d: shipDays(b) }; }).filter(function (x) { return x.d != null && x.d >= X; }).sort(function (a, c) { return c.d - a.d; });
+    var th = $('#o-table thead'), tb = $('#o-table tbody'); th.textContent = ''; tb.textContent = '';
+    th.appendChild(el('tr', null, ['#', 'Booking No.', 'Dealer', 'Model code', 'Model type', 'Color code', 'วันนัดรับรถ', 'รอจัดส่งตั้งแต่', 'รอมาแล้ว', 'สาเหตุที่น่าจะเป็น'].map(function (h) { return el('th', { text: h }); })));
+    list.slice(0, 300).forEach(function (x, i) {
+      var b = x.b, k0 = hkey('', b.modelCode, b.modelType, b.colorCode), why, cls;
+      if (S.models.length && !mset[k0]) { why = 'ไม่มีใน Model Master'; cls = 'bad'; }
+      else if (S.raw && !rkeyAny[k0]) { why = 'รุ่น/สีนี้ไม่มีในไฟล์ Raw'; cls = 'bad'; }
+      else if (S.raw && !rset[hkey(b.dealerCode, b.modelCode, b.modelType, b.colorCode)]) { why = 'ร้านนี้ยังไม่มีรุ่น/สีนี้ใน Raw'; cls = 'mid'; }
+      else { why = 'THS ยังไม่เพิ่ม (รถยังไม่ออก)'; cls = ''; }
+      tb.appendChild(el('tr', null, [el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { text: b.dealerCode + ' ' + (dealerInfo(b.dealerCode).name || '') }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.pickupDate) }), el('td', { text: dmy(b.waitShipAt || b.updatedAt) || '-' }), el('td', null, [el('span', { class: 'days hot', text: x.d + ' วัน' })]), el('td', null, [el('span', { class: 'why ' + cls, text: why })])]));
+    });
+    if (!list.length) tb.appendChild(el('tr', null, [el('td', { colspan: 10, class: 'empty', text: 'ไม่มีคันค้างรอจัดส่งเกิน ' + X + ' วัน 👍' })]));
+    $('#o-card').classList.toggle('ok', !list.length);
+    $('#o-title').textContent = (list.length ? '⚠️ ' : '✅ ') + 'คันค้างรอจัดส่งเกิน ' + X + ' วัน (' + list.length + ' คัน)';
+  }
+  (function () { var k = 'hbk_od', v; try { v = localStorage.getItem(k); } catch (e) {} if (v) $('#o-days').value = v; $('#o-days').addEventListener('input', function () { try { localStorage.setItem(k, $('#o-days').value); } catch (e) {} if (S.view === 'export') renderExportForm(); }); })();
+  // V2.0: ตรวจ Model Master กับไฟล์ Raw data
+  function renderModelCheck() {
+    var raw = (S.raw || {}).cells || [], rk = {}, mk = {}, nameByCode = {};
+    raw.forEach(function (c) { if (String(c[1]).charAt(0) === '#') return; var k = hkey('', c[1], c[2], c[3]), r = rk[k] || (rk[k] = { code: String(c[1]).trim(), type: String(c[2]).trim(), color: String(c[3]).trim(), ths: 0, bal: 0, stk: 0 }); r.ths += Number(c[6]) || 0; r.bal += Number(c[7]) || 0; r.stk += Number(c[8]) || 0; });
+    S.models.forEach(function (m) { mk[hkey('', m.modelCode, m.modelType, m.colorCode)] = m; nameByCode[String(m.modelCode).toUpperCase()] = m.modelName; });
+    var a = S.models.filter(function (m) { return !rk[hkey('', m.modelCode, m.modelType, m.colorCode)]; });
+    var b = Object.keys(rk).filter(function (k) { var r = rk[k]; return !mk[k] && (r.ths || r.bal || r.stk); }).map(function (k) { return rk[k]; }).sort(function (x, y) { return (x.code + x.type + x.color).localeCompare(y.code + y.type + y.color); });
+    var ta = $('#mc-a tbody'), tbb = $('#mc-b tbody'); ta.textContent = ''; tbb.textContent = '';
+    a.slice(0, 300).forEach(function (m) { ta.appendChild(el('tr', null, [el('td', { text: m.modelName }), el('td', { text: m.modelCode }), el('td', { text: m.modelType }), el('td', { text: m.colorCode })])); });
+    b.slice(0, 300).forEach(function (r) { tbb.appendChild(el('tr', null, [el('td', { text: r.code }), el('td', { text: r.type }), el('td', { text: r.color }), el('td', { text: nfmt(r.ths) + ' / ' + nfmt(r.bal) + ' / ' + nfmt(r.stk) })])); });
+    if (!a.length) ta.appendChild(el('tr', null, [el('td', { colspan: 4, class: 'empty', text: S.raw ? 'ตรงกับไฟล์ Raw ทั้งหมด 👍' : 'ยังไม่มีไฟล์ Raw ในระบบ' })]));
+    if (!b.length) tbb.appendChild(el('tr', null, [el('td', { colspan: 4, class: 'empty', text: S.raw ? 'ไม่มีรุ่น/สีที่ขาด 👍' : 'ยังไม่มีไฟล์ Raw ในระบบ' })]));
+    $('#mc-a-t').textContent = 'ใน Master แต่ไม่มีในไฟล์ Raw (' + a.length + ') — ยอดจองรุ่นเหล่านี้จะไม่เปลี่ยนเป็น "จัดส่งแล้ว" อัตโนมัติ';
+    $('#mc-b-t').textContent = 'ในไฟล์ Raw แต่ไม่มีใน Master (' + b.length + ')';
+    var add = $('#mc-add'); add.disabled = !b.length; add.textContent = 'เพิ่มเข้า Master (' + b.length + ' รายการ)'; add._rows = b.map(function (r) { return { modelName: nameByCode[r.code.toUpperCase()] || r.code, modelCode: r.code.toUpperCase(), modelType: r.type, colorCode: r.color.toUpperCase() }; });
+  }
+  $('#mc-add').addEventListener('click', function () {
+    var btn = $('#mc-add'), rows = btn._rows || []; if (!rows.length) return;
+    confirmBtn(btn, 'ยืนยันเพิ่ม ' + rows.length + ' รายการเข้า Master?', function () {
+      busy(btn, true, 'กำลังบันทึก…'); var all = S.models.concat(rows);
+      api.saveModels(all).then(function (r) { busy(btn, false); S.models = r || all; renderModels(); toast('เพิ่มเข้า Model Master ' + rows.length + ' รายการ (ชื่อรุ่นที่ไม่รู้จะใช้ Model code แทน แก้ได้ภายหลัง)'); }).catch(function (e) { busy(btn, false); onErr(e); });
+    });
+  });
   function renderModels() {
     var tb = $('#m-table tbody'); tb.textContent = '';
     S.models.slice(0, 500).forEach(function (m) { tb.appendChild(el('tr', null, FIELDS.map(function (f) { return el('td', { text: m[f] }); }))); });
     if (!S.models.length) tb.appendChild(el('tr', null, [el('td', { colspan: 4, class: 'empty', text: 'ยังไม่มี Model Master — ร้านจะพิมพ์ข้อมูลรุ่นเอง' })]));
+    renderModelCheck();
     $('#m-msg').textContent = 'ปัจจุบันมี ' + S.models.length + ' แถว' + (S.models.length > 500 ? ' (แสดง 500 แถวแรก)' : '');
   }
   $('#m-load').addEventListener('click', function () { $('#m-paste').value = S.models.map(function (m) { return FIELDS.map(function (f) { return m[f]; }).join('\t'); }).join('\n'); });
@@ -2060,22 +2164,30 @@ var XR = (function () {
   var rawPending = null;
   // V1.33: เทียบ THS รายรุ่น (Model code / type / สี ของแต่ละร้าน) ไฟล์ใหม่ vs ไฟล์ก่อนหน้าในฐานข้อมูล
   // ส่วนที่เพิ่มขึ้น = จำนวนคัน "รอจัดส่ง" ที่จะเปลี่ยนเป็น "จัดส่งแล้ว" — เรียงวันนัดรับรถเร็วสุดก่อน ถ้าวันเดียวกันเรียงตาม Booking No.
-  function shipPlan(nw, old) {
-    if (!nw || !old || !(old.cells || []).length) return { base: false, ids: [], rows: [] };
-    var same = (old.meta || {}).year === nw.meta.year && (old.meta || {}).month === nw.meta.month, prev = {}, inc = {}, out = [], rowsOut = [];
-    if (same) old.cells.forEach(function (c) { if (!isTarget(c)) prev[rawKey(c[0], c[1], c[2], c[3])] = Number(c[6]) || 0; });
-    nw.cells.forEach(function (c) { if (isTarget(c)) return; var k = rawKey(c[0], c[1], c[2], c[3]), d = (Number(c[6]) || 0) - (prev[k] || 0); if (d > 0) inc[k] = d; });
-    var wait = {};
-    S.bookings.forEach(function (b) { if (b.status !== 'WAIT_SHIP') return; var k = rawKey(b.dealerCode, b.modelCode, b.modelType, b.colorCode); if (inc[k]) (wait[k] || (wait[k] = [])).push(b); });
-    Object.keys(wait).forEach(function (k) {
-      var list = wait[k].sort(function (x, y) { return String(x.pickupDate || '').localeCompare(String(y.pickupDate || '')) || String(x.bookingNo || '').localeCompare(String(y.bookingNo || '')); }).slice(0, inc[k]);
-      list.forEach(function (b) { out.push(b.id); rowsOut.push(b); });
-    });
-    return { base: true, same: same, ids: out, rows: rowsOut, keys: Object.keys(inc).length };
+  // V2.0: ไฟล์แรกของเดือน = ตั้งฐาน · เทียบกับ THS สูงสุดที่เคยเห็นในเดือน · ไม่รับไฟล์ที่เก่ากว่าไฟล์ในระบบ (Backend ใช้กติกาเดียวกัน)
+  function fileTs(name) { var x = /(\d{2})-(\d{2})-(\d{2})-(\d{2})[.:](\d{2})/.exec(String(name || '')); return x ? '20' + x[3] + x[2] + x[1] + x[4] + x[5] : ''; }
+  function tsText(ts) { return ts ? ts.slice(6, 8) + '/' + ts.slice(4, 6) + '/' + ts.slice(0, 4) + ' ' + ts.slice(8, 10) + ':' + ts.slice(10, 12) : '-'; }
+  function hkey(d, mc, mt, cc) { return [String(d).trim(), String(mc || '').trim().toUpperCase(), String(mt || '').trim().toUpperCase(), String(cc || '').trim().toUpperCase()].join('|'); }
+  function shipCalc(curMeta, hwm, nw, bookings, allowOlder) {
+    curMeta = curMeta || {}; hwm = hwm || { ym: '', max: {} };
+    var nts = fileTs(nw.meta.file), cts = curMeta.fileTs || fileTs(curMeta.file), older = !!(nts && cts && nts < cts);
+    var ym = String(nw.meta.year || '') + '-' + String(nw.meta.month || ''), first = hwm.ym !== ym, ths = {}, inc = {}, newMax = {}, ship = [];
+    nw.cells.forEach(function (c) { if (String(c[1]).charAt(0) === '#') return; var k = hkey(c[0], c[1], c[2], c[3]); ths[k] = (ths[k] || 0) + (Number(c[6]) || 0); });
+    if (!first) Object.keys(hwm.max || {}).forEach(function (k) { newMax[k] = hwm.max[k]; });
+    Object.keys(ths).forEach(function (k) { var base = first ? ths[k] : ((hwm.max || {})[k] || 0); if (!first && !older && ths[k] > base) inc[k] = ths[k] - base; newMax[k] = Math.max(base, ths[k]); });
+    if (!first && !older) {
+      var wait = {};
+      bookings.forEach(function (b) { if (b.deleted || b.status !== 'WAIT_SHIP') return; var k = hkey(b.dealerCode, b.modelCode, b.modelType, b.colorCode); if (inc[k]) (wait[k] || (wait[k] = [])).push(b); });
+      Object.keys(wait).forEach(function (k) { wait[k].sort(function (x, y) { return String(x.pickupDate || '').localeCompare(String(y.pickupDate || '')) || String(x.bookingNo || '').localeCompare(String(y.bookingNo || '')); }).slice(0, inc[k]).forEach(function (b) { ship.push(b); }); });
+    }
+    return { nts: nts, cts: cts, older: older, first: first, ym: ym, inc: inc, newMax: newMax, ship: ship };
   }
+  function shipPlan(nw) { var cur = S.raw || { meta: {} }; return shipCalc(cur.meta, cur.hwm, nw, S.bookings); }
   function planText(p) {
-    if (!p.base) return ' · ยังไม่มีไฟล์ก่อนหน้าให้เทียบ THS (ครั้งนี้จะไม่อัปเดตสถานะจัดส่ง)';
-    return ' · เทียบ THS กับไฟล์ก่อนหน้า' + (p.same ? '' : ' (คนละเดือน นับ THS ทั้งหมดเป็นยอดเพิ่ม)') + ': เพิ่มขึ้น ' + p.keys + ' รายการรุ่น/สี → เปลี่ยน "รอจัดส่ง" เป็น "จัดส่งแล้ว" ' + p.ids.length + ' คัน' + (p.rows.length ? ' (' + p.rows.slice(0, 8).map(function (b) { return b.bookingNo; }).join(', ') + (p.rows.length > 8 ? ' …' : '') + ')' : '');
+    if (p.older) return ' · ⚠️ ไฟล์นี้เก่ากว่าไฟล์ในระบบ (ไฟล์นี้ ' + tsText(p.nts) + ' / ในระบบ ' + tsText(p.cts) + ') — ระบบไม่รับไฟล์เก่า ถ้าจำเป็นจริงๆ บันทึกได้แต่จะไม่อัปเดตสถานะจัดส่ง';
+    if (p.first) return ' · ไฟล์แรกของเดือน ' + p.ym.replace('-', ' ') + ' → ตั้งเป็นฐาน THS อย่างเดียว (ยังไม่เปลี่ยนสถานะ "จัดส่งแล้ว")';
+    var n = Object.keys(p.inc).length;
+    return ' · เทียบ THS กับยอดสูงสุดของเดือนนี้: เพิ่มขึ้น ' + n + ' รายการรุ่น/สี → เปลี่ยน "รอจัดส่ง" เป็น "จัดส่งแล้ว" ' + p.ship.length + ' คัน' + (p.ship.length ? ' (' + p.ship.slice(0, 8).map(function (b) { return b.bookingNo; }).join(', ') + (p.ship.length > 8 ? ' …' : '') + ')' : '');
   }
   function nfmt(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
   function rawSettings() { var n = parseInt($('#r-div').value, 10); return { avgDiv: n >= 1 && n <= 36 ? n : 3, avgSubCur: false }; }
@@ -2086,7 +2198,7 @@ var XR = (function () {
     $('#r-status').textContent = cur ? 'ในฐานข้อมูลตอนนี้: ' + (cur.meta.file ? 'ไฟล์ ' + cur.meta.file + ' · ' : '') + 'อัปเดตเมื่อ ' + (cur.meta.updatedAt || '-') + ' · ' + rawInfo(cur) : 'ยังไม่มี Raw data ในฐานข้อมูล — ช่อง AVG / STK / BAL / Target ในฟอร์มจะว่าง';
     var show = rawPending || cur, st = rawSettings(), tb = $('#r-table tbody'), tmap = show ? targetMap(show.cells) : {}, ymap = show ? targetMap(show.cells, XR.THSY) : {}, yy = nowYM().y; tb.textContent = '';
     $('#r-ttl').textContent = rawPending ? 'สรุปรายร้าน — จากไฟล์ที่เลือก (ยังไม่ได้บันทึก)' : 'สรุปรายร้าน — ในฐานข้อมูล';
-    $('#r-save').disabled = !show; $('#r-save').textContent = rawPending ? 'บันทึกเข้าฐานข้อมูล' : 'บันทึกการตั้งค่า AVG';
+    $('#r-save').disabled = !show; $('#r-save').textContent = rawPending ? (shipPlan(rawPending).older ? 'บันทึกไฟล์เก่า (ไม่อัปเดตสถานะ)' : 'บันทึกเข้าฐานข้อมูล') : 'บันทึกการตั้งค่า AVG';
     if (!show) { tb.appendChild(el('tr', null, [el('td', { colspan: 10, class: 'empty', text: 'ยังไม่มีข้อมูล — เลือกไฟล์ Raw data ด้านบน' })])); return; }
     show.dealers.forEach(function (d) {
       tb.appendChild(el('tr', null, [el('td', { text: d.code }), el('td', { text: dealerInfo(d.code).name || '' }), el('td', { text: nfmt(targetOf(tmap, d, show.meta).y) }), el('td', { text: nfmt(targetOf(tmap, d, show.meta).m) }),
@@ -2110,15 +2222,20 @@ var XR = (function () {
   $('#r-save').addEventListener('click', function () {
     var btn = $('#r-save'), src = rawPending || S.raw; if (!src) return;
     var st = rawSettings(), m = {}, k; for (k in src.meta) m[k] = src.meta[k]; m.avgDiv = st.avgDiv; m.avgSubCur = st.avgSubCur;
-    confirmBtn(btn, rawPending ? 'ยืนยันแทนที่ Raw data ทั้งหมด?' : 'ยืนยันบันทึกการตั้งค่า?', function () {
+    var plan = rawPending ? shipPlan(rawPending) : null, old = !!(plan && plan.older);
+    confirmBtn(btn, !rawPending ? 'ยืนยันบันทึกการตั้งค่า?' : old ? 'ยืนยันบันทึกไฟล์เก่า (ไม่อัปเดตสถานะ)?' : 'ยืนยันแทนที่ Raw data ทั้งหมด?', function () {
       busy(btn, true, 'กำลังบันทึก…');
-      var plan = rawPending ? shipPlan(rawPending, S.raw) : { ids: [] };
-      api.saveRaw({ meta: m, cells: src.cells, dealers: src.dealers }).then(function (r) { setRaw(r); return plan.ids.length ? api.setMany(plan.ids, { status: 'SHIPPED' }) : { ids: [] }; }).then(function (r2) {
-        busy(btn, false); S.bookings.forEach(function (b) { if (r2.ids.indexOf(b.id) >= 0) b.status = 'SHIPPED'; }); renderRaw(true);
-        $('#r-msg').textContent = 'บันทึกแล้ว — ฟอร์มในเมนู Export Data ใช้ข้อมูลชุดนี้ทันที' + (r2.ids.length ? ' · THS เพิ่มขึ้น → เปลี่ยนเป็น "จัดส่งแล้ว" ' + r2.ids.length + ' คัน' : ''); toast('บันทึก Raw data แล้ว' + (r2.ids.length ? ' · จัดส่งแล้ว ' + r2.ids.length + ' คัน' : '')); })
-        .catch(function (e) { busy(btn, false); onErr(e); });
+      // V2.0: บันทึก Raw + อัปเดต "จัดส่งแล้ว" ใน Backend ครั้งเดียว — ถ้าขั้นใดล้มเหลว ระบบย้อนกลับทั้งหมด
+      var job = rawPending ? api.saveRawShip({ meta: m, cells: src.cells, dealers: src.dealers }, old) : api.saveRaw({ meta: m, cells: src.cells, dealers: src.dealers });
+      job.then(function (r) {
+        busy(btn, false); var sp = r.ship || { ids: [] }; setRaw(r);
+        S.bookings.forEach(function (b) { if (sp.ids.indexOf(b.id) >= 0) { b.status = 'SHIPPED'; b.shippedAt = lnow(); } }); renderRaw(true);
+        var how = !rawPending ? '' : sp.older ? ' · ไฟล์เก่า: บันทึกข้อมูลแล้ว แต่ไม่อัปเดตสถานะจัดส่ง' : sp.first ? ' · ไฟล์แรกของเดือน: ตั้งเป็นฐาน THS แล้ว (ยังไม่เปลี่ยนสถานะ)' : sp.ids.length ? ' · THS เพิ่มขึ้น → เปลี่ยนเป็น "จัดส่งแล้ว" ' + sp.ids.length + ' คัน (' + sp.bookingNos.slice(0, 8).join(', ') + (sp.bookingNos.length > 8 ? ' …' : '') + ')' : ' · THS ยังไม่เกินยอดสูงสุดของเดือน → ไม่มีคันเปลี่ยนสถานะ';
+        $('#r-msg').textContent = 'บันทึกแล้ว — ฟอร์มในเมนู Export Data ใช้ข้อมูลชุดนี้ทันที' + how; toast('บันทึก Raw data แล้ว' + (sp.ids.length ? ' · จัดส่งแล้ว ' + sp.ids.length + ' คัน' : ''));
+      }).catch(function (e) { busy(btn, false); if (e && e.code === 'OLD_FILE') $('#r-msg').textContent = '⚠️ ' + e.message; onErr(e); });
     });
   });
+
 
   // V1.38: ดีลเลอร์ — กล่องรอส่งมอบ (ติ๊กหลายคัน) + Record คันที่ส่งมอบแล้ว + แถบแจ้งเตือนจำนวนวันที่รอส่งมอบ
   var HOSEL = {};
