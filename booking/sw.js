@@ -1,6 +1,6 @@
-/* Service worker ของระบบรับข้อมูลยอดจอง (scope: booking/) — V1.41
+/* Service worker ของระบบรับข้อมูลยอดจอง (scope: booking/) — V1.42
    หน้าเว็บ: ดึงจากเน็ตก่อน (ได้เวอร์ชันล่าสุดเสมอ) ถ้าออฟไลน์ใช้สำเนาล่าสุด · ข้อมูลยอดจอง (Google Apps Script) ไม่ถูกแคช */
-const C = 'hbk-1.41';
+const C = 'hbk-1.42';
 const SHELL = ['./', './index.html', './summary.html', './export.html', './manifest-dealer.webmanifest', './manifest-admin.webmanifest', './icons/dealer-192.png', './icons/admin-192.png', '../fonts/aphl-400.woff', '../fonts/aphl-700.woff'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hbk-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));

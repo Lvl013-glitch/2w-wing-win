@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.41">
+<meta name="app-version" content="V1.42">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -243,6 +243,12 @@ tbody tr:hover{background:#FFF7F7}
 .why{font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 10px;background:#EEF0F3;color:#4A4F59;white-space:nowrap}.why.bad{background:#FDE7E9;color:#B0000C}.why.mid{background:#FFF3D9;color:#9A5B00}
 .mcgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mcgrid h3{font-size:14.5px;margin:0 0 8px}.mcgrid .tw{max-height:320px;overflow:auto}
 @media(max-width:800px){.mcgrid{grid-template-columns:1fr}}
+
+/* V1.42 หมุน Pivot อัตโนมัติ */
+.autocard{border-color:#CFDDF5;background:linear-gradient(180deg,#F5F9FF,#fff 120px)}
+.autohead{display:flex;gap:14px;align-items:center}.autoic{flex:0 0 52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#3D8BFF,#1F5FBF);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 6px 16px rgba(31,95,191,.25)}
+.autosteps{margin:14px 0 12px;padding-left:22px;line-height:1.9}.autosteps li::marker{font-weight:700;color:#1F5FBF}
+.okb{font-weight:700;color:#18794E}.ngb{font-weight:700;color:#B0000C}
 </style>
 </head>
 <body data-page="export">
@@ -443,6 +449,18 @@ tbody tr:hover{background:#FFF7F7}
       <div class="gwrap" id="g-preview"></div>
     </div>
     <div id="x-raw" hidden>
+      <div class="card autocard" id="a-auto"><!-- V1.42: หมุน Pivot อัตโนมัติจากคอม -->
+        <div class="autohead"><div class="autoic" aria-hidden="true">⏱</div><div><h2>หมุน Pivot อัตโนมัติจากคอม · ทุกวัน 08:00 และ 14:00</h2>
+          <p class="sub" style="margin:2px 0 0">คอม Windows ที่มี Excel จะ Refresh Pivot → บันทึกไฟล์ชื่อตามเวลา → ส่งเข้าระบบ → อัปเดตสถานะ "จัดส่งแล้ว" ให้เอง</p></div></div>
+        <ol class="autosteps">
+          <li>กด <b>ดาวน์โหลดชุดติดตั้ง</b> ได้ไฟล์ HondaRawAuto.zip</li>
+          <li>แตกไฟล์ไว้ในโฟลเดอร์ถาวร เช่น <b>Documents\HondaRawAuto</b> (อย่าไว้ใน Downloads)</li>
+          <li>ดับเบิลคลิก <b>Install.cmd</b> → เลือกไฟล์ Excel ที่มี Pivot → เลือกโฟลเดอร์เก็บไฟล์ → กดทดสอบ</li>
+          <li>เสร็จ! ดูผลการนำเข้าได้ที่ตารางด้านล่าง (ทดสอบซ้ำได้ด้วย RunNow.cmd · ยกเลิกด้วย Uninstall.cmd)</li>
+        </ol>
+        <div class="acts"><button class="btn" type="button" id="a-dl">ดาวน์โหลดชุดติดตั้ง (.zip)</button><span class="hint" id="a-keyst" style="margin:0"></span></div>
+        <div class="tw" style="margin-top:12px"><table id="a-log"><thead><tr><th>เวลา</th><th>ไฟล์</th><th>ผล</th></tr></thead><tbody></tbody></table></div>
+      </div>
       <div class="card"><h2>Raw Data (AVG · STK · BAL · Target ในฟอร์ม)</h2>
         <p class="sub">อัปโหลดไฟล์ <b>Raw_data_update_Quota (.xlsx)</b> ที่มีชีต DLR TG · DLS · DLS AVG · THS · THS 2026 (ยอดทั้งปี) · BAL · STK — ระบบอ่านไฟล์ในเครื่องนี้ แล้วเก็บเฉพาะร้านที่อยู่ในเมนู "ร้าน &amp; PIN" ลงฐานข้อมูล โดยแทนที่ข้อมูลชุดเดิมทั้งหมด</p>
         <p class="hint" id="r-status"></p>
@@ -825,7 +843,7 @@ var FD = (function () {
 
 </script>
 <script>
-/* XR V1.3 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
+/* XR V1.4 — อ่านไฟล์ .xlsx ในเบราว์เซอร์โดยไม่ใช้ไลบรารีภายนอก (unzip ด้วย DecompressionStream)
    และแปลงไฟล์ Raw_data_update_Quota เป็นชุดข้อมูล AVG / STK / BAL / Target สำหรับฟอร์ม Allocation Quota */
 var XR = (function () {
   'use strict';
@@ -880,22 +898,32 @@ var XR = (function () {
     return rows;
   }
   // อ่านเฉพาะชีตที่ต้องการ (ชื่อชีตเทียบแบบไม่สนตัวพิมพ์/ช่องว่างหัวท้าย) -> {ชื่อชีต: rows[r][c]}
+  // V1.4: แยกขั้น "เลือกชีต" ออกมา ใช้ได้ทั้งเบราว์เซอร์ (อ่านแบบ async) และ Backend (Utilities.unzip อ่านแบบ sync)
+  function sheetPlan(wbXml, relXml, want, extra) {
+    if (!wbXml || !relXml) throw err('ไฟล์นี้ไม่ใช่ไฟล์ Excel (.xlsx)');
+    var rel = {}, re = /<Relationship\b[^>]*>/g, m, jobs = [], found = [], wl = want.map(function (w) { return w.toLowerCase(); });
+    while ((m = re.exec(relXml))) { var id = /\bId="([^"]+)"/.exec(m[0]), tg = /\bTarget="([^"]+)"/.exec(m[0]); if (id && tg) rel[id[1]] = tg[1].replace(/^\/?(xl\/)?/, 'xl/'); }
+    var sh = /<sheet\b[^>]*>/g;
+    while ((m = sh.exec(wbXml))) {
+      var tag = m[0], nm = /\bname="([^"]*)"/.exec(tag), rid = /\br:id="([^"]+)"/.exec(tag); if (!nm || !rid) continue;
+      var name = xml(nm[1]).trim(), k = wl.indexOf(name.toLowerCase()); found.push(name);
+      if ((k < 0 && !(extra && extra.test(name))) || !rel[rid[1]]) continue;
+      jobs.push({ key: k < 0 ? name : want[k], path: rel[rid[1]] });
+    }
+    return { jobs: jobs, found: found };
+  }
+  function sstOf(x) { var sst = [], si = /<si\b[^>]*>([\s\S]*?)<\/si>/g, m; if (x) while ((m = si.exec(x))) sst.push(texts(m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, ''))); return sst; }
   function readSheets(buf, want, extra) {   // extra: RegExp ของชื่อชีตเสริม (เก็บภายใต้ชื่อชีตจริง)
-    var z = unzip(buf), out = {}, found = [];
+    var z = unzip(buf), out = {}, pl, sst;
     return Promise.all([z.read('xl/workbook.xml'), z.read('xl/_rels/workbook.xml.rels'), z.read('xl/sharedStrings.xml')]).then(function (r) {
-      if (!r[0] || !r[1]) throw err('ไฟล์นี้ไม่ใช่ไฟล์ Excel (.xlsx)');
-      var rel = {}, re = /<Relationship\b[^>]*>/g, m, sst = [], si = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
-      while ((m = re.exec(r[1]))) { var id = /\bId="([^"]+)"/.exec(m[0]), tg = /\bTarget="([^"]+)"/.exec(m[0]); if (id && tg) rel[id[1]] = tg[1].replace(/^\/?(xl\/)?/, 'xl/'); }
-      if (r[2]) while ((m = si.exec(r[2]))) sst.push(texts(m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '')));
-      var sh = /<sheet\b[^>]*>/g, jobs = [], wl = want.map(function (w) { return w.toLowerCase(); });
-      while ((m = sh.exec(r[0]))) (function (tag) {
-        var nm = /\bname="([^"]*)"/.exec(tag), rid = /\br:id="([^"]+)"/.exec(tag); if (!nm || !rid) return;
-        var name = xml(nm[1]).trim(), k = wl.indexOf(name.toLowerCase()); found.push(name);
-        if ((k < 0 && !(extra && extra.test(name))) || !rel[rid[1]]) return;
-        jobs.push(z.read(rel[rid[1]]).then(function (x) { if (x) out[k < 0 ? name : want[k]] = sheetRows(x, sst); }));
-      })(m[0]);
-      return Promise.all(jobs);
-    }).then(function () { return { sheets: out, names: found }; });
+      pl = sheetPlan(r[0], r[1], want, extra); sst = sstOf(r[2]);
+      return Promise.all(pl.jobs.map(function (j) { return z.read(j.path).then(function (x) { if (x) out[j.key] = sheetRows(x, sst); }); }));
+    }).then(function () { return { sheets: out, names: pl.found }; });
+  }
+  function readSheetsSync(get, want, extra) {   // get(path) -> ข้อความ XML หรือ null
+    var pl = sheetPlan(get('xl/workbook.xml'), get('xl/_rels/workbook.xml.rels'), want, extra), sst = sstOf(get('xl/sharedStrings.xml')), out = {};
+    pl.jobs.forEach(function (j) { var x = get(j.path); if (x) out[j.key] = sheetRows(x, sst); });
+    return { sheets: out, names: pl.found };
   }
 
   /* ---------- Raw_data_update_Quota -> ชุดข้อมูล ---------- */
@@ -1022,7 +1050,7 @@ var XR = (function () {
     var missing = dealerCodes.map(S).filter(function (c) { return !dl[c]; });
     return { meta: meta, dealers: dealers, cells: order.map(function (k) { return cells[k]; }).concat(targets), warnings: warn, missing: missing, sheetsFound: Object.keys(pv).concat(yused ? [yused] : []).concat(tg ? ['DLR TG'] : []) };
   }
-  return { readSheets: readSheets, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
+  return { readSheets: readSheets, readSheetsSync: readSheetsSync, parseRaw: parseRaw, WANT: WANT, EXTRA: EXTRA, TARGET: TARGET, THSY: THSY, SUM: SUM };
 })();
 
 /* ===== V1.39: คู่มือดีลเลอร์ แบบ Visual — รูป 16:9 (1920×1080) เน้นไอคอน ตัวอักษรน้อย คำสำคัญไฮไลต์ ลำดับชัด ===== */
@@ -1164,7 +1192,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.41 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.42 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1243,6 +1271,8 @@ var XR = (function () {
       saveModels: function (rows) { return call('saveModels', { rows: rows }); },
       getRaw: function () { return call('getRaw'); },
       saveRaw: function (p) { return call('saveRaw', { meta: p.meta, cells: p.cells, dealers: p.dealers }); },
+      newImportKey: function () { return call('newImportKey'); },
+      importStatus: function () { return call('importStatus'); },
       saveRawShip: function (p, allowOlder) { return call('saveRawShip', { meta: p.meta, cells: p.cells, dealers: p.dealers, allowOlder: !!allowOlder }); },
       setStatus: function (id, status, reason) { return call('setStatus', { id: id, status: status, reason: reason || '' }); },
       setMany: function (ids, o) { return call('setMany', { ids: ids, inForm: o.inForm, status: o.status, reason: o.reason }); }
@@ -1298,6 +1328,8 @@ var XR = (function () {
       saveModels: function (rows) { return P(function () { me(); var d = db(); d.models = rows; store.set(KEY, d); return rows; }); },
       getRaw: function () { return P(function () { me(); return db().raw || { meta: {}, cells: [], dealers: [] }; }); },
       saveRaw: function (p) { return P(function () { me(); var d = db(), m = {}, k; for (k in p.meta) m[k] = p.meta[k]; m.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' '); m.cells = p.cells.length; m.dealers = p.dealers.length; d.raw = { meta: m, cells: p.cells, dealers: p.dealers }; store.set(KEY, d); return d.raw; }); },
+      newImportKey: function () { return P(function () { me(); return { key: 'HBK-DEMO-' + Date.now() }; }); },
+      importStatus: function () { return P(function () { me(); return { hasKey: false, log: [] }; }); },
       saveRawShip: function (p, allowOlder) { return P(function () {
         me(); var d = db(), cur = d.raw || { meta: {} }, x = shipCalc(cur.meta || {}, cur.hwm, p, d.bookings, allowOlder);
         if (x.older && !allowOlder) throw fail('OLD_FILE', 'ไฟล์นี้เก่ากว่าไฟล์ในระบบ — ไม่รับไฟล์เก่า');
@@ -2148,6 +2180,50 @@ var XR = (function () {
       api.saveModels(all).then(function (r) { busy(btn, false); S.models = r || all; renderModels(); toast('เพิ่มเข้า Model Master ' + rows.length + ' รายการ (ชื่อรุ่นที่ไม่รู้จะใช้ Model code แทน แก้ได้ภายหลัง)'); }).catch(function (e) { busy(btn, false); onErr(e); });
     });
   });
+
+  // V1.42: ชุดติดตั้ง "หมุน Pivot อัตโนมัติ" (Windows) — สร้าง .zip ในเบราว์เซอร์ พร้อม Import Key
+  var AUTO_PS1 = "# ==========================================================================================\n#  HondaRawAuto.ps1  (V1.0) — หมุน Pivot ไฟล์ Raw data อัตโนมัติ แล้วส่งเข้าระบบยอดจองฮอนด้า\n#  ทำงานทุกวัน 08:00 และ 14:00 ผ่าน Windows Task Scheduler (คอมต้องเปิดและล็อกอินอยู่)\n#  ติดตั้ง: ดับเบิลคลิก Install.cmd   ·   ทดสอบทันที: RunNow.cmd   ·   ยกเลิก: Uninstall.cmd\n# ==========================================================================================\nparam([switch]$Install, [switch]$Run, [switch]$Uninstall)\n$ErrorActionPreference = 'Stop'\n$ApiUrl    = '__API_URL__'\n$ImportKey = '__IMPORT_KEY__'\n$TaskName  = 'HondaRawAuto'\n$Here      = Split-Path -Parent $MyInvocation.MyCommand.Path\n$CfgPath   = Join-Path $Here 'HondaRawAuto.config.json'\n$LogPath   = Join-Path $Here 'HondaRawAuto.log'\n\nfunction Log([string]$m) {\n  $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $m\n  Add-Content -Path $LogPath -Value $line -Encoding UTF8\n  Write-Host $line\n}\nfunction Ask([string]$text, [string]$title) {\n  Add-Type -AssemblyName System.Windows.Forms\n  return [System.Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Question') -eq 'Yes'\n}\nfunction Info([string]$text) {\n  Add-Type -AssemblyName System.Windows.Forms\n  [void][System.Windows.Forms.MessageBox]::Show($text, 'Honda Raw Auto', 'OK', 'Information')\n}\n\n# ---------------- ติดตั้ง ----------------\nfunction Do-Install {\n  Add-Type -AssemblyName System.Windows.Forms\n  Info \"ขั้นที่ 1/2: เลือกไฟล์ Excel ต้นฉบับที่มี Pivot (ไฟล์ที่ปกติกด Refresh All)\"\n  $dlg = New-Object System.Windows.Forms.OpenFileDialog\n  $dlg.Title = 'เลือกไฟล์ Excel ที่มี Pivot (Raw data)'\n  $dlg.Filter = 'Excel (*.xlsx;*.xlsm;*.xlsb;*.xls)|*.xlsx;*.xlsm;*.xlsb;*.xls'\n  if ($dlg.ShowDialog() -ne 'OK') { Log 'ยกเลิกการติดตั้ง (ไม่ได้เลือกไฟล์)'; return }\n  $src = $dlg.FileName\n  Info \"ขั้นที่ 2/2: เลือกโฟลเดอร์สำหรับเก็บไฟล์ที่หมุนแล้ว (Raw_data_update_Quota_วัน-เวลา.xlsx)\"\n  $fb = New-Object System.Windows.Forms.FolderBrowserDialog\n  $fb.Description = 'โฟลเดอร์เก็บไฟล์ Raw data ที่หมุนแล้ว'\n  $fb.SelectedPath = Split-Path -Parent $src\n  if ($fb.ShowDialog() -ne 'OK') { $out = Join-Path $Here 'output' } else { $out = $fb.SelectedPath }\n  if (-not (Test-Path $out)) { New-Item -ItemType Directory -Path $out | Out-Null }\n  @{ source = $src; outDir = $out } | ConvertTo-Json | Set-Content -Path $CfgPath -Encoding UTF8\n\n  $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"' + $PSCommandPath + '\" -Run'\n  $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg -WorkingDirectory $Here\n  $trg = @((New-ScheduledTaskTrigger -Daily -At '08:00'), (New-ScheduledTaskTrigger -Daily -At '14:00'))\n  $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew\n  Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Description 'หมุน Pivot Raw data แล้วส่งเข้าระบบยอดจองฮอนด้า (08:00 / 14:00)' -Force | Out-Null\n  Log \"ติดตั้งแล้ว: ไฟล์ต้นฉบับ = $src · เก็บไฟล์ที่ = $out · เวลา 08:00 และ 14:00 ทุกวัน\"\n  if (Ask \"ติดตั้งเรียบร้อย ✓`n`nระบบจะหมุน Pivot และส่งเข้าระบบทุกวัน 08:00 และ 14:00`n(คอมต้องเปิดและล็อกอินอยู่ ถ้าปิดเครื่องไว้ จะทำทันทีที่เปิดเครื่อง)`n`nทดสอบตอนนี้เลยไหม?\" 'Honda Raw Auto') { Do-Run }\n}\n\n# ---------------- ยกเลิก ----------------\nfunction Do-Uninstall {\n  try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false; Log 'ยกเลิกการตั้งเวลาแล้ว' } catch { Log 'ไม่พบการตั้งเวลา (อาจยกเลิกไปแล้ว)' }\n  Info 'ยกเลิกการหมุนอัตโนมัติแล้ว'\n}\n\n# ---------------- หมุน Pivot + ส่งเข้าระบบ ----------------\nfunction Release($o) { if ($o) { try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($o) } catch {} } }\nfunction Do-Run {\n  if (-not (Test-Path $CfgPath)) { Log 'ยังไม่ได้ติดตั้ง — ดับเบิลคลิก Install.cmd ก่อน'; exit 1 }\n  $cfg = Get-Content -Path $CfgPath -Raw -Encoding UTF8 | ConvertFrom-Json\n  $src = $cfg.source; $outDir = $cfg.outDir\n  if (-not (Test-Path $src)) { Log \"ไม่พบไฟล์ต้นฉบับ: $src\"; exit 1 }\n  if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }\n  $name = 'Raw_data_update_Quota_{0:dd-MM-yy-HH.mm}.xlsx' -f (Get-Date)\n  $out = Join-Path $outDir $name\n  Log \"เริ่มหมุน Pivot: $src\"\n  $xl = $null; $wb = $null\n  try {\n    $xl = New-Object -ComObject Excel.Application\n    $xl.Visible = $false; $xl.DisplayAlerts = $false; $xl.AskToUpdateLinks = $false; $xl.ScreenUpdating = $false\n    $wb = $xl.Workbooks.Open($src, 0, $false)\n    foreach ($c in $wb.Connections) {   # ให้ Refresh รอจนเสร็จ (ไม่ทำเบื้องหลัง)\n      try { $c.OLEDBConnection.BackgroundQuery = $false } catch {}\n      try { $c.ODBCConnection.BackgroundQuery = $false } catch {}\n    }\n    $wb.RefreshAll(); $xl.CalculateUntilAsyncQueriesDone()\n    foreach ($pc in $wb.PivotCaches()) { try { $pc.Refresh() } catch {} }   # Pivot ที่อ้างชีตในไฟล์\n    $wb.RefreshAll(); $xl.CalculateUntilAsyncQueriesDone()\n    $wb.Save()\n    if ([IO.Path]::GetExtension($src).ToLower() -eq '.xlsx') { $wb.SaveCopyAs($out) }\n    else {\n      $tmp = Join-Path $env:TEMP ('hra_' + [guid]::NewGuid().ToString('N') + [IO.Path]::GetExtension($src))\n      $wb.SaveCopyAs($tmp); $w2 = $xl.Workbooks.Open($tmp); $w2.SaveAs($out, 51); $w2.Close($false); Release $w2; Remove-Item $tmp -Force\n    }\n    Log \"บันทึกไฟล์แล้ว: $out\"\n  } catch {\n    Log ('หมุน Pivot ไม่สำเร็จ: ' + $_.Exception.Message); exit 2\n  } finally {\n    if ($wb) { try { $wb.Close($false) } catch {} ; Release $wb }\n    if ($xl) { try { $xl.Quit() } catch {} ; Release $xl }\n    [GC]::Collect(); [GC]::WaitForPendingFinalizers()\n  }\n\n  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\n  $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($out))\n  $body = @{ action = 'importRaw'; key = $ImportKey; fileName = $name; b64 = $b64 } | ConvertTo-Json -Compress\n  $bytes = [Text.Encoding]::UTF8.GetBytes($body)\n  for ($i = 1; $i -le 3; $i++) {\n    try {\n      $res = Invoke-RestMethod -Uri $ApiUrl -Method Post -ContentType 'text/plain; charset=utf-8' -Body $bytes -TimeoutSec 300\n      if ($res.ok) {\n        $d = $res.data\n        $msg = if ($d.first) { 'ไฟล์แรกของเดือน ตั้งเป็นฐาน THS' } else { \"จัดส่งแล้ว $($d.shipped) คัน\" }\n        Log \"ส่งเข้าระบบสำเร็จ: $name · $($d.dealers) ร้าน · $msg\"\n        break\n      }\n      Log (\"ระบบไม่รับไฟล์: \" + $res.error); break   # เช่น ไฟล์เก่ากว่า / Key ผิด — ไม่ลองซ้ำ\n    } catch {\n      Log (\"ส่งไม่สำเร็จ (ครั้งที่ $i): \" + $_.Exception.Message)\n      if ($i -lt 3) { Start-Sleep -Seconds (30 * $i) }\n    }\n  }\n  # เก็บไฟล์ที่หมุนแล้วไว้ 60 ไฟล์ล่าสุด\n  Get-ChildItem -Path $outDir -Filter 'Raw_data_update_Quota_*.xlsx' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 60 | Remove-Item -Force -ErrorAction SilentlyContinue\n}\n\nif ($Install) { Do-Install } elseif ($Uninstall) { Do-Uninstall } else { Do-Run }\n";
+  function crc32(u8) { var c, crc = -1, i, k; if (!crc32.t) { crc32.t = []; for (i = 0; i < 256; i++) { c = i; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crc32.t[i] = c >>> 0; } } for (i = 0; i < u8.length; i++) crc = crc32.t[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ -1) >>> 0; }
+  function zipStore(files) {   // files: [{name, data(Uint8Array)}] — เก็บแบบไม่บีบอัด
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0;
+    function le(n, b) { var a = []; for (var i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; }
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+      var lh = [].concat(le(0x04034b50, 4), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(sz, 4), le(sz, 4), le(nm.length, 2), le(0, 2));
+      parts.push(new Uint8Array(lh), nm, f.data);
+      cen.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(sz, 4), le(sz, 4), le(nm.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4))), nm);
+      off += lh.length + nm.length + sz;
+    });
+    var csz = 0; cen.forEach(function (c) { csz += c.length; });
+    var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(csz, 4), le(off, 4), le(0, 2)));
+    return new Blob(parts.concat(cen, [end]), { type: 'application/zip' });
+  }
+  function autoZip(key) {
+    var enc = new TextEncoder(), bom = function (s) { return enc.encode('﻿' + s); }, crlf = function (s) { return enc.encode(s.replace(/\r?\n/g, '\r\n')); };
+    var ps1 = AUTO_PS1.replace('__API_URL__', CFG.API_URL).replace('__IMPORT_KEY__', key);
+    var cmd = function (sw, title) { return crlf('@echo off\nchcp 65001 >nul\ntitle ' + title + '\ncd /d "%~dp0"\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0HondaRawAuto.ps1" ' + sw + '\necho.\npause\n'); };
+    var readme = 'หมุน Pivot อัตโนมัติ — ระบบยอดจองรถจักรยานยนต์ฮอนด้า\n\n1) แตกไฟล์ zip นี้ไว้ในโฟลเดอร์ถาวร เช่น Documents\\HondaRawAuto (อย่าไว้ใน Downloads)\n2) ดับเบิลคลิก Install.cmd → เลือกไฟล์ Excel ที่มี Pivot → เลือกโฟลเดอร์เก็บไฟล์ → กดทดสอบ\n   (ถ้า Windows ขึ้นเตือนสีฟ้า ให้กด More info → Run anyway)\n3) ทุกวัน 08:00 และ 14:00 คอมจะหมุน Pivot → บันทึกไฟล์ Raw_data_update_Quota_วัน-เดือน-ปี-ชม.นาที.xlsx → ส่งเข้าระบบเอง\n   - คอมต้องเปิดและล็อกอิน Windows อยู่ (ถ้าปิดเครื่องไว้ จะทำทันทีที่เปิดเครื่อง)\n   - ต้องต่อเน็ต/VPN ของบริษัทได้ เหมือนตอนกด Refresh All เอง\n4) ทดสอบเองได้ทุกเมื่อ: RunNow.cmd · ยกเลิก: Uninstall.cmd · ประวัติการทำงาน: HondaRawAuto.log\n\nไฟล์ HondaRawAuto.ps1 มี Import Key ของระบบอยู่ — อย่าส่งต่อให้คนอื่น\nถ้าสร้างชุดติดตั้งใหม่จากหน้าเว็บ Key เก่าจะใช้ไม่ได้ ต้องติดตั้งใหม่ด้วยชุดล่าสุด\n';
+    return zipStore([{ name: 'HondaRawAuto.ps1', data: bom(ps1.replace(/\r?\n/g, '\r\n')) }, { name: 'Install.cmd', data: cmd('-Install', 'Install Honda Raw Auto') }, { name: 'RunNow.cmd', data: cmd('-Run', 'Run Honda Raw Auto') }, { name: 'Uninstall.cmd', data: cmd('-Uninstall', 'Uninstall Honda Raw Auto') }, { name: 'README.txt', data: bom(readme.replace(/\n/g, '\r\n')) }]);
+  }
+  function renderAuto() {
+    var tb = $('#a-log tbody'); if (!tb) return;
+    api.importStatus().then(function (s) {
+      $('#a-keyst').textContent = s.hasKey ? 'มี Import Key แล้ว · ดาวน์โหลดใหม่ = สร้าง Key ใหม่ (ชุดเก่าจะใช้ไม่ได้)' : 'ยังไม่ได้ติดตั้ง';
+      tb.textContent = '';
+      (s.log || []).slice(0, 10).forEach(function (x) {
+        tb.appendChild(el('tr', null, [el('td', { text: x.at || '' }), el('td', { class: 'mono', text: x.file || '' }), el('td', null, [x.ok ? el('span', { class: 'okb', text: '✓ สำเร็จ · ' + x.dealers + ' ร้าน · ' + (x.first ? 'ไฟล์แรกของเดือน (ตั้งฐาน)' : 'จัดส่งแล้ว ' + x.shipped + ' คัน') }) : el('span', { class: 'ngb', text: '✗ ' + (x.error || 'ไม่สำเร็จ') })])]));
+      });
+      if (!(s.log || []).length) tb.appendChild(el('tr', null, [el('td', { colspan: 3, class: 'empty', text: 'ยังไม่มีการนำเข้าอัตโนมัติ' })]));
+    }).catch(function () {});
+  }
+  $('#a-dl').addEventListener('click', function () {
+    var btn = $('#a-dl');
+    if (DEMO) { toast('โหมดทดลอง: ต้องตั้งค่า API_URL ก่อน'); return; }
+    confirmBtn(btn, 'ยืนยันสร้าง Key ใหม่ + ดาวน์โหลด?', function () {
+      busy(btn, true, 'กำลังสร้าง…');
+      api.newImportKey().then(function (r) { busy(btn, false); download(autoZip(r.key), 'HondaRawAuto.zip'); toast('ดาวน์โหลดชุดติดตั้งแล้ว — แตกไฟล์แล้วดับเบิลคลิก Install.cmd'); renderAuto(); }).catch(function (e) { busy(btn, false); onErr(e); });
+    });
+  });
   function renderModels() {
     var tb = $('#m-table tbody'); tb.textContent = '';
     S.models.slice(0, 500).forEach(function (m) { tb.appendChild(el('tr', null, FIELDS.map(function (f) { return el('td', { text: m[f] }); }))); });
@@ -2341,7 +2417,7 @@ var XR = (function () {
     $('#x-sub').textContent = xTab === 'form' ? 'Allocation Quota Approval Form — ออกเป็น Spreadsheet (.xlsx) และรูปภาพ (.png)' : (xTab === 'dealers' ? 'รายชื่อร้านผู้จำหน่ายและ PIN สำหรับล็อคอิน' : 'รายการรุ่นที่ร้านกดเลือกในหน้ากรอกข้อมูล');
     if (xTab === 'raw') $('#x-sub').textContent = 'ข้อมูลดิบสำหรับช่อง AVG · STK · BAL และ Target ในฟอร์ม Allocation Quota';
     if (xTab === 'guide') { $('#x-title').textContent = 'คู่มือดีลเลอร์'; $('#x-sub').textContent = 'วิธีใช้งานระบบสำหรับร้านผู้จำหน่าย — กรอกข้อมูล · อัปเดตสถานะ / ยืนยันส่งมอบ · Dashboard สรุปยอดจองรายคัน (Export เป็นรูป 16:9)'; }
-    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else if (xTab === 'raw') renderRaw(true); else if (xTab === 'guide') renderGuide(); else renderModels();
+    if (xTab === 'form') renderExportForm(); else if (xTab === 'dealers') { renderDealers(); loadDealers(); } else if (xTab === 'raw') { renderRaw(true); renderAuto(); } else if (xTab === 'guide') renderGuide(); else renderModels();
   }
 
   /* ---------- start ---------- */
