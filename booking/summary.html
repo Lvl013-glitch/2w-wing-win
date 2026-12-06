@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.42">
+<meta name="app-version" content="V1.43">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -1192,7 +1192,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.42 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.43 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -2307,7 +2307,7 @@ var XR = (function () {
   $('#r-save').addEventListener('click', function () {
     var btn = $('#r-save'), src = rawPending || S.raw; if (!src) return;
     var st = rawSettings(), m = {}, k; for (k in src.meta) m[k] = src.meta[k]; m.avgDiv = st.avgDiv; m.avgSubCur = st.avgSubCur;
-    var plan = rawPending ? shipPlan(rawPending) : null, old = !!(plan && plan.older);
+    var plan = rawPending ? shipPlan(rawPending) : null, old = !!(plan && plan.older), pend = !!rawPending;
     confirmBtn(btn, !rawPending ? 'ยืนยันบันทึกการตั้งค่า?' : old ? 'ยืนยันบันทึกไฟล์เก่า (ไม่อัปเดตสถานะ)?' : 'ยืนยันแทนที่ Raw data ทั้งหมด?', function () {
       busy(btn, true, 'กำลังบันทึก…');
       // V2.0: บันทึก Raw + อัปเดต "จัดส่งแล้ว" ใน Backend ครั้งเดียว — ถ้าขั้นใดล้มเหลว ระบบย้อนกลับทั้งหมด
@@ -2315,7 +2315,7 @@ var XR = (function () {
       job.then(function (r) {
         busy(btn, false); var sp = r.ship || { ids: [] }; setRaw(r);
         S.bookings.forEach(function (b) { if (sp.ids.indexOf(b.id) >= 0) { b.status = 'SHIPPED'; b.shippedAt = lnow(); } }); renderRaw(true);
-        var how = !rawPending ? '' : sp.older ? ' · ไฟล์เก่า: บันทึกข้อมูลแล้ว แต่ไม่อัปเดตสถานะจัดส่ง' : sp.first ? ' · ไฟล์แรกของเดือน: ตั้งเป็นฐาน THS แล้ว (ยังไม่เปลี่ยนสถานะ)' : sp.ids.length ? ' · THS เพิ่มขึ้น → เปลี่ยนเป็น "จัดส่งแล้ว" ' + sp.ids.length + ' คัน (' + sp.bookingNos.slice(0, 8).join(', ') + (sp.bookingNos.length > 8 ? ' …' : '') + ')' : ' · THS ยังไม่เกินยอดสูงสุดของเดือน → ไม่มีคันเปลี่ยนสถานะ';
+        var how = !pend ? '' : sp.older ? ' · ไฟล์เก่า: บันทึกข้อมูลแล้ว แต่ไม่อัปเดตสถานะจัดส่ง' : sp.first ? ' · ไฟล์แรกของเดือน: ตั้งเป็นฐาน THS แล้ว (ยังไม่เปลี่ยนสถานะ)' : sp.ids.length ? ' · THS เพิ่มขึ้น → เปลี่ยนเป็น "จัดส่งแล้ว" ' + sp.ids.length + ' คัน (' + sp.bookingNos.slice(0, 8).join(', ') + (sp.bookingNos.length > 8 ? ' …' : '') + ')' : ' · THS ยังไม่เกินยอดสูงสุดของเดือน → ไม่มีคันเปลี่ยนสถานะ';
         $('#r-msg').textContent = 'บันทึกแล้ว — ฟอร์มในเมนู Export Data ใช้ข้อมูลชุดนี้ทันที' + how; toast('บันทึก Raw data แล้ว' + (sp.ids.length ? ' · จัดส่งแล้ว ' + sp.ids.length + ' คัน' : ''));
       }).catch(function (e) { busy(btn, false); if (e && e.code === 'OLD_FILE') $('#r-msg').textContent = '⚠️ ' + e.message; onErr(e); });
     });
