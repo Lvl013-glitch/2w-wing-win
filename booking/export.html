@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.43">
+<meta name="app-version" content="V1.44">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -249,6 +249,7 @@ tbody tr:hover{background:#FFF7F7}
 .autohead{display:flex;gap:14px;align-items:center}.autoic{flex:0 0 52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#3D8BFF,#1F5FBF);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 6px 16px rgba(31,95,191,.25)}
 .autosteps{margin:14px 0 12px;padding-left:22px;line-height:1.9}.autosteps li::marker{font-weight:700;color:#1F5FBF}
 .okb{font-weight:700;color:#18794E}.ngb{font-weight:700;color:#B0000C}
+.lockn{display:inline-block;font-size:12.5px;font-weight:700;color:#646A76;background:#EEF0F3;border-radius:999px;padding:4px 10px;white-space:nowrap}
 </style>
 </head>
 <body data-page="export">
@@ -1192,7 +1193,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.43 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.44 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1306,6 +1307,7 @@ var XR = (function () {
       saveBooking: function (b, qty) {
         return P(function () {
           var s = me(), d = db(), now = new Date().toISOString(), i;
+          if (b.id && s.role !== 'admin' && d.bookings.some(function (x) { return x.id === b.id && x.status; })) throw fail('LOCKED', 'รายการนี้อัปเดตสถานะแล้ว แก้ไขไม่ได้ — ติดต่อผู้จัด');
           if (b.id) { d.bookings.forEach(function (x) { if (x.id === b.id) FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { x[k] = b[k]; }); }); store.set(KEY, d); return { saved: 1 }; }
           var nos = [], pf = s.code + '-' + b.bookDate.slice(8, 10) + '.' + b.bookDate.slice(5, 7) + '.' + b.bookDate.slice(2, 4) + '-'; d.runs = d.runs || {}; for (i = 0; i < qty; i++) { d.runs[pf] = (d.runs[pf] || 0) + 1; var n = { id: uid() + i, createdAt: now, dealerCode: s.code, dealerName: s.name, bookingNo: pf + ('000' + d.runs[pf]).slice(-3), status: '' }; nos.push(n.bookingNo); FIELDS.concat(['bookDate', 'pickupDate', 'payType', 'contract']).forEach(function (k) { n[k] = b[k]; }); d.bookings.push(n); }
           store.set(KEY, d); return { saved: qty, bookingNos: nos };
@@ -1315,7 +1317,7 @@ var XR = (function () {
       setMany: function (ids, o) { return P(function () { var u = me(); if (u.role !== 'admin') throw fail('FORBIDDEN', 'เฉพาะผู้จัดเท่านั้น'); var d = db(), done = []; d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (o.inForm === true && o.status == null && b.status === 'REJECTED') return; if (o.status === 'REJECTED' && !String(o.reason || '').trim()) throw fail('INVALID', 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'); if (o.inForm === true || o.inForm === false) b.inForm = o.inForm; if (o.status != null) { b.status = o.status; b.rejectReason = o.status === 'REJECTED' ? String(o.reason || '') : ''; if (o.status === 'REJECTED' && o.inForm == null) b.inForm = false; if (o.status === 'SHIPPED') b.shippedAt = lnow(); if (o.status === 'HANDED_OVER') b.handedAt = lnow(); if (o.status === 'WAIT_SHIP') b.waitShipAt = lnow(); } done.push(b.id); }); store.set(KEY, d); return { ids: done, inForm: o.inForm == null ? null : o.inForm, status: o.status == null ? null : o.status }; }); },
       confirmHandover: function (id) { return P(function () { var u = me(), d = db(), b = d.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) throw fail('NOT_FOUND', 'ไม่พบรายการนี้'); if (u.role !== 'admin' && b.dealerCode !== u.code) throw fail('FORBIDDEN', 'ไม่มีสิทธิ์แก้รายการนี้'); if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้ว'); b.status = 'HANDED_OVER'; b.handedAt = lnow(); store.set(KEY, d); return { id: id, status: 'HANDED_OVER', handedAt: b.handedAt }; }); },
       confirmHandoverMany: function (ids) { return P(function () { var u = me(), d = db(), done = [], now = lnow(); d.bookings.forEach(function (b) { if (ids.indexOf(b.id) < 0 || b.deleted) return; if (u.role !== 'admin' && b.dealerCode !== u.code) return; if (b.status !== 'SHIPPED' && b.status !== 'WAIT_HANDOVER') return; b.status = 'HANDED_OVER'; b.handedAt = now; done.push(b.id); }); if (!done.length) throw fail('INVALID', 'ยืนยันส่งมอบได้เฉพาะคันที่จัดส่งแล้วของร้านตัวเอง'); store.set(KEY, d); return { ids: done, skipped: ids.length - done.length, status: 'HANDED_OVER', handedAt: now }; }); },
-      deleteBooking: function (id) { return P(function () { me(); var d = db(); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
+      deleteBooking: function (id) { return P(function () { var u = me(), d = db(); if (u.role !== 'admin' && d.bookings.some(function (x) { return x.id === id && x.status; })) throw fail('LOCKED', 'รายการนี้อัปเดตสถานะแล้ว ลบไม่ได้ — ติดต่อผู้จัด'); d.bookings = d.bookings.filter(function (x) { return x.id !== id; }); store.set(KEY, d); return { deleted: 1 }; }); },
       listDealers: function () { return P(function () { me(); return db().dealers; }); },
       upsertDealers: function (rows) {
         return P(function () {
@@ -1745,7 +1747,7 @@ var XR = (function () {
       if (note && admin) { note.classList.add('ed'); note.title = 'กดเพื่อแก้เหตุผล'; note.tabIndex = 0; note.setAttribute('role', 'button'); note.addEventListener('click', function () { askReason(b, function (reason) { applySt(stCell, 'REJECTED', reason); }, function () {}); }); }
       return el('tr', null, (pk ? [el('td', { class: 'pk' }, [pickBox(b)])] : []).concat([el('td', { text: String(i + 1) }), el('td', { class: 'mono', text: b.bookingNo || '' }), el('td', { class: 'stc' }, [stCell, note, waitNote(b)]), el('td', { class: 'mono', text: b.dealerCode })].concat(admin ? [el('td', { class: 'wrap', text: b.dealerName || '' }), el('td', { text: dealerInfo(b.dealerCode).province || '' })] : [],
         [el('td', { text: b.modelName }), el('td', { text: b.modelCode }), el('td', { text: b.modelType }), el('td', { text: b.colorCode }), el('td', { text: dmy(b.bookDate) }), el('td', { text: dmy(b.pickupDate) }), el('td', null, payCell(b)), el('td', null, conCell(b)),
-          el('td', null, [el('div', { class: 'acts' }, [edit, del])])])));
+          el('td', null, [(admin || !b.status) ? el('div', { class: 'acts' }, [edit, del]) : el('span', { class: 'lockn', title: 'อัปเดตสถานะแล้ว ดีลเลอร์แก้ไข/ลบไม่ได้', text: '🔒 ล็อกแล้ว' })])])));   // V1.44: ดีลเลอร์แก้ไข/ลบได้เฉพาะ "ยังไม่ระบุ"
     }
     function fillTable(sel, rows, emptyText, headBox) {
       var thead = $(sel + ' thead'), tbd = $(sel + ' tbody'); thead.textContent = ''; tbd.textContent = '';
