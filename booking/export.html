@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.39">
+<meta name="app-version" content="V1.40">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -1104,7 +1104,7 @@ var XR = (function () {
     var S = [
       [1, 'login', C.red, 'เข้าระบบ', ['ใส่ **รหัสร้าน 5 หลัก**', '+ **PIN 6 หลัก** (ดูกรอบขวา)']],
       [2, 'form', C.blue, 'กรอกยอดจอง', ['เลือก [[รุ่น]] → [[สี]] → [[วันรับรถ]]', 'กด **บันทึก** · 1 ครั้ง = **1 คัน**']],
-      [3, 'check', C.green, 'รอผู้จัดตรวจ', ['ผู้จัดกด **อนุมัติ** ให้ ✓', 'ไม่อนุมัติ = มีเหตุผลบอกในรายการ']],
+      [3, 'check', C.green, 'รอการอนุมัติ', ['ได้ **อนุมัติ** ✓ = ไปขั้นต่อไป', 'ไม่อนุมัติ = มีเหตุผลบอกในรายการ']],
       [4, 'truck', C.amber, 'รถถึงร้าน', ['สถานะเป็น **จัดส่งแล้ว**', 'ระบบ **นับวัน** เตือนให้ส่งมอบ']],
       [5, 'key', C.violet, 'ส่งมอบลูกค้า', ['ติ๊ก ☑ คันที่ส่งมอบแล้ว', 'กด **ยืนยันส่งมอบ** (ทีละหลายคันได้)']],
       [6, 'chart', C.ink, 'ดู Dashboard', ['ดูยอด · กรองวันที่ · ค้นหาได้', 'ประวัติ **ส่งมอบแล้ว** เก็บไว้ครบ']]
@@ -1147,15 +1147,19 @@ var XR = (function () {
     icon(ctx, 'app', 120, fy2 + fh / 2, 30, C.blue);
     text(ctx, 'เปิดระบบที่', 166, fy2 + fh / 2 - 10, 19, MUTED, 700);
     var link = (info.link || '').replace(/^https?:\/\//, ''), ls = 30; font(ctx, ls, 700); while (ctx.measureText(link).width > 560 && ls > 18) { ls--; font(ctx, ls, 700); } text(ctx, link, 166, fy2 + fh / 2 + 26, ls, '#1F5FBF', 700);
-    [['app', C.blue, 'กด **ติดตั้งแอป** มุมขวาบน'], ['lock', C.red, 'เก็บ **PIN** เป็นความลับนะ'], ['chat', C.green, 'สงสัยตรงไหน ทักผู้จัดได้เลย']].forEach(function (tp, i) {
-      var tx = 792 + i * 356; ctx.fillStyle = LINE; ctx.fillRect(tx - 24, fy2 + 22, 2, fh - 44); icon(ctx, tp[0], tx + 24, fy2 + fh / 2, 24, tp[1]); rich(ctx, tp[2], tx + 60, fy2 + fh / 2 + 9, 23, 282);
+    [['app', C.blue, 'กด **ติดตั้งแอป** มุมขวาบน', 770], ['lock', C.red, 'เก็บ **PIN** เป็นความลับนะ', 1100]].forEach(function (tp) {
+      var tx = tp[3]; ctx.fillStyle = LINE; ctx.fillRect(tx - 24, fy2 + 22, 2, fh - 44); icon(ctx, tp[0], tx + 24, fy2 + fh / 2, 24, tp[1]); rich(ctx, tp[2], tx + 60, fy2 + fh / 2 + 9, 23, 250);
     });
+    // ติดต่อ: บรรทัดเล็ก + ชื่อ/เบอร์ตัวใหญ่
+    var cx0 = 1430; ctx.fillStyle = LINE; ctx.fillRect(cx0 - 24, fy2 + 22, 2, fh - 44); icon(ctx, 'chat', cx0 + 26, fy2 + fh / 2, 26, C.green);
+    text(ctx, 'สงสัยตรงไหน ติดต่อ', cx0 + 66, fy2 + fh / 2 - 12, 20, MUTED, 700);
+    rich(ctx, '**ม็อบ : 062-6010096**', cx0 + 66, fy2 + fh / 2 + 26, 30, 360);
     return cv;
   }
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.39 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.40 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
