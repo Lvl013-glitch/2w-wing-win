@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.40">
+<meta name="app-version" content="V1.41">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -1076,10 +1076,15 @@ var XR = (function () {
   function step(ctx, x, y, w, h, n, ic, cs, title, lines) {
     shadowCard(ctx, x, y, w, h, 28);
     ctx.save(); rr(ctx, x, y, w, h, 28); ctx.clip(); ctx.fillStyle = grad(ctx, x, y, w, 12, cs); ctx.fillRect(x, y, w, 12); ctx.restore();
-    fillRR(ctx, x + 28, y + 40, 112, 46, 23, grad(ctx, x + 28, y + 40, 112, 46, cs)); text(ctx, 'ขั้นที่ ' + n, x + 84, y + 72, 24, '#fff', 700, 'center');
-    icon(ctx, ic, x + w - 84, y + 92, 54, cs);
-    text(ctx, title, x + 28, y + 160, 40, INK, 700);
-    lines.forEach(function (l, i) { rich(ctx, l, x + 28, y + 222 + i * 50, 27, w - 56); });
+    fillRR(ctx, x + 24, y + 34, 100, 40, 20, grad(ctx, x + 24, y + 34, 100, 40, cs)); text(ctx, 'ขั้นที่ ' + n, x + 74, y + 62, 21, '#fff', 700, 'center');
+    var tsz = 34; font(ctx, tsz, 700); while (ctx.measureText(title).width > w - 138 - 100 && tsz > 22) { tsz--; font(ctx, tsz, 700); } text(ctx, title, x + 138, y + 66, tsz, INK, 700);
+    icon(ctx, ic, x + w - 52, y + 56, 34, cs);
+    ctx.fillStyle = LINE; ctx.fillRect(x + 24, y + 100, w - 48, 2);
+    lines.forEach(function (l, i) {
+      var ly = y + 142 + i * 38, cont = l.charAt(0) === '>';   // '>' = บรรทัดต่อ (ไม่มีจุด)
+      if (!cont) { ctx.beginPath(); ctx.arc(x + 32, ly - 8, 5, 0, Math.PI * 2); ctx.fillStyle = cs[1]; ctx.fill(); }
+      rich(ctx, cont ? l.slice(1) : l, x + 48, ly, 23, w - 70);
+    });
   }
   function arrow(ctx, x1, y, x2) {
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#C3C8D2'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.setLineDash([1, 13]);
@@ -1100,14 +1105,14 @@ var XR = (function () {
     text(ctx, 'สำหรับร้านผู้จำหน่ายฮอนด้า · ทำตามลำดับ 1 → 6 ได้เลย', 186, 142, 28, 'rgba(255,255,255,.92)', 500);
 
     // 6 ขั้น (2 แถว × 3)
-    var gx = 64, gy = 196, cw = 410, ch = 344, gap = 38, rg = 30;
+    var gx = 64, gy = 182, cw = 438, ch = 362, gap = 30, rg = 24;
     var S = [
-      [1, 'login', C.red, 'เข้าระบบ', ['ใส่ **รหัสร้าน 5 หลัก**', '+ **PIN 6 หลัก** (ดูกรอบขวา)']],
-      [2, 'form', C.blue, 'กรอกยอดจอง', ['เลือก [[รุ่น]] → [[สี]] → [[วันรับรถ]]', 'กด **บันทึก** · 1 ครั้ง = **1 คัน**']],
-      [3, 'check', C.green, 'รอการอนุมัติ', ['ได้ **อนุมัติ** ✓ = ไปขั้นต่อไป', 'ไม่อนุมัติ = มีเหตุผลบอกในรายการ']],
-      [4, 'truck', C.amber, 'รถถึงร้าน', ['สถานะเป็น **จัดส่งแล้ว**', 'ระบบ **นับวัน** เตือนให้ส่งมอบ']],
-      [5, 'key', C.violet, 'ส่งมอบลูกค้า', ['ติ๊ก ☑ คันที่ส่งมอบแล้ว', 'กด **ยืนยันส่งมอบ** (ทีละหลายคันได้)']],
-      [6, 'chart', C.ink, 'ดู Dashboard', ['ดูยอด · กรองวันที่ · ค้นหาได้', 'ประวัติ **ส่งมอบแล้ว** เก็บไว้ครบ']]
+      [1, 'login', C.red, 'เข้าระบบ', ['เปิดลิงก์ระบบ (ดูแถบล่างสุด)', 'ใส่ **รหัสร้าน 5 หลัก**', 'ใส่ **PIN 6 หลัก** (ดูกรอบขวามือ)', 'กด **เข้าสู่ระบบ** ได้เลย']],
+      [2, 'form', C.blue, 'กรอกยอดจอง', ['เลือก [[Model name]] → [[Model code]]', '>→ [[Model type]] → [[Color code]]', 'ใส่ **วันที่รับจอง** + **วันนัดรับรถ**', 'เลือก **สด** หรือ **ผ่อน**', 'ถ้าผ่อน → เลือก **สถานะสัญญา**', 'กด **บันทึก** = 1 คัน ได้ **Booking No.**']],
+      [3, 'check', C.green, 'รอการอนุมัติ', ['ยอดจองถูกตรวจ แล้วแจ้งผลในรายการ', '**อนุมัติ** ✓ → เข้าฟอร์ม Allocation', 'แล้วสถานะเป็น **รอจัดส่ง**', '**ไม่อนุมัติ** ✗ → มีเหตุผลบอกไว้', 'ดูผลได้ที่ **Dashboard** (ขั้นที่ 6)']],
+      [4, 'truck', C.amber, 'รถถึงร้าน', ['สถานะเปลี่ยนเป็น **จัดส่งแล้ว**', 'มีแถบเตือน 🔔 บนหน้าเว็บ', 'ระบบ **นับวันรอส่งมอบ** ทุกคัน', 'สีเตือน ดูที่กรอบขวามือ', 'รีบส่งมอบ อย่าให้ถึง **7 วัน**']],
+      [5, 'key', C.violet, 'ส่งมอบลูกค้า', ['ส่งรถให้ลูกค้าเรียบร้อยแล้ว', 'ติ๊ก ☑ คันที่ส่งมอบ', '**เลือกหลายคันพร้อมกันได้**', 'กด **ยืนยันส่งมอบ** → **ส่งมอบแล้ว**', 'เก็บใน **Record** ดูย้อนหลังได้เสมอ']],
+      [6, 'chart', C.ink, 'Dashboard', ['กดเมนู **Dashboard สรุปรายคัน**', 'ดูยอดรวม · **สด / ผ่อน** · สัญญา · นัดรับ 7 วัน', 'กรอง **วันที่ · การซื้อ · สถานะ**', 'ค้นหา Booking No. / รุ่น / สี', 'กราฟ วัน · รุ่น · สี · **นัดรับ 14 วัน**', 'ตารางรายคัน **แก้ไข / ลบ** ได้']]
     ];
     S.forEach(function (s, i) {
       var col = i % 3, row = Math.floor(i / 3), x = gx + col * (cw + gap), y = gy + row * (ch + rg);
@@ -1119,7 +1124,7 @@ var XR = (function () {
     var x3 = gx + 2 * (cw + gap) + cw / 2, ym = gy + ch + rg / 2; ctx.beginPath(); ctx.moveTo(x3, gy + ch + 4); ctx.lineTo(x3, ym); ctx.lineTo(gx + cw / 2, ym); ctx.stroke(); ctx.restore();
 
     // แผงขวา: ข้อมูลเข้าระบบของร้าน
-    var rx = 1442, rw = 414, ry = 196, rh = 470;
+    var rx = 1468, rw = 388, ry = gy, rh = 470;
     shadowCard(ctx, rx, ry, rw, rh, 28);
     ctx.save(); rr(ctx, rx, ry, rw, rh, 28); ctx.clip(); ctx.fillStyle = grad(ctx, rx, ry, rw, 88, ['#F0000F', '#A8000C']); ctx.fillRect(rx, ry, rw, 88); ctx.restore();
     icon(ctx, 'lock', rx + 52, ry + 44, 26, null, RED);
@@ -1159,7 +1164,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.40 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.41 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
