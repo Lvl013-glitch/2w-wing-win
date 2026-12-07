@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="V1.44">
+<meta name="app-version" content="V1.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest-dealer.webmanifest">
@@ -233,6 +233,7 @@ tbody tr:hover{background:#FFF7F7}
 .stc .wdn{display:block;width:max-content}
 .hoalert{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #F6C7CB;background:linear-gradient(90deg,#FFF1F2,#FFF8F0);color:#8A0009;border-radius:14px;padding:12px 16px;margin:0 0 14px;cursor:pointer;font-size:15px;box-shadow:var(--shadow)}
 .hoalert b{font-weight:700}.hoalert i{font-style:normal;font-size:20px}.hoalert span{margin-left:auto;font-weight:700;white-space:nowrap}
+.xwarn{border:1px solid #F6C7CB;background:linear-gradient(90deg,#FFF1F2,#FFF8F0);color:#8A0009;border-radius:14px;padding:12px 16px;margin:10px 0 0;font-size:14.5px}.xwarn .xw-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.xwarn .xw-h i{font-style:normal;font-size:20px}.xwarn ul{margin:8px 0 0 30px;padding:0;line-height:1.6}
 .hoalert.calm{border-color:#CFDDF5;background:#F2F7FF;color:#163E7A}
 .hocard{border-color:#F2C8CC}.hocard h2{color:#8A0009}
 .days{font-weight:700;border-radius:999px;padding:3px 10px;font-size:12.5px;background:#E7EFFB;color:#1F5FBF}.days.warm{background:#FFF3D9;color:#9A5B00}.days.hot{background:#FDE7E9;color:#B0000C}
@@ -373,6 +374,7 @@ tbody tr:hover{background:#FFF7F7}
           <div><label for="x-color">COLOR CODE</label><select id="x-color"><option value="">ทุกสี</option></select></div>
         </div>
         <p class="hint" id="x-info"></p>
+        <div class="xwarn" id="x-warn" hidden></div>
         <div class="acts" style="margin-top:10px"><button class="btn" type="button" id="x-export" disabled>Export ฟอร์ม</button><button class="btn sec" type="button" id="x-again" hidden></button><button class="btn sec sm" type="button" id="x-xlsx">ร่าง .xlsx</button><button class="btn sec sm" type="button" id="x-png">ร่าง .png</button></div>
       </div>
       <p class="hint" style="margin:-4px 4px 12px">ปุ่ม Export จะออกทั้ง Spreadsheet และรูปภาพของคันที่ติ๊กเลือกในกล่อง ② แล้วย้ายคันเหล่านั้นไปกล่อง ③ รอจัดส่ง · ปุ่ม "ร่าง" ดาวน์โหลดอย่างเดียว ไม่เปลี่ยนสถานะ</p>
@@ -576,7 +578,8 @@ var FD = (function () {
       d.text(rr, 4, rr, 5, g.modelName, T);
       d.text(rr, 6, rr, 7, g.modelCode, T);
       d.text(rr, 8, rr, 10, g.colorCode, T);
-      d.text(rr, 11, rr, 13, g.qty, { size: 12, bold: true, num: true });
+      if (g.over) d.fill(rr, 11, rr, 13, 'FFC7CE');   // V1.45: ขอเกิน BAL → ไฮไลต์แดง
+      d.text(rr, 11, rr, 13, g.qty, g.over ? { size: 12, bold: true, num: true, color: 'C00000' } : { size: 12, bold: true, num: true });
       [[15, 'avg'], [16, 'stk'], [17, 'bal']].forEach(function (q) { if (g[q[1]] != null) d.text(rr, q[0], rr, q[0], g[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
       if (g.remark) d.text(rr, 18, rr, 19, g.remark, { size: 10 });
     });
@@ -1193,7 +1196,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.44 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.45 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1901,7 +1904,7 @@ var XR = (function () {
         // V1.21: หลังเติม = ยอดเดิม (THS + BAL) + จำนวนคันที่ขอในฟอร์ม (QTY) และ % ของเป้า
         var q = Number(o.qty) || 0, a;
         if (ty && ty.DEALER != null && rd.BAL != null) { n = ty.DEALER + rd.BAL; o.thsY = tg.y > 0 ? n + ' (' + pctOf(n, tg.y) + ')' : n; a = n + q; o.aftY = tg.y > 0 ? a + ' (' + pctOf(a, tg.y) + ')' : a; }
-        if (cur && rd.THS != null && rd.BAL != null) { n = rd.THS + rd.BAL; o.ths = tg.m > 0 ? n + ' (' + pctOf(n, tg.m) + ')' : n; a = n + q; o.aftM = tg.m > 0 ? a + ' (' + pctOf(a, tg.m) + ')' : a; }
+        if (cur && rd.THS != null && rd.BAL != null) { n = rd.THS + rd.BAL; o.ths = tg.m > 0 ? n + ' (' + pctOf(n, tg.m) + ')' : n; a = n + q; o.aftM = tg.m > 0 ? a + ' (' + pctOf(a, tg.m) + ')' : a; if (tg.m > 0) { o.aftMn = a; o.tgMn = tg.m; } }
         [['TR:' + rd.tr, 'trThsY', 'trThs'], ['BLK:' + rd.blk, 'blkThsY', 'blkThs'], ['ALL', 'allY', 'allM']].forEach(function (q) {
           var sm = (S.rawS[q[0]] || {})[ym.y], tt = (S.rawT[q[0]] || {})[ym.y]; if (!sm || !tt || sm.BAL == null) return;
           if (sm.THSY != null) o[q[1]] = pctOf(sm.THSY + sm.BAL, tt.YEAR);
@@ -1909,7 +1912,15 @@ var XR = (function () {
         });
       });
     }
+    groups.forEach(function (x) { x.over = x.bal != null && x.qty > x.bal; });   // V1.45: ขอเกิน BAL (โควต้าคงเหลือ) — ยัง Export ได้ แต่ขึ้นเตือน + ไฮไลต์ในฟอร์ม
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
+  }
+  // V1.45: รายการที่เกินตาราง (QTY > BAL ของรุ่น/สี หรือ หลังเติมเกิน 100% ของเป้าเดือน) — ไม่บล็อก Export แค่แจ้งเตือน
+  function overWarn(data) {
+    var g = data.groups.filter(function (x) { return x.over; }), d = data.dealers.filter(function (o) { return o.tgMn > 0 && o.aftMn > o.tgMn; });
+    var lines = g.map(function (x) { return x.dealerCode + ' · ' + x.modelName + ' ' + x.modelCode + ' สี ' + x.colorCode + ' — ขอ ' + x.qty + ' คัน เกิน BAL ' + x.bal + ' (เกิน ' + (x.qty - x.bal) + ')'; })
+      .concat(d.map(function (o) { return o.code + ' ' + (o.name || '') + ' — หลังเติมเดือนนี้ ' + o.aftMn + ' คัน = ' + pctOf(o.aftMn, o.tgMn) + ' ของเป้า ' + o.tgMn; }));
+    return { n: g.length + d.length, g: g.length, d: d.length, lines: lines };
   }
   function buildDoc(rows) {
     return FD.build(exportData(rows), { date: docDate(), dateText: docDateText() });
@@ -1955,6 +1966,8 @@ var XR = (function () {
     if (appr.length) { aall = el('input', { type: 'checkbox', class: 'pick', id: 'a-pickall', 'aria-label': 'เลือกทุกคันในกล่องนี้ (' + appr.length + ' คัน) เข้า Allocation form', title: 'เลือกทั้งหมด' }); aall.checked = apick.length === appr.length; aall.addEventListener('change', function () { KP.setPick(appr.map(function (b) { return b.id; }), aall.checked); }); }
     KP.fillTable('#a-table', appr.slice(0, lim), 'ไม่มีคันที่อนุมัติรอ Export', aall);
     $('#a-title').textContent = '② รอ Export — อนุมัติแล้ว ' + appr.length + ' คัน · เลือกเข้าฟอร์ม ' + apick.length + ' คัน' + more(appr.length);
+    var ow = overWarn(data), xw = $('#x-warn'); xw.hidden = !ow.n; xw.textContent = '';
+    if (ow.n) { xw.appendChild(el('div', { class: 'xw-h' }, [el('i', { text: '⚠️' }), el('b', { text: 'เกินตาราง ' + ow.n + ' รายการ' }), document.createTextNode(' — ยัง Export ได้ตามปกติ กรุณาตรวจก่อนส่งอนุมัติ' + (ow.g ? ' · ขอเกิน BAL ' + ow.g : '') + (ow.d ? ' · หลังเติมเกินเป้าเดือน ' + ow.d + ' ร้าน' : ''))])); var ul = el('ul'); ow.lines.slice(0, 12).forEach(function (t) { ul.appendChild(el('li', { text: t })); }); if (ow.lines.length > 12) ul.appendChild(el('li', { text: '… และอีก ' + (ow.lines.length - 12) + ' รายการ (ช่อง QTY ที่เกินไฮไลต์สีแดงในฟอร์ม)' })); xw.appendChild(ul); }
     $('#a-clear').disabled = !apick.length; $('#x-export').disabled = !rows.length; $('#x-export').textContent = rows.length ? 'Export ฟอร์ม ' + rows.length + ' คัน (Spreadsheet + รูปภาพ)' : 'Export ฟอร์ม — ติ๊กเลือกคันในกล่อง ② ก่อน';
     KS.fillTable('#w-table', wship.slice(0, lim), 'ไม่มีคันที่รอจัดส่ง');
     $('#w-title').textContent = '③ รอจัดส่ง (' + wship.length + ' คัน)' + more(wship.length);
@@ -1981,7 +1994,8 @@ var XR = (function () {
   var lastExport = null;
   $('#x-export').addEventListener('click', function () {
     var btn = $('#x-export'), all = exportRows(), sel = formRows(all); if (!sel.length) return;
-    confirmBtn(btn, 'ยืนยัน Export ' + sel.length + ' คัน แล้วย้ายเป็น "รอจัดส่ง"?', function () {
+    var ow = overWarn(exportData(sel));   // V1.45
+    confirmBtn(btn, (ow.n ? '⚠️ เกินตาราง ' + ow.n + ' รายการ — ' : '') + 'ยืนยัน Export ' + sel.length + ' คัน แล้วย้ายเป็น "รอจัดส่ง"?', function () {
       busy(btn, true, 'กำลัง Export…');
       var doc = buildDoc(sel), xb = xlsxBlob(sel, doc), tag = new Date().toTimeString().slice(0, 5).replace(':', '');
       pngBlob(doc).then(function (pb) {
