@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"10 ธ.ค. 2569 เวลา 20:38 น.","built":"2026-12-10T13:42:05.290Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"11 ธ.ค. 2569 เวลา 11:54 น.","built":"2026-12-11T04:57:13.157Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -1950,7 +1950,7 @@ async function saveTable(aoa, base, exact) {
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("คัดลอกแล้ว"); } catch { toast("คัดลอกอัตโนมัติไม่ได้ เลือกข้อความแล้วคัดลอกเอง"); } }
 
-const BUNDLE_VER = "2026-12-10-snap-16";
+const BUNDLE_VER = "2026-12-11-snap-17";
 let bundle = null, syncing = false, syncMsg = "", cfgLive = false, dealersLive = false;
 async function getBundle() {
   if (bundle === null) { try { const r = await fetch("targets.json"); bundle = r.ok ? await r.json() : false; } catch { bundle = false; } }
