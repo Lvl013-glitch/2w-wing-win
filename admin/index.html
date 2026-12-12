@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"11 ธ.ค. 2569 เวลา 11:54 น.","built":"2026-12-11T04:57:13.157Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"11 ธ.ค. 2569 เวลา 11:54 น.","built":"2026-12-12T08:38:18.741Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -49,15 +49,15 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.top-in{max-width:1760px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
 .brand{display:flex;flex-direction:column;min-width:0;margin-right:auto}
 .brand small{color:var(--ink-3);font-size:12.5px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
+nav{display:flex;gap:4px;flex-wrap:wrap;max-width:100%}
 nav[hidden]{display:none}
 nav a{padding:7px 13px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-weight:500}
 nav a:hover{background:var(--accent-soft)}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:18px}
+main{max-width:1760px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:18px}
 
 .note{padding:10px 14px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .note[hidden]{display:none}
@@ -122,6 +122,19 @@ table.rkt{table-layout:fixed;min-width:1000px;width:100%;font-size:13px}
 .rkimg .rkt td{height:36px;padding:0 6px}
 .rkimg .rkt tbody tr{cursor:default}
 .rkimg-f{display:flex;justify-content:space-between;gap:20px;margin-top:14px;font-size:13px;color:var(--ink-3)}
+/* wide tables fit the page width on desktop; on narrow screens they keep a sensible minimum and scroll inside their box */
+table.fitt{min-width:0}
+table.fitt td.nm{min-width:150px;white-space:normal}
+table.fitt th{white-space:normal}
+@media(max-width:1100px){table.fitt{min-width:1100px}}
+table.hcmp{min-width:0}
+table.hcmp td.hc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.25}
+table.hcmp td.hc small{display:block;font-size:11px;color:var(--ink-3)}
+table.hcmp th.hf{white-space:normal;text-align:right;font-size:11px;min-width:0;line-height:1.25}
+table.hcmp td,table.hcmp th{padding:5px 4px}
+table.hcmp td.hc{font-size:11.5px}
+table.hcmp td.nm{min-width:120px;white-space:normal}
+@media(max-width:1100px){table.hcmp{min-width:1100px}}
 /* table */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
 .bar .grow{flex:1 1 200px}
@@ -262,6 +275,7 @@ td.gl,th.gl{border-left:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .stack{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.stack>*{max-width:100%;min-width:0}
 .rowx{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 ul.plain{margin:0;padding-left:18px}
 textarea{width:100%;min-height:140px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);color:var(--ink)}
@@ -332,7 +346,8 @@ details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary h2{margin:0}
 details.fold[open]>summary{margin-bottom:12px}
-details.fold.stack>summary{align-self:stretch}
+details.fold.stack{display:block}
+details.fold.stack>*+*{margin-top:10px}
 details.fold.stack[open]>summary{margin-bottom:2px}
 details.fold .fold-sum{color:var(--ink-2);font-size:13.5px;font-variant-numeric:tabular-nums}
 details.fold[open] .fold-sum{display:none}
@@ -782,7 +797,7 @@ function skeleton() {
           <button class="btn primary" data-act="bulk-img">ดาวน์โหลดรูปแผ่น Owner</button>
           <p class="small muted" id="bulk-prog" style="flex:1 1 100%;margin:0" aria-live="polite"></p>
         </div>
-        <div class="scroll"><table style="min-width:1560px">
+        <div class="scroll"><table class="tight fitt">
           <thead><tr><th rowspan="2">Block No.</th><th rowspan="2">Tr No.</th><th rowspan="2">Province</th><th rowspan="2">Main Code</th><th rowspan="2">Dealer Code</th><th rowspan="2">ร้าน</th>${triHead()}<th rowspan="2" class="gl">ผลรวม</th><th rowspan="2"></th></tr><tr>${triSub()}</tr></thead>
           <tbody id="rows"></tbody></table></div>
         <div id="rows-empty"></div>
@@ -839,7 +854,7 @@ function skeleton() {
         <summary><h2>บันทึกข้อมูลแต่ละครั้ง</h2><span class="fold-sum">${nf((S.snaps || []).length)} ครั้ง · ล่าสุด ${esc(dataStamp())}</span><span class="fold-btn"></span></summary>
         <p class="small muted">ระบบเก็บสำเนาข้อมูลทุกร้านไว้ให้เองทุกครั้งที่นำเข้าไฟล์หรืออัปเดตชุดข้อมูล และกดบันทึกเองได้ทุกเมื่อ เช่น หลังแก้ไขรายร้าน</p>
         <form id="h-form" class="rowx" style="width:100%"><label class="grow" style="flex:1 1 260px">หมายเหตุของการบันทึกครั้งนี้<input type="text" id="h-note" maxlength="100" placeholder="เช่น หลังอัปเดตกิจกรรมสัปดาห์ที่ 4" style="width:100%"></label><button class="btn primary" type="submit" style="align-self:end">บันทึกข้อมูลตอนนี้</button><span class="small muted" id="h-prog" style="align-self:end"></span></form>
-        <div class="scroll" style="width:100%"><table style="min-width:900px"><thead><tr><th>วันที่บันทึก</th><th>หมายเหตุ</th><th>ที่มา</th><th class="n">Dealer Code</th><th class="n">เป้าจดทะเบียน</th><th class="n">ยอดจดทะเบียน</th><th class="n">ขาย พ.ย.</th><th class="n">กิจกรรมที่ทำ</th><th></th></tr></thead><tbody id="h-list" style="cursor:default"></tbody></table></div>
+        <div class="scroll" style="width:100%"><table class="tight fitt"><thead><tr><th>วันที่บันทึก</th><th>หมายเหตุ</th><th>ที่มา</th><th class="n">Dealer Code</th><th class="n">เป้าจดทะเบียน</th><th class="n">ยอดจดทะเบียน</th><th class="n">ขาย พ.ย.</th><th class="n">กิจกรรมที่ทำ</th><th></th></tr></thead><tbody id="h-list" style="cursor:default"></tbody></table></div>
       </details>
       <section class="panel">
         <h2>เปรียบเทียบข้อมูล 2 วันที่</h2>
@@ -1506,10 +1521,10 @@ function hTable(d, forExport) {
   const codes = x => lv ? x.ref.subs.map(s => s.code).join(", ") : x.k;
   if (forExport) return [head, ...d.changed.map(x => [blk(x.ref.zone), x.ref.tr || "", x.ref.province, x.ref.own, codes(x), x.ref.name, ...(hasTxt ? [note(x)] : []), ...d.fields.flatMap(f => { const a = x.a ? x.a[f] : 0, b = x.b ? x.b[f] : 0; return [a, b, b - a]; })])];
   const MAX = 100, rows = d.changed.slice(0, MAX);
-  return `<div class="scroll"><table style="min-width:${700 + d.fields.length * 230}px"><thead><tr><th rowspan="2">Block No.</th><th rowspan="2">Tr No.</th><th rowspan="2">Province</th><th rowspan="2">Main Code</th><th rowspan="2">Dealer Code</th><th rowspan="2">${lv ? "Owner" : "ร้าน"}</th>${hasTxt ? '<th rowspan="2">หมายเหตุ</th>' : ""}${d.fields.map(f => `<th class="g gl" colspan="3">${esc(FLABEL[f] || f)}</th>`).join("")}</tr>
-    <tr>${d.fields.map(() => `<th class="n s gl">${esc(sa)}</th><th class="n s">${esc(sb)}</th><th class="n s">Diff</th>`).join("")}</tr></thead>
-    <tbody style="cursor:default">${rows.map(x => `<tr>${geo(x.ref, x.ref.own, codes(x))}<td class="nm">${esc(x.ref.name)}</td>${hasTxt ? `<td class="small">${esc(note(x))}</td>` : ""}${d.fields.map(f => { const a = x.a ? x.a[f] : 0, b = x.b ? x.b[f] : 0;
-      return a === b ? `<td class="n gl muted">${nf(a)}</td><td class="n muted">${nf(b)}</td><td class="n muted">0</td>` : `<td class="n gl">${nf(a)}</td><td class="n">${nf(b)}</td><td class="n ${dcl(b - a)}">${sgn(b - a)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+  return `<div class="scroll"><table class="tight hcmp"><thead><tr><th>พื้นที่</th><th>Main / Dealer Code</th><th>${lv ? "Owner" : "ร้าน"}</th>${hasTxt ? "<th>หมายเหตุ</th>" : ""}${d.fields.map(f => `<th class="hf gl">${esc(FLABEL[f] || f)}</th>`).join("")}</tr>
+    <tr><th colspan="${hasTxt ? 4 : 3}" class="s">ตัวเลขใหญ่ = ${esc(sb)} · บรรทัดเล็ก = ${esc(sa)} และส่วนต่าง</th>${d.fields.map(() => "<th class=\"gl\"></th>").join("")}</tr></thead>
+    <tbody style="cursor:default">${rows.map(x => `<tr><td class="small">${esc(blk(x.ref.zone))} · Tr ${esc(x.ref.tr || "")}<small style="display:block;color:var(--ink-3)">${esc(x.ref.province || "")}</small></td><td class="num">${esc(x.ref.own)}<small style="display:block;color:var(--ink-3);white-space:normal">${esc(codes(x))}</small></td><td class="nm">${esc(x.ref.name)}</td>${hasTxt ? `<td class="small">${esc(note(x))}</td>` : ""}${d.fields.map(f => { const a = x.a ? x.a[f] : 0, b = x.b ? x.b[f] : 0;
+      return a === b ? `<td class="hc gl muted">${nf(b)}<small>ไม่เปลี่ยน</small></td>` : `<td class="hc gl"><b>${nf(b)}</b><small>${nf(a)} · <span class="${dcl(b - a)}">${sgn(b - a)}</span></small></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
     ${d.changed.length > MAX ? `<p class="small muted">แสดง ${nf(MAX)} รายการแรกจาก ${nf(d.changed.length)} รายการ ใช้ตัวกรองด้านบน หรือกดส่งออกผลเปรียบเทียบเพื่อดูทั้งหมด</p>` : ""}`;
 }
 function renderHistory() {
