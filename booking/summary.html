@@ -584,8 +584,7 @@ var FD = (function () {
       d.text(rr, 4, rr, 5, g.modelName, T);
       d.text(rr, 6, rr, 7, g.modelCode, T);
       d.text(rr, 8, rr, 10, g.colorCode, T);
-      if (g.over) d.fill(rr, 11, rr, 13, 'FFC7CE');   // V1.45: ขอเกิน BAL → ไฮไลต์แดง
-      d.text(rr, 11, rr, 13, g.qty, g.over ? { size: 12, bold: true, num: true, color: 'C00000' } : { size: 12, bold: true, num: true });
+      d.text(rr, 11, rr, 13, g.qty, { size: 12, bold: true, num: true });
       [[15, 'avg'], [16, 'stk'], [17, 'bal']].forEach(function (q) { if (g[q[1]] != null) d.text(rr, q[0], rr, q[0], g[q[1]], { size: 11.5, num: true }); });   // V1.15: จาก Raw data
       if (g.remark) d.text(rr, 18, rr, 19, g.remark, { size: 10 });
     });
@@ -633,7 +632,8 @@ var FD = (function () {
       d.text(rr, 2, rr, 2, dl.name || '', { size: 11.5, align: 'left' });
       d.text(rr, 3, rr, 3, dl.qty, { size: 12, bold: true, num: true });
       if (dl.aftY != null && dl.aftY !== '') d.text(rr, 15, rr, 17, dl.aftY, { size: 11.5, num: typeof dl.aftY === 'number' });
-      if (dl.aftM != null && dl.aftM !== '') d.text(rr, 18, rr, 19, dl.aftM, { size: 11.5, num: typeof dl.aftM === 'number' });
+      if (dl.overM) d.fill(rr, 18, rr, 19, 'FFC7CE');   // V1.50: หลังเติมเกินเป้าเดือน → ไฮไลต์แดง
+      if (dl.aftM != null && dl.aftM !== '') d.text(rr, 18, rr, 19, dl.aftM, dl.overM ? { size: 11.5, bold: true, color: 'C00000', num: typeof dl.aftM === 'number' } : { size: 11.5, num: typeof dl.aftM === 'number' });
       // V1.20: ช่องร้าน = "THS+BAL (xx% ของเป้า)", ช่อง TR / BLOCK / ALL THAI = xx% ของเป้า
       [[4, 'tgY'], [5, 'tgM'], [6, 'thsY'], [7, 'ths'], [8, 'trThsY'], [9, 'trThs'], [10, 'blkThsY'], [11, 'blkThs'], [12, 'allY'], [13, 'allM']].forEach(function (q) { var v = dl[q[1]]; if (v != null && v !== '') d.text(rr, q[0], rr, q[0], v, { size: q[0] === 6 || q[0] === 7 ? 10.5 : 11.5, num: typeof v === 'number' }); });   // V1.15: จาก Raw data
     });
@@ -1202,7 +1202,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.49 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.50 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1917,7 +1917,7 @@ var XR = (function () {
   function refresh(btn, after) { busy(btn, true, 'กำลังโหลด…'); loadData().then(function () { busy(btn, false); after(); toast('อัปเดตข้อมูลแล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); }); }
   $('#s-refresh').addEventListener('click', function () { refresh($('#s-refresh'), renderSummary); });
   // V1.49: ปุ่ม "รีเฟรชระบบ" บนแถบด้านบน (ทุกหน้า) — เช็กเว็บเวอร์ชันใหม่ ถ้ามีโหลดหน้าใหม่ ถ้าไม่มีดึงข้อมูลล่าสุดจากฐานข้อมูลแล้ววาดหน้าปัจจุบันใหม่ (ตัวกรอง/ที่กรอกค้างไว้ยังอยู่)
-  var APPVER = 'APP V1.49';
+  var APPVER = 'APP V1.50';
   $('#sysrefresh').addEventListener('click', function () {
     var btn = $('#sysrefresh'); if (btn.disabled) return; var bz = function (on) { btn.disabled = on; btn.classList.toggle('spin', on); $('.rt', btn).textContent = on ? 'กำลังรีเฟรช…' : 'รีเฟรชระบบ'; }; bz(true);
     var chk = fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /APP V\d+\.\d+/.exec(t || ''); return m && m[0] !== APPVER ? m[0] : ''; }).catch(function () { return ''; });
@@ -2060,12 +2060,13 @@ var XR = (function () {
         });
       });
     }
-    groups.forEach(function (x) { x.over = x.bal != null && x.qty > x.bal; });   // V1.45: ขอเกิน BAL (โควต้าคงเหลือ) — ยัง Export ได้ แต่ขึ้นเตือน + ไฮไลต์ในฟอร์ม
+    // V1.50: เลิกเตือน QTY > BAL (ร้านไม่มีของจึงขอ — ไม่ถือว่าเกิน) · เหลือเตือนเฉพาะหลังเติมเกินเป้าเดือน
+    dorder.forEach(function (c) { var o = dl[c]; o.overM = o.tgMn > 0 && o.aftMn > o.tgMn; });   // V1.45: ขอเกิน BAL (โควต้าคงเหลือ) — ยัง Export ได้ แต่ขึ้นเตือน + ไฮไลต์ในฟอร์ม
     return { groups: groups, dealers: dorder.sort().map(function (c) { return dl[c]; }), total: rows.length };
   }
   // V1.45: รายการที่เกินตาราง (QTY > BAL ของรุ่น/สี หรือ หลังเติมเกิน 100% ของเป้าเดือน) — ไม่บล็อก Export แค่แจ้งเตือน
   function overWarn(data) {
-    var g = data.groups.filter(function (x) { return x.over; }), d = data.dealers.filter(function (o) { return o.tgMn > 0 && o.aftMn > o.tgMn; });
+    var g = [], d = data.dealers.filter(function (o) { return o.overM; });
     var lines = g.map(function (x) { return x.dealerCode + ' · ' + x.modelName + ' ' + x.modelCode + ' สี ' + x.colorCode + ' — ขอ ' + x.qty + ' คัน เกิน BAL ' + x.bal + ' (เกิน ' + (x.qty - x.bal) + ')'; })
       .concat(d.map(function (o) { return o.code + ' ' + (o.name || '') + ' — หลังเติมเดือนนี้ ' + o.aftMn + ' คัน = ' + pctOf(o.aftMn, o.tgMn) + ' ของเป้า ' + o.tgMn; }));
     return { n: g.length + d.length, g: g.length, d: d.length, lines: lines };
@@ -2103,7 +2104,7 @@ var XR = (function () {
     KP.fillTable('#a-table', appr.slice(0, lim), 'ไม่มีคันที่อนุมัติรอ Export', aall);
     $('#a-title').textContent = '② รอ Export — อนุมัติแล้ว ' + appr.length + tot(appr, appr0) + ' คัน · เลือกเข้าฟอร์ม ' + apick.length + ' คัน' + more(appr.length);
     var ow = overWarn(data), xw = $('#x-warn'); xw.hidden = !ow.n; xw.textContent = '';
-    if (ow.n) { xw.appendChild(el('div', { class: 'xw-h' }, [el('i', { text: '⚠️' }), el('b', { text: 'เกินตาราง ' + ow.n + ' รายการ' }), document.createTextNode(' — ยัง Export ได้ตามปกติ กรุณาตรวจก่อนส่งอนุมัติ' + (ow.g ? ' · ขอเกิน BAL ' + ow.g : '') + (ow.d ? ' · หลังเติมเกินเป้าเดือน ' + ow.d + ' ร้าน' : ''))])); var ul = el('ul'); ow.lines.slice(0, 12).forEach(function (t) { ul.appendChild(el('li', { text: t })); }); if (ow.lines.length > 12) ul.appendChild(el('li', { text: '… และอีก ' + (ow.lines.length - 12) + ' รายการ (ช่อง QTY ที่เกินไฮไลต์สีแดงในฟอร์ม)' })); xw.appendChild(ul); }
+    if (ow.n) { xw.appendChild(el('div', { class: 'xw-h' }, [el('i', { text: '⚠️' }), el('b', { text: 'เกินเป้าเดือน ' + ow.n + ' ร้าน' }), document.createTextNode(' — หลังเติมแล้วเกิน 100% ของเป้าเดือน · ยัง Export ได้ตามปกติ กรุณาตรวจก่อนส่งอนุมัติ' + (ow.g ? ' · ขอเกิน BAL ' + ow.g : '') + (ow.d ? ' · หลังเติมเกินเป้าเดือน ' + ow.d + ' ร้าน' : ''))])); var ul = el('ul'); ow.lines.slice(0, 12).forEach(function (t) { ul.appendChild(el('li', { text: t })); }); if (ow.lines.length > 12) ul.appendChild(el('li', { text: '… และอีก ' + (ow.lines.length - 12) + ' ร้าน (ช่องหลังเติมที่เกินไฮไลต์สีแดงในฟอร์ม)' })); xw.appendChild(ul); }
     $('#a-clear').disabled = !apick.length; $('#x-export').disabled = !rows.length; $('#x-export').textContent = rows.length ? 'Export ฟอร์ม ' + rows.length + ' คัน (Spreadsheet + รูปภาพ)' : 'Export ฟอร์ม — ติ๊กเลือกคันในกล่อง ② ก่อน';
     KS.fillTable('#w-table', wship.slice(0, lim), 'ไม่มีคันที่รอจัดส่ง');
     $('#w-title').textContent = '③ รอจัดส่ง (' + wship.length + tot(wship, wship0) + ' คัน)' + more(wship.length);
@@ -2131,7 +2132,7 @@ var XR = (function () {
   $('#x-export').addEventListener('click', function () {
     var btn = $('#x-export'), all = exportRows(), sel = formRows(all); if (!sel.length) return;
     var ow = overWarn(exportData(sel));   // V1.45
-    confirmBtn(btn, (ow.n ? '⚠️ เกินตาราง ' + ow.n + ' รายการ — ' : '') + 'ยืนยัน Export ' + sel.length + ' คัน แล้วย้ายเป็น "รอจัดส่ง"?', function () {
+    confirmBtn(btn, (ow.n ? '⚠️ เกินเป้าเดือน ' + ow.n + ' ร้าน — ' : '') + 'ยืนยัน Export ' + sel.length + ' คัน แล้วย้ายเป็น "รอจัดส่ง"?', function () {
       busy(btn, true, 'กำลัง Export…');
       var doc = buildDoc(sel), xb = xlsxBlob(sel, doc), tag = new Date().toTimeString().slice(0, 5).replace(':', '');
       pngBlob(doc).then(function (pb) {
