@@ -262,6 +262,8 @@ tbody tr:hover{background:#FFF7F7}
 .autohead{display:flex;gap:14px;align-items:center}.autoic{flex:0 0 52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#3D8BFF,#1F5FBF);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 6px 16px rgba(31,95,191,.25)}
 .autosteps{margin:14px 0 12px;padding-left:22px;line-height:1.9}.autosteps li::marker{font-weight:700;color:#1F5FBF}
 .okb{font-weight:700;color:#18794E}.ngb{font-weight:700;color:#B0000C}
+#sysrefresh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#sysrefresh .ri{font-style:normal;font-size:15px;line-height:1;display:inline-block}#sysrefresh.spin .ri{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
+@media (max-width:640px){#sysrefresh .rt{display:none}#sysrefresh{padding-left:9px;padding-right:9px}#who{max-width:100px}}
 .lockn{display:inline-block;font-size:12.5px;font-weight:700;color:#646A76;background:#EEF0F3;border-radius:999px;padding:4px 10px;white-space:nowrap}
 </style>
 </head>
@@ -269,7 +271,7 @@ tbody tr:hover{background:#FFF7F7}
 <header class="top">
   <div class="brand"><i>2W</i><div><b>ระบบรับข้อมูลยอดจอง</b><small>รถจักรยานยนต์ฮอนด้า · Booking Report</small></div></div>
   <button class="btn sec sm" id="install" type="button" hidden>ติดตั้งแอป</button>
-  <div class="chip" id="chip" hidden><span id="who"></span><button class="btn sec sm" id="logout" type="button">ออกจากระบบ</button></div>
+  <div class="chip" id="chip" hidden><span id="who"></span><button class="btn sec sm" id="sysrefresh" type="button" title="รีเฟรชระบบ — ดึงข้อมูลล่าสุด และเช็กเว็บเวอร์ชันใหม่" aria-label="รีเฟรชระบบ"><i class="ri" aria-hidden="true">⟳</i><span class="rt">รีเฟรชระบบ</span></button><button class="btn sec sm" id="logout" type="button">ออกจากระบบ</button></div>
 </header>
 <div class="demo" id="demo" hidden>โหมดทดลอง — ข้อมูลเก็บเฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมฐานข้อมูลกลาง (ข้อมูลร้าน/Model ที่เห็นเป็นข้อมูลตัวอย่าง)</div>
 <nav id="nav" hidden></nav>
@@ -1200,7 +1202,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.48 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.49 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1914,6 +1916,20 @@ var XR = (function () {
   });
   function refresh(btn, after) { busy(btn, true, 'กำลังโหลด…'); loadData().then(function () { busy(btn, false); after(); toast('อัปเดตข้อมูลแล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); }); }
   $('#s-refresh').addEventListener('click', function () { refresh($('#s-refresh'), renderSummary); });
+  // V1.49: ปุ่ม "รีเฟรชระบบ" บนแถบด้านบน (ทุกหน้า) — เช็กเว็บเวอร์ชันใหม่ ถ้ามีโหลดหน้าใหม่ ถ้าไม่มีดึงข้อมูลล่าสุดจากฐานข้อมูลแล้ววาดหน้าปัจจุบันใหม่ (ตัวกรอง/ที่กรอกค้างไว้ยังอยู่)
+  var APPVER = 'APP V1.49';
+  $('#sysrefresh').addEventListener('click', function () {
+    var btn = $('#sysrefresh'); if (btn.disabled) return; var bz = function (on) { btn.disabled = on; btn.classList.toggle('spin', on); $('.rt', btn).textContent = on ? 'กำลังรีเฟรช…' : 'รีเฟรชระบบ'; }; bz(true);
+    var chk = fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /APP V\d+\.\d+/.exec(t || ''); return m && m[0] !== APPVER ? m[0] : ''; }).catch(function () { return ''; });
+    chk.then(function (nv) {
+      if (nv) { toast('พบเวอร์ชันใหม่ (' + nv.replace('APP ', '') + ') — กำลังโหลดหน้าใหม่…'); try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.update(); }); }); } catch (e) {} setTimeout(function () { location.reload(); }, 700); return; }
+      return loadData().then(function () {
+        bz(false);
+        if (S.view === 'summary') renderSummary(); else if (S.view === 'export') renderExport(); else if (S.view === 'form') { renderModelFields(); }
+        hoAlert(); var d = new Date(); toast('รีเฟรชแล้ว · ข้อมูลล่าสุด ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' น.');
+      });
+    }).catch(function (e) { bz(false); onErr(e); });
+  });
   // Dashboard อัปเดตเองทุก 2 นาทีขณะเปิดหน้าค้างไว้
   setInterval(function () {
     if (S.view !== 'summary' || !S.session || document.hidden || tipEl.style.display === 'block') return;
