@@ -2200,5 +2200,10 @@ if (STATIC) staticBoot(); else { route();
   }, () => {});
 })(); }
 </script>
+<!-- หลังบ้านกลาง (Data Hub): ปุ่มดึงไฟล์เป้า/ผลแคมเปญจากถัง Firebase -->
+<script src="/honda-dls-dashboard/hub/hub-client.js?v=1.0"></script>
+<script>(function(){function go(){var el=document.getElementById('file');if(window.HUB&&el)HUB.attach({input:el,slot:'camp',label:'ดึงไฟล์แคมเปญจากหลังบ้านกลาง'});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+new MutationObserver(function(){var el=document.getElementById('file');if(el&&!el.dataset.hubAttached)go();}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>
