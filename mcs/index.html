@@ -902,7 +902,10 @@ const me={name:'',acct:null};
 const isMob=()=>['mob','มอ๊บ','ม๊อบ','มอบ'].includes(me.name.trim().toLowerCase());
 function gateAdm(){$('#pg-adm').hidden=!isMob();if(!isMob()&&page==='adm'){page='sale';draw()}}
 const devId=(()=>{try{let d=localStorage.getItem('mcsDev');if(!d){d='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);localStorage.setItem('mcsDev',d)}return d}catch(_){return 'D-unknown'}})();
-async function getIP(){if(myIP)return myIP;try{const r=await fetch('https://api.ipify.org?format=json');myIP=(await r.json()).ip||''}catch(_){myIP=''}return myIP}
+async function getIP(){if(myIP)return myIP;
+ const src=[['https://api64.ipify.org?format=json',x=>JSON.parse(x).ip],['https://www.cloudflare.com/cdn-cgi/trace',x=>(x.match(/ip=(.+)/)||[])[1]],['https://api.seeip.org/jsonip',x=>JSON.parse(x).ip],['https://ipapi.co/json/',x=>JSON.parse(x).ip],['https://api.ipify.org?format=json',x=>JSON.parse(x).ip]];
+ for(const [u,f] of src){try{const r=await fetch(u,{cache:'no-store'});const v=f(await r.text());if(v){myIP=String(v).trim().slice(0,60);return myIP}}catch(_){}}
+ return ''}
 function devInfo(){const ua=navigator.userAgent;const ipad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const os=ipad?'iPadOS':/iPhone/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Other';
  const br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other';
