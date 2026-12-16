@@ -8,6 +8,7 @@ const ADMIN_PIN = 'SET_IN_APPS_SCRIPT';
 const LOG_H = ['VisitId','Name','IP','DeviceId','Device','OS','Browser','Screen','TimeZone','Language','SignedIn','LastActive','Edits','LastPage'];
 const SNAP_H = ['Key','Name','IP','DeviceId','Device','OS','Browser','At','Page','Summary','ImageFileId','PlanFileId'];
 const PLAN_H = ['SavedAt','By','IP'];
+const ACT_H = ['At','Name','IP','DeviceId','Page','Mode','Action'];
 
 function sheet_(name, head) {
   const ss = SpreadsheetApp.getActive();
@@ -44,6 +45,7 @@ function doPost(e) {
     switch (b.action) {
       case 'visit': return out_(visit_(b));
       case 'snap': return out_(snap_(b));
+      case 'act': sheet_('Activity', ACT_H).appendRow([Number(b.at) || Date.now(), str_(b.name, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.page), str_(b.mode, 10), str_(b.msg, 300)]); return out_({ ok: true });
       case 'savePlan': return out_(savePlan_(b));
       case 'getPlan': return out_(getPlan_());
       case 'admin': if (String(b.pin) !== ADMIN_PIN) return out_({ ok: false, error: 'pin' }); return out_(admin_());
@@ -105,7 +107,9 @@ function admin_() {
     let sum = {}; try { sum = JSON.parse(r[9] || '{}'); } catch (e) {}
     return { key: r[0], name: r[1], ip: r[2], devId: r[3], device: r[4], os: r[5], browser: r[6], at: r[7], page: r[8], sum, img };
   });
-  return { ok: true, log, snaps };
+  const av = sheet_('Activity', ACT_H).getDataRange().getValues().slice(1).slice(-1000);
+  const acts = av.map(r => ({ at: r[0], name: r[1], ip: r[2], devId: r[3], page: r[4], mode: r[5], msg: r[6] }));
+  return { ok: true, log, snaps, acts };
 }
 
 function snapPlan_(key) {

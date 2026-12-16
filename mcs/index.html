@@ -368,6 +368,7 @@ body.dragging .view{overflow:hidden;touch-action:none}
 .sb2 button{flex:1;min-height:40px;border:1px solid #d6d9de;background:#fff;border-radius:10px;font:600 13px "Inter",sans-serif}
 .sb2 button:last-child{background:#111418;color:#fff;border-color:#111418}
 .lt{font-size:13px}
+.lh.la,.lr.la{grid-template-columns:120px 130px 110px minmax(0,1fr) 130px}
 .lh,.lr{display:grid;grid-template-columns:150px 150px 110px 110px minmax(0,1fr) 90px 50px 110px;gap:8px;padding:7px 8px;align-items:center}
 .lh{font:600 12px "Inter",sans-serif;color:#7a808a}
 .lr{border-top:1px solid #eef0f2}
@@ -655,7 +656,7 @@ function changes(){
 
 // ---------- history ----------
 function snap(){undoS.push(JSON.stringify(plan));if(undoS.length>80)undoS.shift();redoS=[]}
-function commit(msg){plan.editedAt=Date.now();try{localStorage.setItem('mcOrgV5',JSON.stringify(plan))}catch(_){}draw();if(msg)toast(msg);scheduleSnap()}
+function commit(msg){plan.editedAt=Date.now();try{localStorage.setItem('mcOrgV5',JSON.stringify(plan))}catch(_){}draw();if(msg)toast(msg);scheduleSnap();logAct(msg)}
 $('#undo').onclick=()=>{if(!undoS.length)return;redoS.push(JSON.stringify(plan));plan=JSON.parse(undoS.pop());commit('Undone')};
 $('#redo').onclick=()=>{if(!redoS.length)return;undoS.push(JSON.stringify(plan));plan=JSON.parse(redoS.pop());commit('Redone')};
 
@@ -915,12 +916,14 @@ async function writeVisit(extra){if(!API||!me.name||visitBusy)return;visitBusy=t
  try{if(!visit)visit={vid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:me.name,at:Date.now(),edits:0,...devInfo()};
   visit.ip=await getIP();Object.assign(visit,{lastAt:Date.now(),lastPage:PAGES[page]||'Back office'},extra||{});
   await api('visit',visit)}catch(_){}finally{visitBusy=false}}
+function logAct(msg){if(!API||!me.name||!msg)return;getIP().then(ip=>api('act',{name:me.name,ip,at:Date.now(),page:PAGES[page]||'',mode,msg:String(msg).slice(0,300),devId})).catch(()=>{})}
 function scheduleSnap(){if(!me.name)return;clearTimeout(snapT);snapT=setTimeout(saveSnap,4000)}
 const keyOf=s=>{let h=0;for(const ch of s.toLowerCase())h=(h*31+ch.codePointAt(0))>>>0;return (s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'user')+'-'+h.toString(36)};
 async function saveSnap(){
  if(!API||!me.name||page==='adm')return;
  try{const pg=PG3.includes(page)?page:'sale';const c=await shot(pg,'new',1000);const img=c.toDataURL('image/jpeg',.72);
-  const sum={sale:PEOPLE.filter(p=>placeText(p.id,'sale','cur')!==placeText(p.id,'sale','new')).length,moo:changesLook('moo').length,mha:changesLook('mha').length,jobs:jobChanges('moo').inn.length+jobChanges('mha').inn.length};
+  const posD=PG3.reduce((n,pg)=>{const c=slotsOf(pg,'cur').map(x=>x.slot.id),w=slotsOf(pg,'new').map(x=>x.slot.id);return n+w.filter(i=>!c.includes(i)).length+c.filter(i=>!w.includes(i)).length},0);
+  const sum={pos:posD,sale:PEOPLE.filter(p=>placeText(p.id,'sale','cur')!==placeText(p.id,'sale','new')).length,moo:changesLook('moo').length,mha:changesLook('mha').length,jobs:jobChanges('moo').inn.length+jobChanges('mha').inn.length};
   await api('snap',{key:keyOf(me.name),name:me.name,ip:await getIP(),at:Date.now(),page:PAGES[pg],sum,plan:JSON.stringify(plan),img,...devInfo()});
   if(visit){visit.edits=(visit.edits||0)+1;writeVisit()}
  }catch(_){}
@@ -933,7 +936,7 @@ $('#who').onclick=()=>modal('Sign out?',`You are signed in as <b>${esc(me.name)}
 $('#save').onclick=async()=>{
  if(!API){toast('The shared database is not connected yet. Your draft is kept on this device.');return}
  plan.savedAt=Date.now();plan.editedAt=plan.savedAt;$('#save').disabled=true;
- try{await api('savePlan',{plan,by:me.name,ip:await getIP()});try{localStorage.setItem('mcOrgV5',JSON.stringify(plan))}catch(_){}toast('Plan saved. Everyone sees this plan after Refresh.')}
+ try{await api('savePlan',{plan,by:me.name,ip:await getIP()});try{localStorage.setItem('mcOrgV5',JSON.stringify(plan))}catch(_){}toast('Plan saved. Everyone sees this plan after Refresh.');logAct('Saved the shared plan')}
  catch(_){toast('Save did not complete. Please try again.')}finally{$('#save').disabled=false}
 };
 async function loadShared(){if(!API)return;try{const j=await api('getPlan');const sp=j.plan;let local=null;try{local=JSON.parse(localStorage.getItem('mcOrgV5')||'null')}catch(_){}
@@ -942,7 +945,7 @@ async function loadShared(){if(!API)return;try{const j=await api('getPlan');cons
 function askPin(){modal('Back office PIN',`<label for="apin" class="hint">Enter the 6-digit back office PIN.</label><input id="apin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);font-size:20px;letter-spacing:6px;text-align:center;margin-top:8px">`,[{t:'Open',k:'pri',f:()=>{admPin=($('#apin').value||'').trim();loadAdm()}},{t:'Cancel',f:()=>{page='sale';draw()}}]);setTimeout(()=>$('#apin')?.focus(),60)}
 async function loadAdm(){if(!API){admData={err:'Connect the database first (config.js).'};draw();return}if(!admPin){askPin();return}
  admData={loading:true};draw();
- try{const j=await api('admin',{pin:admPin});admData={log:(j.log||[]).sort((a,b)=>b.at-a.at),snaps:(j.snaps||[]).sort((a,b)=>b.at-a.at)}}
+ try{const j=await api('admin',{pin:admPin});admData={log:(j.log||[]).sort((a,b)=>b.at-a.at),snaps:(j.snaps||[]).sort((a,b)=>b.at-a.at),acts:(j.acts||[]).sort((a,b)=>b.at-a.at)}}
  catch(err){if(err.code==='pin'){admPin='';admData=null;toast('Wrong PIN');askPin();return}admData={err:'The log could not be loaded. Try Reload.'}}
  if(page==='adm')draw()}
 const fmtT=ms=>ms?new Date(+ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
@@ -953,12 +956,14 @@ function renderAdm(){
  if(admData.loading)return '<div class="cp"><p class="ce">Loading sign-ins…</p></div>';
  if(admData.err)return `<div class="cp"><p class="ce">${esc(admData.err)}</p></div>`;
  const {log,snaps}=admData;const people=new Set(log.map(l=>String(l.name).toLowerCase())).size;
- return `<div class="cp adm"><div class="ctabs" style="justify-content:space-between;align-items:center"><div class="csn">${log.length} sign-ins · ${people} people · ${snaps.length} change snapshots</div><div style="display:flex;gap:6px"><button data-adm="reload" aria-pressed="false">Reload</button><button data-adm="csv" aria-pressed="false">Download log (CSV)</button></div></div>
- <section class="cs"><div class="csh"><span class="pill red">Latest change by each person</span></div>${snaps.length?`<div class="sg">${snaps.map(s=>`<div class="sc"><img alt="Snapshot by ${esc(s.name)}" src="${esc(safeImg(s.img))}" data-adm="view" data-id="${esc(s.key)}"><div class="st"><b>${esc(s.name)}</b><span>IP ${esc(s.ip||'—')} · ${fmtT(s.at)}</span><span>${esc(s.page||'')} · ${esc(s.device||'')} ${esc(s.os||'')}</span><span>Changes: Sale ${+s.sum?.sale||0} · Moo ${+s.sum?.moo||0} · Mha ${+s.sum?.mha||0} · Jobs ${+s.sum?.jobs||0}</span></div><div class="sb2"><button data-adm="view" data-id="${esc(s.key)}">View</button><button data-adm="load" data-id="${esc(s.key)}">Load into New</button></div></div>`).join('')}</div>`:'<p class="ce">No changes saved yet. A snapshot is taken a few seconds after someone edits New.</p>'}</section>
+ return `<div class="cp adm"><div class="ctabs" style="justify-content:space-between;align-items:center"><div class="csn">${log.length} sign-ins · ${people} people · ${snaps.length} change snapshots</div><div style="display:flex;gap:6px"><button data-adm="reload" aria-pressed="false">Reload</button><button data-adm="csv" aria-pressed="false">Sign-in log (CSV)</button><button data-adm="csva" aria-pressed="false">Activity (CSV)</button></div></div>
+ <section class="cs"><div class="csh"><span class="pill red">Latest change by each person</span></div>${snaps.length?`<div class="sg">${snaps.map(s=>`<div class="sc"><img alt="Snapshot by ${esc(s.name)}" src="${esc(safeImg(s.img))}" data-adm="view" data-id="${esc(s.key)}"><div class="st"><b>${esc(s.name)}</b><span>IP ${esc(s.ip||'—')} · ${fmtT(s.at)}</span><span>${esc(s.page||'')} · ${esc(s.device||'')} ${esc(s.os||'')}</span><span>Changes: Sale ${+s.sum?.sale||0} · Moo ${+s.sum?.moo||0} · Mha ${+s.sum?.mha||0} · Jobs ${+s.sum?.jobs||0} · Positions ${+s.sum?.pos||0}</span></div><div class="sb2"><button data-adm="view" data-id="${esc(s.key)}">View</button><button data-adm="load" data-id="${esc(s.key)}">Load into New</button></div></div>`).join('')}</div>`:'<p class="ce">No changes saved yet. A snapshot is taken a few seconds after someone edits New.</p>'}</section>
+ <section class="cs"><div class="csh"><span class="pill red">Activity · every change</span><span class="csn">${(admData.acts||[]).length} actions</span></div>${(admData.acts||[]).length?`<div class="lt"><div class="lh la"><span>Time</span><span>Name</span><span>Page</span><span>Action</span><span>IP address</span></div>${admData.acts.slice(0,300).map(a=>`<div class="lr la"><span>${fmtT(a.at)}</span><b>${esc(a.name)}</b><span>${esc(a.page||'')}</span><span>${esc(a.msg||'')}</span><span>${esc(a.ip||'—')}</span></div>`).join('')}</div>`:'<p class="ce">No actions yet. Every move, add, delete, undo and save is listed here from now on.</p>'}</section>
  <section class="cs"><div class="csh"><span class="pill red">Sign-in log</span></div><div class="lt"><div class="lh"><span>Name</span><span>IP address</span><span>Signed in</span><span>Last active</span><span>Device</span><span>Screen</span><span>Edits</span><span>Last page</span></div>${log.map(l=>`<div class="lr"><b>${esc(l.name)}</b><span>${esc(l.ip||'—')}</span><span>${fmtT(l.at)}</span><span>${fmtT(l.lastAt)}</span><span>${esc(l.device||'')} · ${esc(l.os||'')} · ${esc(l.browser||'')}</span><span>${esc(l.screen||'')}</span><span>${+l.edits||0}</span><span>${esc(l.lastPage||'')}</span></div>`).join('')||'<p class="ce">No sign-ins yet.</p>'}</div></section></div>`;
 }
 $('#canvas').addEventListener('click',async e=>{if(page!=='adm')return;const b=e.target.closest('[data-adm]');if(!b)return;const k=b.dataset.adm;
  if(k==='reload'){loadAdm();return}
+ if(k==='csva'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Time','Name','Page','Action','IP address','Device ID']].concat((admData.acts||[]).map(a=>[new Date(+a.at).toISOString(),a.name,a.page,a.msg,a.ip,a.devId]));await DL.save({filename:'MCS_Chart_activity_log.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  if(k==='csv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Name','IP address','Signed in','Last active','Device','OS','Browser','Screen','Time zone','Device ID','Edits','Last page']].concat(admData.log.map(l=>[l.name,l.ip,new Date(+l.at).toISOString(),l.lastAt?new Date(+l.lastAt).toISOString():'',l.device,l.os,l.browser,l.screen,l.tz,l.devId,l.edits,l.lastPage]));
   await DL.save({filename:'MCS_Chart_signin_log.csv',data:'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  const s=admData?.snaps?.find(x=>x.key===b.dataset.id);if(!s)return;
