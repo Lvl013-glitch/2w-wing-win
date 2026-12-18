@@ -1,6 +1,6 @@
 // Flash Report app: always try the network first so updates show at once; fall back to the last copy when offline.
 // The access log (/api/) is never cached.
-const CACHE = 'flash-report-v91';
+const CACHE = 'flash-report-v93';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'icon-192.png', 'manifest.webmanifest']))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
