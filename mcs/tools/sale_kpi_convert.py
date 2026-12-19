@@ -205,11 +205,16 @@ if CAMP:
     for code, r in RS.items():
         g = TG.get(code)
         tr = 'TR %g' % r[4]
-        o = ct.setdefault(tr, {'dealers': 0, 'pass': 0, 'cond': 0, 'clips': 0, 'clipT': 0, 'act': 0, 'actT': 0})
+        o = ct.setdefault(tr, {'dealers': 0, 'pass': 0, 'cond': 0, 'clips': 0, 'clipT': 0, 'act': 0, 'actT': 0,
+                               'reg': 0, 'regT': 0, 'sl': 0, 'slT': 0, 'tu': {}})
         o['dealers'] += 1
-        o['clips'] += n(r[13]); o['act'] += n(r[12])
+        o['clips'] += n(r[13]); o['act'] += n(r[12]); o['reg'] += n(r[10]); o['sl'] += n(r[11])
         if g:
-            o['clipT'] += n(g[13]); o['actT'] += n(g[12])
+            o['clipT'] += n(g[13]); o['actT'] += n(g[12]); o['regT'] += n(g[10]); o['slT'] += n(g[11])
+            # Top-Up per month: sales vs minimum sales (110%), registrations vs 95% of sales
+            for ym, rs, rr, gs, gr in (('2026-11', 17, 18, 18, 21), ('2026-12', 20, 21, 24, 27)):
+                u = o['tu'].setdefault(ym, {'s': 0, 'sMin': 0, 'r': 0, 'rT': 0})
+                u['s'] += n(r[rs]); u['r'] += n(r[rr]); u['sMin'] += n(g[gs]); u['rT'] += n(g[gr])
             # pass = all four main conditions met: registrations, Scoopy+Lead125 registrations, activities, clips
             met = sum(n(r[i]) >= n(g[i]) for i in (10, 11, 12, 13))
             o['cond'] += met
