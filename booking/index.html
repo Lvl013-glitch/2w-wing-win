@@ -1248,7 +1248,7 @@ var XR = (function () {
   window.GUIDE = { draw: draw, W: W, H: H };
 })();
 
-/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.52 ===== */
+/* ===== ระบบรับข้อมูลยอดจองรถจักรยานยนต์ฮอนด้า — APP V1.53 ===== */
 (function () {
   'use strict';
   var CFG = { API_URL: '', TIER: null };
@@ -1484,6 +1484,19 @@ var XR = (function () {
       if (ios) return tip('iPad / iPhone: กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) → "เพิ่มไปยังหน้าจอโฮม" — Apple ไม่อนุญาตให้เว็บเปิดหน้าต่างติดตั้งเอง');
       if (macSafari) return tip('Safari: เมนู ไฟล์ → "เพิ่มไปยัง Dock" — หรือเปิดลิงก์นี้ใน Chrome / Edge แล้วกดปุ่มนี้จะติดตั้งได้ทันที');
       if (firefox) return tip('Firefox ติดตั้งแอปไม่ได้ — เปิดลิงก์นี้ใน Chrome หรือ Edge แล้วกดปุ่มนี้อีกครั้ง');
+      // V1.53: Chrome / Edge รุ่นใหม่มี Web Install API (navigator.install) — ติดตั้งลงเครื่องได้ทันทีแม้เบราว์เซอร์ไม่ส่งสัญญาณ beforeinstallprompt
+      //        (เช่น เคยกดปิดหน้าต่างติดตั้งไปแล้ว Chrome จะงดส่งสัญญาณนั้นไปหลายสัปดาห์)
+      if (typeof navigator.install === 'function') {
+        var old0 = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังเปิด Install…';
+        var back = function () { btn.disabled = false; btn.textContent = old0; };
+        try {
+          navigator.install().then(function () { back(); btn.hidden = true; toast('ติดตั้งแอปแล้ว — ไอคอนอยู่บนหน้าจอ / Start menu'); })
+            .catch(function (er) { back(); var n = er && er.name;
+              if (n === 'AbortError') toast('ยกเลิกการติดตั้ง');
+              else tip('ติดตั้งจากปุ่มนี้ไม่ได้ (' + (n || 'error') + ') — กดไอคอน ⊕ ติดตั้ง ที่ท้ายช่องที่อยู่เว็บ หรือเมนู ⋮ → แคสต์ บันทึก และแชร์ → "ติดตั้งหน้าเว็บเป็นแอป"'); });
+          return;
+        } catch (e) { back(); }
+      }
       // Chrome / Edge: ถ้าเบราว์เซอร์ยังเตรียมไม่เสร็จ รอสัญญาณสั้น ๆ แล้วเปิดหน้าต่าง Install ให้เอง
       var old = btn.textContent, done = false; btn.disabled = true; btn.textContent = 'กำลังเปิด Install…';
       var finish = function (ok) {
@@ -2040,7 +2053,7 @@ var XR = (function () {
   function refresh(btn, after) { busy(btn, true, 'กำลังโหลด…'); loadData().then(function () { busy(btn, false); after(); toast('อัปเดตข้อมูลแล้ว'); }).catch(function (e) { busy(btn, false); onErr(e); }); }
   $('#s-refresh').addEventListener('click', function () { refresh($('#s-refresh'), renderSummary); });
   // V1.49: ปุ่ม "รีเฟรชระบบ" บนแถบด้านบน (ทุกหน้า) — เช็กเว็บเวอร์ชันใหม่ ถ้ามีโหลดหน้าใหม่ ถ้าไม่มีดึงข้อมูลล่าสุดจากฐานข้อมูลแล้ววาดหน้าปัจจุบันใหม่ (ตัวกรอง/ที่กรอกค้างไว้ยังอยู่)
-  var APPVER = 'APP V1.52';
+  var APPVER = 'APP V1.53';
   $('#sysrefresh').addEventListener('click', function () {
     var btn = $('#sysrefresh'); if (btn.disabled) return; var bz = function (on) { btn.disabled = on; btn.classList.toggle('spin', on); $('.rt', btn).textContent = on ? 'กำลังรีเฟรช…' : 'รีเฟรชระบบ'; }; bz(true);
     var chk = fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /APP V\d+\.\d+/.exec(t || ''); return m && m[0] !== APPVER ? m[0] : ''; }).catch(function () { return ''; });
