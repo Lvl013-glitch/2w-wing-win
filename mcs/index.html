@@ -213,6 +213,9 @@ body.ownon .kptabs.oTabs{display:flex}
 
 .kacc button{min-height:34px;padding:4px 9px;font-size:13px}
 .kpb.kcly.on{background:var(--red);border-color:var(--red);color:#fff}
+
+.kgw{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;text-transform:uppercase;color:var(--mute)}
+.kgw input{font-weight:800!important;border-color:var(--red)!important}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1061,6 +1064,10 @@ function kCalc(x,c){
  let wS=0,pts=0;for(const q of KQ){const o=res[q.k];const w=kNz(r.w[q.k]);o.w=w;if(o.ach!=null&&w>0){wS+=w;pts+=w*o.ach}}
  for(const q of KQ){const o=res[q.k];o.pts=o.ach!=null&&wS?o.w*o.ach*100/wS:null}
  return{res,core:wS?pts/wS*100:null,cover:wS}}
+// spread a total over KPI keys in proportion to their weights now (equal split when all are 0); one decimal
+function kSpread(keys,T){const w=KR().w,s=keys.reduce((a,k)=>a+kNz(w[k]),0);let left=Math.round(T*10);
+ const raw=keys.map(k=>s>0?kNz(w[k])*T/s:T/keys.length),r=raw.map(v=>Math.floor(v*10));left-=r.reduce((a,b)=>a+b,0);
+ raw.map((v,i)=>[v*10-r[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(0,left)).forEach(([,i])=>r[i]++);keys.forEach((k,i)=>w[k]=r[i]/10)}
 function kBonus(x){let b=0;const items=[];for(const s of KR().special){const c=kNz(x.sp?.[s.k]);const mx=kNz(s.max)*(x.n||1);const p=Math.min(c,mx||c)*kNz(s.pts);if(c)items.push({n:s.n,c,p});b+=p}return{b:Math.min(b,kNz(KR().bonusCap)),raw:b,items}}
 function kMult(pid){let m=1,why=null;for(const l of kLooks(pid)){if(!['head','sales','co'].includes(l.role))continue;const v=kNz(KR().mult?.[l.team]?.[l.role])||1;if(v>m){m=v;why=`${KTEAM[l.team]} · ${KROLEN[l.role]}`}}return{m,why}}
 function kGrade(s){if(s==null)return'—';for(const [g,t] of KR().grades)if(s>=t)return g;return'D'}
@@ -1106,7 +1113,7 @@ function kDraw(){
  const vals=trs.map(s=>s.total).filter(v=>v!=null);
  $('#kpis').innerHTML=[[kF1(kAvg(vals)),'Avg score'],[vals.filter(v=>v>=100).length,'On target'],[trs.length,'Territories'],[C.demo?'Sample':'Live','Data']].map(([n,l],i)=>`<div class="kpi${i===3&&C.demo?' warn':''}"><b>${n}</b><span>${l}</span></div>`).join('');
  const B=$('#kBody');const st=B.scrollTop;
- B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>ข้อมูลตัวอย่าง ${esc(rgName(kFrom,kTo))}</b> · ยังไม่มีข้อมูล Honda Control หรือการคีย์ในช่วงนี้ · เลือกช่วงที่มี ● หรือไป <button class="klink" data-kv="key">คีย์ข้อมูล</button></div></div>`:'')+
+ B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>Sample figures · ${esc(rgName(kFrom,kTo))}</b> · no Honda Control data or key-in for this period · pick a period with ● or open <button class="klink" data-kv="key">Key-in</button></div></div>`:'')+
   (kView==='board'?kBoard(C,trs):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
  B.scrollTop=st;kStatus();zApply('k');
 }
@@ -1140,7 +1147,7 @@ function kBoard(C,trs){
  <div class="kside">
   <div class="kcard"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg achievement</small></div>${KQ.map(q=>{const a=kA(q.k);return`<div class="kkh">${kIco(q.ic)}<div class="g"><b>${esc(kQN(q))}</b><small>weight ${KR().w[q.k]}</small>${kBar(a==null?null:a*100)}</div><span class="ksc s">${a==null?'—':Math.round(a*100)+'%'}</span></div>`}).join('')}</div>
   <div class="kcard"><div class="kch"><h3>${kIco('team')} Blocks</h3><small>team score</small></div>${blks.map((s,i)=>`<div class="kbk krow" data-kk="${esc(s.u.key)}" tabindex="0"><span class="krk ${i<3?'m'+(i+1):''}">${i+1}</span>${kPh(s.u.pid)}<div class="g"><b>${esc(s.u.label)} · ${esc(kWho(s.u.pid))}</b>${kBar(s.total)}</div><span class="ksc s">${kF1(s.total)}</span>${kGd(s.grade)}</div>`).join('')}</div>
-  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>salespeople avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}<p class="kfoot">ตัวคูณเฉพาะเซลล์และ MGR · ลูกหมู Head ×${KR().mult.moo.head} Sales ×${KR().mult.moo.sales} · ลูกหมา Head ×${KR().mult.mha.head} Sales ×${KR().mult.mha.sales} · อยู่ 2 ทีมใช้ค่าสูงสุด</p></div>
+  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>salespeople avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}<p class="kfoot">Sales & MGR only · Look Moo Head ×${KR().mult.moo.head} Sales ×${KR().mult.moo.sales} · Look Mha Head ×${KR().mult.mha.head} Sales ×${KR().mult.mha.sales} · in both: highest counts</p></div>
  </div></section>`}
 function kTeam(C){
  const ms=C.L.filter(u=>u.type==='MCS'&&(!kMcs||u.key===kMcs));
@@ -1165,45 +1172,45 @@ function kKey(C){
  const cols=kCols(),D=KST.data[kPer]?.tr||{};
  const trs=C.L.filter(u=>u.type==='TR'&&kVis(u));
  return`<section class="kcard"><div class="kch"><h3>${kIco('key')} Key-in · ${esc(kPerName(kPer))}</h3><div class="kacts"><button class="btn" data-ka="tpl">${kIco('dl','sm')}CSV template</button>${kCanKey()?`<button class="btn" data-ka="imp">${kIco('up','sm')}Import CSV</button>`:''}${kReal(kPer)&&kCanRules()?'<button class="btn" data-ka="clr">Clear month</button>':''}</div></div>
- <p class="kfoot">${kCanKey()?'':'<b>ดูอย่างเดียว</b> · Admin เป็นผู้คีย์ · '}Grey numbers come from Honda Control automatically. Type only what is missing (activities, billboard, campaign pass) or to correct a figure. Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).</p>
+ <p class="kfoot">${kCanKey()?'':'<b>View only.</b> Admins key in. '}Grey numbers come from Honda Control automatically. Type only what is missing (activities, billboard, campaign pass) or to correct a figure. Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).</p>
  <div class="ktw kkey"><table class="ktab kin"><thead><tr><th rowspan="2" class="kst">Territory</th>${cols.map(([g,fs])=>`<th colspan="${fs.length}" class="kgh">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th></tr><tr>${cols.flatMap(([,fs])=>fs.map(f=>`<th class="ksub">${esc(f[1])}${f[2]?`<small>${esc(f[2])}</small>`:''}</th>`)).join('')}</tr></thead>
  <tbody>${trs.map(u=>{const x=D[u.key]||{};return`<tr><td class="kst"><div class="kwho">${kPh(u.pid)}<div><b>${esc(u.key)}</b><small>${esc(kWho(u.pid))} · ${esc(u.blk)}</small></div></div></td>${cols.flatMap(([,fs])=>fs.map(([p])=>{const v=kGet(x,p);return`<td><input type="number" inputmode="decimal" step="any" min="0" data-kt="${esc(u.key)}" data-kp="${p}" value="${v===undefined||v===null?'':esc(v)}" placeholder="${esc(kAutoVal(u.key,kPer,p))}" aria-label="${esc(u.key)} ${p}"${kCanKey()?'':' disabled'}></td>`})).join('')}<td class="ksc" data-ks2="${esc(u.key)}">${kReal(kPer)?kF1(C.S[u.key].total):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`}
 function kRules(){
  const r=KR(),ed=kCanRules(),dis=ed?'':' disabled';const tw=KQ.reduce((s,q)=>s+kNz(r.w[q.k]),0);
  const num=(path,v,step=1,w)=>`<input type="number" step="${step}" data-kr2="${path}" value="${esc(v)}"${dis}${w?` style="width:${w}px"`:''}>`;
- return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>ดูอย่างเดียว</b> · แก้เกณฑ์ได้เฉพาะผู้ดูแลระบบ</div></div>`}
+ return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>View only.</b> Only the System owner changes the scoring rules.</div></div>`}
  <section class="kgrid2">
- <div class="kcard"><div class="kch"><h3>${kIco('rule')} Weights</h3><span class="kwt ${tw===100?'ok':'bad'}">Total ${tw} / 100</span></div>
-  ${KGRP.map(g=>{const qs=KQ.filter(q=>q.grp===g),sw=qs.reduce((s,q)=>s+kNz(r.w[q.k]),0);return`<div class="kwg"><div class="kwgh"><i class="kdot" style="--c:${KGC[g]}"></i><b>${esc(g)}</b><span>${sw}</span></div>${qs.map(q=>`<label class="kwr">${kIco(q.ic)}<span class="g"><b>${esc(kQN(q))}</b><small>${esc(q.g?(q.t==='so'?'Dealer sales ÷ stock received':'Registrations ÷ dealer sales')+' of the group':q.d)}</small></span>${num('w.'+q.k,r.w[q.k],1,72)}</label>`).join('')}</div>`}).join('')}
-  <div class="kwbar">${KGRP.map(g=>{const sw=KQ.filter(q=>q.grp===g).reduce((s,q)=>s+kNz(r.w[q.k]),0);return sw?`<i style="flex:${sw};background:${KGC[g]}" title="${esc(g)} ${sw}">${sw}</i>`:''}).join('')}</div>
+ <div class="kcard"><div class="kch"><h3>${kIco('rule')} Weights</h3><span class="kwt ${Math.abs(tw-100)<.05?'ok':'bad'}">Total ${Math.round(tw*10)/10} / 100</span>${ed&&Math.abs(tw-100)>=.05?'<button class="btn" data-ka="bal">Balance to 100</button>':''}</div>
+  ${KGRP.map(g=>{const qs=KQ.filter(q=>q.grp===g),sw=Math.round(qs.reduce((s,q)=>s+kNz(r.w[q.k]),0)*10)/10;return`<div class="kwg"><div class="kwgh"><i class="kdot" style="--c:${KGC[g]}"></i><b>${esc(g)}</b>${ed?`<label class="kgw">group ${num('g.'+g,sw,.5,72).replace('data-kr2=','data-kgw=')}</label>`:`<span>${sw}</span>`}</div>${qs.map(q=>`<label class="kwr">${kIco(q.ic)}<span class="g"><b>${esc(kQN(q))}</b><small>${esc(q.g?(q.t==='so'?'Dealer sales ÷ stock received':'Registrations ÷ dealer sales')+' of the group':q.d)}</small></span>${num('w.'+q.k,r.w[q.k],.5,72)}</label>`).join('')}</div>`}).join('')}
+  <div class="kwbar">${KGRP.map(g=>{const sw=Math.round(KQ.filter(q=>q.grp===g).reduce((s,q)=>s+kNz(r.w[q.k]),0)*10)/10;return sw?`<i style="flex:${sw};background:${KGC[g]}" title="${esc(g)} ${sw}">${sw}</i>`:''}).join('')}</div>
   ${ed?'<button class="btn" data-ka="reset">Reset to the proposal</button>':''}</div>
  <div class="kcol">
  <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Targets &amp; criteria</h3></div>
   <div class="kfl"><label>Sell-out target %${num('t.sellout',r.t.sellout)}</label><label>Registration ÷ sales target %${num('t.regsale',r.t.regsale)}</label><label>Model group DLS vs THS %${num('t.gso',r.t.gso)}</label><label>Model group NP vs DLS %${num('t.grs',r.t.grs)}</label><label>Focus model sales mix %${num('t.fmS',r.t.fmS)}</label><label>Focus model registration mix %${num('t.fmR',r.t.fmR)}</label>
   <label>Activities per shop per month${num('actPerShop',r.actPerShop,.1)}</label><label>Share growth: +1 pt adds %${num('growthPerPt',r.growthPerPt)}</label><label>Achievement cap %${num('cap',r.cap)}</label><label>Manager = team average %${num('mgrTeam',r.mgrTeam)}</label></div>
-  <p class="kfoot">เป้าแชร์ = แชร์ของช่วงเทียบ (เลือกในหน้า KPI) ถ้าไม่ได้คีย์เป้าเอง · โตแชร์ = pt ที่เพิ่มจากช่วงเทียบ · แต่ละข้อนับสูงสุด ${r.cap}% · MGR = เฉลี่ยทีม ${r.mgrTeam}% + พื้นที่ตัวเอง ${100-r.mgrTeam}%</p></div>
+  <p class="kfoot">Share target = share in the compare period (unless keyed in) · Share growth = pt vs compare period · Each KPI capped at ${r.cap}% · MGR = ${r.mgrTeam}% team avg + ${100-r.mgrTeam}% own area</p></div>
  <div class="kcard"><div class="kch"><h3>${kIco('sell')} Model groups</h3><small>DLS vs THS and NP vs DLS for each group</small></div>
   ${(r.groups||[]).map((g,i)=>`<div class="kgrp"><span class="kgk">${esc(g.k.toUpperCase())}</span><input class="kgn" data-kg="${i}.n" value="${esc(g.n)}" maxlength="40"${dis} aria-label="Group name"><input class="kgm" data-kg="${i}.m" value="${esc((g.m||[]).join(', '))}"${dis} aria-label="Models in the group"></div>`).join('')}
-  <p class="kfoot">ชื่อรุ่นตาม Honda Control เช่น scoopy, lead125, pcx160, adv160, click160, forza350, adv350, click125, giorno, wave110i, wave125i</p></div>
+  <p class="kfoot">Honda Control series names, e.g. scoopy, lead125, pcx160, adv160, click160, forza350, adv350, click125, giorno, wave110i, wave125i</p></div>
  <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Focus models</h3><small>pushed by the company</small></div>
   <div class="kchips">${r.models.map((m,i)=>`<span class="kchip">${esc(m.n)}${ed&&r.models.length>1?`<button data-ka="delm" data-i="${i}" aria-label="Remove ${esc(m.n)}">×</button>`:''}</span>`).join('')}</div>
-  ${ed?`<div class="kadd"><input id="kNewM" placeholder="เพิ่มรุ่น เช่น Click160" maxlength="30"><button class="btn pri" data-ka="addm">Add model</button></div>`:''}</div>
+  ${ed?`<div class="kadd"><input id="kNewM" placeholder="Add a model, e.g. Click160" maxlength="30"><button class="btn pri" data-ka="addm">Add model</button></div>`:''}</div>
  <div class="kcard"><div class="kch"><h3>${kIco('star')} Special activities</h3><small>bonus points · cap ${num('bonusCap',r.bonusCap,1,64)}</small></div>
   <table class="ktab ksp"><thead><tr><th>Activity</th><th>Points each</th><th>Max count</th><th></th></tr></thead><tbody>${r.special.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td>${num(`special.${i}.pts`,s.pts,.5,70)}</td><td>${num(`special.${i}.max`,s.max,1,70)}</td><td>${ed?`<button class="kdel" data-ka="dels" data-i="${i}" aria-label="Remove ${esc(s.n)}">×</button>`:''}</td></tr>`).join('')}</tbody></table>
-  ${ed?`<div class="kadd"><input id="kNewS" placeholder="เพิ่มกิจกรรม เช่น Road show" maxlength="40"><button class="btn pri" data-ka="adds">Add activity</button></div>`:''}</div>
+  ${ed?`<div class="kadd"><input id="kNewS" placeholder="Add an activity, e.g. Road show" maxlength="40"><button class="btn pri" data-ka="adds">Add activity</button></div>`:''}</div>
  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look team multiplier</h3><small>for extra work</small></div>
   <table class="ktab kmt"><thead><tr><th></th><th>Head (MGR)</th><th>Sales</th><th>Co-ordinate</th></tr></thead><tbody>${['moo','mha'].map(tm=>`<tr><td><span class="ktag ${tm}">${KTEAM[tm]}</span></td>${['head','sales','co'].map(k=>`<td>×${num(`mult.${tm}.${k}`,r.mult[tm]?.[k]??1,.01,76)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="kfoot">ใช้กับเซลล์ (TR) และ MGR (BLK) ที่อยู่ในทีมลูกหมู/ลูกหมา (ผัง${kOrg==='cur'?'ปัจจุบัน':'ใหม่'}) เท่านั้น · คนที่อยู่หลายบทบาท/2 ทีม ใช้ตัวคูณสูงสุด · ลูกหมูรับผิดชอบงานมากกว่า (10 งานหลัก: รายงาน, งบ, Hoshin, ระบบขาย, ประชุม, เป้าดีลเลอร์) จึงคูณสูงกว่าลูกหมา (5 งาน: ติดตามสถานการณ์)</p></div>
+  <p class="kfoot">Only salespeople (TR) and managers (BLK) in Look Moo / Look Mha (${kOrg==='cur'?'Current':'New'} org). In more than one role or both teams: the highest counts. Look Moo carries more work (10 main jobs: reports, budget, Hoshin, sales system, meetings, dealer targets) than Look Mha (5 situation updates), so it multiplies more.</p></div>
  <div class="kcard"><div class="kch"><h3>${kIco('cup')} Grades</h3></div><div class="kfl">${r.grades.slice(0,4).map((g,i)=>`<label>${kGd(g[0])} from${num(`grades.${i}.1`,g[1])}</label>`).join('')}</div></div>
  </div></section>
  <section class="kcard kwhy"><div class="kch"><h3>${kIco('board')} Why these weights</h3></div>
-  <div class="kwhyg"><div><b style="color:${KGC.Activity}">🎯 กิจกรรม 25</b><p>สร้างลูกค้าใหม่ · เป้าตามจำนวนร้าน × เดือน</p></div>
-  <div><b style="color:${KGC.Sales}">🏍️ ยอดขาย 14</b><p>DLS/THS 8 (ระบายสต็อก) · NP/DLS 6 (ขายถึงลูกค้าจริง)</p></div>
-  <div><b style="color:${KGC['Model Groups']}">🧩 กลุ่มรุ่น 18</b><p>Scoopy+Lead125 8 · 160 series 6 · 350 series 4</p></div>
-  <div><b style="color:${KGC['Market Share']}">🥧 แชร์ตลาด 18</b><p>รวม 6 · AT 3 · FM 3 · Modern Classic 3 · Premium 3</p></div>
-  <div><b style="color:${KGC['Share Growth']}">📈 โตแชร์ 10</b><p>รวม 3 · AT 2 · FM 1 · MC 2 · Premium 2 · +1 pt = +${r.growthPerPt}%</p></div>
-  <div><b style="color:${KGC['Focus Models']}">⭐ รุ่นผลักดัน 15</b><p>สัดส่วน Scoopy+Lead125 ในยอดขาย 8 · ยอดจด 7</p></div>
-  <div><b>🎁 โบนัส & ✖️ ตัวคูณ</b><p>TikTok · Billboard · Campaign pass สูงสุด ${r.bonusCap} คะแนน · ลูกหมู ×${r.mult.moo.head}/${r.mult.moo.sales} · ลูกหมา ×${r.mult.mha.head}/${r.mult.mha.sales} (Head/Sales)</p></div></div>
+  <div class="kwhyg"><div><b style="color:${KGC.Activity}">🎯 Activity 25</b><p>New buyers · target = shops × months</p></div>
+  <div><b style="color:${KGC.Sales}">🏍️ Sales 14</b><p>DLS/THS 8 (stock moving) · NP/DLS 6 (real customers)</p></div>
+  <div><b style="color:${KGC['Model Groups']}">🧩 Model groups 18</b><p>Scoopy+Lead125 8 · 160 series 6 · 350 series 4</p></div>
+  <div><b style="color:${KGC['Market Share']}">🥧 Market share 18</b><p>Total 6 · AT 3 · FM 3 · Modern Classic 3 · Premium 3</p></div>
+  <div><b style="color:${KGC['Share Growth']}">📈 Share growth 10</b><p>Total 3 · AT 2 · FM 1 · MC 2 · Premium 2 · +1 pt = +${r.growthPerPt}%</p></div>
+  <div><b style="color:${KGC['Focus Models']}">⭐ Focus mix 15</b><p>Scoopy+Lead125 share of sales 8 · of registrations 7</p></div>
+  <div><b>🎁 Bonus & ✖️ multiplier</b><p>TikTok · Billboard · Campaign pass up to ${r.bonusCap} pts · Look Moo ×${r.mult.moo.head}/${r.mult.moo.sales} · Look Mha ×${r.mult.mha.head}/${r.mult.mha.sales} (Head/Sales)</p></div></div>
   <p class="kfoot">Score = (weighted KPI achievement + bonus points) × Look multiplier. 100 = every KPI exactly on target.</p></section>`}
 
 function kDrawer(key){
@@ -1264,6 +1271,7 @@ function kOnClick(e){
  const a=e.target.closest('[data-ka]');if(a){const k=a.dataset.ka,R=KR();
   if(k==='tpl')kTpl();else if(k==='imp')$('#kFile').click();
   else if(k==='clr')modal('Clear '+kPerName(kPer)+'?','Every keyed-in figure for this month is emptied for everyone.',[{t:'Clear month',k:'pri',f:()=>{const d=KST.data[kPer]?.tr||{};for(const t in d){d[t]={};kDirty.add(`d-${kPer}|${t}`)}kSave(null);kLog('cleared '+kPer);kRefresh()}},{t:'Cancel'}]);
+  else if(k==='bal'){const ks=KQ.map(q=>q.k);kSpread(ks,100);kSave('rules');kLog('weights balanced to 100');kRefresh()}
   else if(k==='reset')modal('Reset the scoring rules?','Weights, targets, focus models, special activities, multipliers and grades go back to the proposal.',[{t:'Reset',k:'pri',f:()=>{KST.rules=clone(KDEF);kSave('rules');kLog('rules reset to proposal');kRefresh()}},{t:'Cancel'}]);
   else if(k==='addm'){const n=$('#kNewM').value.trim();if(n){R.models.push({k:kMK(n),n});kSave('rules');kLog('focus model added: '+n);kRefresh()}}
   else if(k==='delm'){const m=R.models[+a.dataset.i];R.models.splice(+a.dataset.i,1);kSave('rules');kLog('focus model removed: '+m.n);kRefresh()}
@@ -1277,6 +1285,7 @@ function kOnInput(e){
  const i=e.target;
  if(i.dataset.kt&&kCanKey()){const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};const x=d.tr[i.dataset.kt]=d.tr[i.dataset.kt]||{};kSet(x,i.dataset.kp,i.value===''?'':Number(i.value));kSave(`d-${kPer}|${i.dataset.kt}`);const kn=$('#kBody .knote');if(kn&&kReal(kPer))kn.remove();
   const C=kCompute();$$('#kBody [data-ks2]').forEach(c=>{c.textContent=kF1(C.S[c.dataset.ks2]?.total)});clearTimeout(kRuleT);kRuleT=setTimeout(()=>kLog(`key-in ${kPer} · ${i.dataset.kt} ${i.dataset.kp}=${i.value}`),2500);return}
+ if(i.dataset.kgw&&kCanRules()){const g=i.dataset.kgw.slice(2),T=Math.max(0,kNz(i.value));kSpread(KQ.filter(q=>q.grp===g).map(q=>q.k),T);kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('group weight '+g+'='+T);kRefresh()},900);return}
  if(i.dataset.kg&&kCanRules()){const [gi,f]=i.dataset.kg.split('.');const g=KR().groups[+gi];if(g){g[f]=f==='m'?i.value.split(/[,+\s]+/).map(kMK).filter(Boolean):i.value;kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('model group '+g.k+' changed');},900)}return}
  if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kRefresh()},900)}
 }
@@ -1324,7 +1333,7 @@ function trkRes(){
   <div class="tc"><small>Time in the app</small><b>${tDur(tot)}</b><span>Counted while the app is on screen</span></div></section>`;
  const people=`<div class="tt tp"><div class="th"><span>User</span><span>Role</span><span>Sessions</span><span>Total time</span><span>Last active</span><span>Devices</span><span>IP addresses</span></div>${P2.map(p=>`<div class="tr" data-tu="${esc(p.user)}" tabindex="0"><span class="tw"><i class="tdot${p.online?' on':''}"></i><b>${esc(p.user||p.nk)}</b><small>${esc(p.nk)}${p.full?' · '+esc(p.full):''}</small></span><span data-l="Role">${role(p.role)}</span><span data-l="Sessions">${p.n}</span><span data-l="Total time"><b>${tDur(p.t)}</b></span><span data-l="Last active">${p.online?'<b class="ton">Online</b>':tTime(p.last)}</span><span data-l="Devices">${Object.entries(p.dev).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`${esc(d)}${n>1?' ×'+n:''}`).join('<br>')}</span><span data-l="IP">${[...p.ips].slice(0,3).map(esc).join('<br>')}${p.ips.size>3?` +${p.ips.size-3}`:''}</span></div>`).join('')||'<p class="kempty">No sign-ins in this period.</p>'}</div>`;
  const sess=`<div class="tt ts"><div class="th"><span>User</span><span>Started</span><span>Last active</span><span>Duration</span><span>IP address</span><span>Device</span><span>Last page</span></div>${rows.slice(0,500).map(r=>`<div class="tr"><span class="tw"><i class="tdot${r.online?' on':''}"></i><b>${esc(r.user||r.nk)}</b><small>${esc(r.nk)} ${role(r.role)}</small></span><span data-l="Started">${tTime(r.at)}</span><span data-l="Last active">${r.online?'<b class="ton">Online</b>':tTime(r.lastAt)}</span><span data-l="Duration"><b>${tDur(r.dur)}</b></span><span data-l="IP">${esc(r.ip||'—')}</span><span data-l="Device" class="tdv">${tDevIc(r.device)}<span>${esc(r.device||'—')} · ${esc(r.os||'')} · ${esc(r.browser||'')}<small>${esc(r.screen||'')}</small></span></span><span data-l="Page">${esc(r.lastPage||'')}</span></div>`).join('')||'<p class="kempty">No sessions in this period.</p>'}</div>`;
- B.innerHTML=cards+`<section class="kcard">${trkTab==='people'?people:sess}${rows.length>500&&trkTab!=='people'?'<p class="kfoot">แสดง 500 ครั้งล่าสุด · ดาวน์โหลด CSV เพื่อดูทั้งหมด</p>':''}<p class="kfoot">แตะชื่อเพื่อดูแต่ละครั้ง · นับเวลาเฉพาะตอนเปิดแอปอยู่ · ออกไปเกิน 30 นาที = ครั้งใหม่</p></section>`;
+ B.innerHTML=cards+`<section class="kcard">${trkTab==='people'?people:sess}${rows.length>500&&trkTab!=='people'?'<p class="kfoot">Showing the latest 500 sessions. Download the CSV for all.</p>':''}<p class="kfoot">Tap a person to see their sessions · time counts only while the app is on screen · back after 30 min = new session</p></section>`;
 }
 async function trkCsv(){const rows=trkRows();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const L=[['Username','Nickname','Name','Role','Started','Last active','Duration (min)','IP address','Device','OS','Browser','Screen','Time zone','Last page','Device ID']].concat(rows.map(r=>[r.user,r.nk,r.full,ROLEN[r.role]||r.role,r.at?new Date(+r.at).toISOString():'',r.lastAt?new Date(+r.lastAt).toISOString():'',(r.dur/60).toFixed(1),r.ip,r.device,r.os,r.browser,r.screen,r.tz,r.lastPage,r.devId]));
@@ -1893,140 +1902,6 @@ body.full .hd{display:none}
 }
 @media (max-width:699px) and (orientation:portrait){.dlg .box{max-width:calc(100vw - 20px)}}
 </style>
-<script>
-// ================= Thai UI (short words, symbols kept) =================
-(function(){
-const TH={
-// pages, modes, toolbar
-'Sale Chart':'ผังเซลล์','Look Moo':'ลูกหมู','Look Mha':'ลูกหมา','Changing point':'จุดเปลี่ยน','System owner':'ผู้ดูแลระบบ','Back office':'หลังบ้าน','Tracking':'การใช้งาน',
-'Current':'ปัจจุบัน','New':'ใหม่','Compare':'เทียบ','Read-only':'ดูอย่างเดียว','Editable':'แก้ไขได้','What changed':'สิ่งที่เปลี่ยน',
-'Undo':'ย้อน','Redo':'ทำซ้ำ','Refresh':'รีเฟรช','Export 2K':'ส่งออก 2K','Save':'บันทึก','Fit':'พอดี','Panel':'แผง','Full screen':'เต็มจอ','Exit full screen':'ออกเต็มจอ',
-'Reload':'โหลดใหม่','Sign in':'เข้าสู่ระบบ','Sign out':'ออกจากระบบ','Change PIN':'เปลี่ยน PIN','Close':'ปิด','Cancel':'ยกเลิก','Delete':'ลบ','Done':'เสร็จ','OK':'ตกลง','Remove':'นำออก','Reset':'รีเซ็ต',
-'Rename':'เปลี่ยนชื่อ','Replace':'แทนที่','Make vacant':'ทำเป็นตำแหน่งว่าง','Move here':'ย้ายมาที่นี่','Add anyway':'เพิ่มต่อ','Refresh now':'รีเฟรชเลย','Save PIN':'บันทึก PIN','Load into New':'โหลดเข้า ใหม่',
-'Copy summary':'คัดลอกสรุป','Reset New to Current':'รีเซ็ต ใหม่ = ปัจจุบัน','Details':'รายละเอียด','People':'คน','Changes':'การเปลี่ยน','Choose…':'เลือก…','Assign a person':'ลงคน','Remove position':'ลบตำแหน่ง',
-'+ Add':'+ เพิ่ม','+ Add position':'+ เพิ่มตำแหน่ง','+ Head':'+ Head','Job responsibilities':'หน้าที่งาน','Not placed':'ยังไม่ลง','On this page':'อยู่หน้านี้','Not on this page':'ไม่อยู่หน้านี้',
-// header tiles
-'Placed':'ลงแล้ว','Open positions':'ตำแหน่งว่าง','People moved':'ย้ายคน','Unassigned':'ยังไม่ลง','Duplicates':'ซ้ำ','Jobs':'งาน','Jobs moved':'ย้ายงาน','Sale Chart moves':'ย้ายในผัง','Look Moo changes':'เปลี่ยนลูกหมู','Look Mha changes':'เปลี่ยนลูกหมา',
-'Avg score':'คะแนนเฉลี่ย','On target':'ถึงเป้า','Territories':'เขต','Data':'ข้อมูล','Live':'จริง','Sample':'ตัวอย่าง','Users':'ผู้ใช้','Owner':'Owner','Online now':'ออนไลน์','Sessions':'ครั้ง','Total time':'เวลารวม',
-'Actions':'รายการ','Snapshots':'สแนป','Sign-ins':'เข้าใช้','Weight total':'น้ำหนักรวม','Focus models':'รุ่นผลักดัน','Special activities':'กิจกรรมพิเศษ',
-// login / account
-'SALE CHART & KPI':'SALE CHART & KPI','Thai Honda · MC Sales Function':'ไทยฮอนด้า · MC Sales Function','Shape the team. Score the results.':'จัดทีม · วัดผล','Username':'ชื่อผู้ใช้','PIN':'PIN',
-'Forgot your PIN? Ask the System owner (Mob) to reset it. Sign-in time, IP address, device type and changes are recorded so the team can review them.':'ลืม PIN? ให้ผู้ดูแลระบบ (Mob) รีเซ็ต · ระบบบันทึกเวลาเข้า IP อุปกรณ์ และการแก้ไข',
-'Signed in as':'เข้าระบบเป็น','You can edit everything, see the back office and manage users.':'แก้ได้ทุกอย่าง ดูหลังบ้าน และจัดการผู้ใช้','You can edit the New plan, save it for everyone, key in KPI figures and change the scoring rules.':'แก้ผังใหม่ บันทึก และคีย์ KPI ได้','You can view every page. Editing is for Admins.':'ดูได้ทุกหน้า · แก้ไขเฉพาะ Admin',
-'Current PIN':'PIN เดิม','New 6-digit PIN':'PIN ใหม่ 6 หลัก','New PIN again':'ยืนยัน PIN ใหม่',
-// chart pages
-'Current is read-only. Switch to New to make changes.':'ปัจจุบัน = ดูอย่างเดียว · สลับไป ใหม่ เพื่อแก้','View only · Member. Editing is for Admins.':'ดูอย่างเดียว · แก้ไขเฉพาะ Admin','Current → New':'ปัจจุบัน → ใหม่',
-'Drag a person onto a position in the chart. Drop a card here to take it off the chart.':'ลากคนไปวางในผัง · วางการ์ดที่นี่เพื่อนำออก','Switch to New to drag people into positions.':'สลับไป ใหม่ เพื่อลากคน',
-'Tap a card or a person to see their Current and New positions on every page.':'แตะการ์ดหรือชื่อ เพื่อดูตำแหน่ง ปัจจุบัน/ใหม่ ทุกหน้า','The Changing point page lists every change.':'หน้าจุดเปลี่ยนรวมทุกการเปลี่ยน',
-'New matches Current on this page.':'ใหม่ = ปัจจุบัน','No people changes. New matches Current.':'ไม่มีการย้ายคน','Drop a job here to move it to Look Mha':'วางงานที่นี่ → ลูกหมา','Drop a job here to move it to Look Moo':'วางงานที่นี่ → ลูกหมู',
-'Filter the list':'กรองรายชื่อ','Find a person by nickname, name or ID':'ค้นหาชื่อเล่น ชื่อ หรือรหัส','Exec. advisor':'Exec. advisor','from':'จาก','All':'ทั้งหมด','Person':'ชื่อ','Type':'ประเภท',
-// KPI tabs & bar
-'Scoreboard':'คะแนน','Team':'ทีม','Key-in':'คีย์ข้อมูล','Scoring rules':'เกณฑ์คะแนน','Users & roles':'ผู้ใช้ & สิทธิ์','Change log':'ประวัติแก้ไข',
-'Accum':'สะสม','Period':'ช่วง','to':'ถึง','vs':'เทียบ','Prev':'ก่อนหน้า','Section':'MCS','Block':'BLK','All MCS':'ทุก MCS','All BLK':'ทุก BLK','Find a person':'ค้นหาคน','Current org':'ผังปัจจุบัน','New org':'ผังใหม่','Scores CSV':'คะแนน CSV',
-'Shared · up to date':'ซิงก์แล้ว','Saving…':'กำลังบันทึก…','Loading the shared copy…':'กำลังโหลด…','Saved on this device':'บันทึกในเครื่อง',
-// board
-'Team average':'เฉลี่ยทีม','On or above target':'ถึงเป้า','Score 100 = every KPI on target':'100 = ถึงเป้าทุกข้อ','Top performer':'อันดับ 1','Grade mix':'สัดส่วนเกรด','Ranking':'อันดับ','Salespeople':'เซลล์','Managers':'ผู้จัดการ',
-'By score':'ตามคะแนน','By territory':'ตามเขต','Look team':'ทีม Look','vs target (line = 100)':'เทียบเป้า (เส้น = 100)','Score':'คะแนน','Grade':'เกรด','KPI health':'ภาพรวม KPI','avg achievement':'% เฉลี่ย',
-'Blocks':'บล็อก','team score':'คะแนนทีม','Look teams':'ทีมลูกหมู / ลูกหมา','salespeople avg':'เฉลี่ยเซลล์','Tap a row for the full breakdown.':'แตะแถวเพื่อดูรายละเอียด','Scores are for managers (BLK) and salespeople (TR) only.':'คิดคะแนนเฉพาะ MGR (BLK) และเซลล์ (TR)',
-'Actual':'ทำได้','Target':'เป้า','Achieved':'% เป้า','Weight':'น้ำหนัก','Points':'คะแนน','Bonus':'โบนัส','No special activities this month.':'ไม่มีกิจกรรมพิเศษ',
-'Sales':'ยอดขาย','Model Groups':'กลุ่มรุ่น','Market Share':'แชร์ตลาด','Share Growth':'โตแชร์','Activity':'กิจกรรม','Focus Models':'รุ่นผลักดัน',
-'Sell-out · DLS vs THS':'DLS เทียบ THS','NP vs DLS':'NP เทียบ DLS','Activities vs Target':'กิจกรรม เทียบเป้า','Focus Model · Sales Mix':'สัดส่วนขาย รุ่นผลักดัน','Focus Model · Registration Mix':'สัดส่วนจด รุ่นผลักดัน',
-// key-in
-'CSV template':'แม่แบบ CSV','Import CSV':'นำเข้า CSV','Clear month':'ล้างเดือนนี้','Territory':'เขต','Activities':'กิจกรรม','done':'ครั้ง','Shops':'ร้าน','in network':'ในเครือข่าย','received':'รับ','sold':'ขาย','reg.':'จด',
-'THS / DLS':'THS / DLS','NP · Honda':'NP · ฮอนด้า','NP · Market':'NP · ตลาด','Share target % (optional)':'เป้าแชร์ % (ถ้ามี)','Focus models · sold / registered':'รุ่นผลักดัน · ขาย / จด','Special activities (count)':'กิจกรรมพิเศษ (ครั้ง)',
-'Grey numbers come from Honda Control automatically. Type only what is missing (activities, billboard, campaign pass) or to correct a figure. Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).':'เลขสีเทา = จาก Honda Control อัตโนมัติ · คีย์เฉพาะที่ขาด (กิจกรรม, Billboard, Campaign pass) หรือแก้ตัวเลข · บันทึกทันที · นำเข้า CSV ได้ (โหลดแม่แบบก่อน)',
-// rules
-'Weights':'น้ำหนัก','Targets & criteria':'เป้า & เกณฑ์','Model groups':'กลุ่มรุ่น','pushed by the company':'รุ่นที่บริษัทผลักดัน','Look team multiplier':'ตัวคูณทีม Look','for extra work':'งานเพิ่ม','Grades':'เกรด','Why these weights':'ทำไมน้ำหนักนี้',
-'Reset to the proposal':'กลับเป็นค่าแนะนำ','Add model':'เพิ่มรุ่น','Add activity':'เพิ่มกิจกรรม','Points each':'คะแนน/ครั้ง','Max count':'สูงสุด/เดือน','bonus points · cap':'โบนัส · สูงสุด',
-'Sell-out target %':'เป้า DLS/THS %','Registration ÷ sales target %':'เป้า NP/DLS %','Model group DLS vs THS %':'กลุ่มรุ่น DLS/THS %','Model group NP vs DLS %':'กลุ่มรุ่น NP/DLS %','Focus model sales mix %':'สัดส่วนขายรุ่นผลักดัน %','Focus model registration mix %':'สัดส่วนจดรุ่นผลักดัน %',
-'Activities per shop per month':'กิจกรรม/ร้าน/เดือน','Share growth: +1 pt adds %':'แชร์ +1 pt = เพิ่ม %','Achievement cap %':'เพดาน % ต่อข้อ','Manager = team average %':'MGR = เฉลี่ยทีม %',
-'DLS vs THS and NP vs DLS for each group':'วัด DLS/THS และ NP/DLS ของแต่ละกลุ่ม','Head (MGR)':'Head (MGR)','Co-ordinate':'Co-ordinate',
-'All models · dealer sales ÷ stock received':'ทุกรุ่น · ขาย ÷ รับ','All models · Honda registrations ÷ dealer sales':'ทุกรุ่น · จด ÷ ขาย','Dealer sales ÷ stock received of the group':'ขาย ÷ รับ ของกลุ่ม','Registrations ÷ dealer sales of the group':'จด ÷ ขาย ของกลุ่ม',
-'Honda ÷ market registrations, all segments':'ฮอนด้า ÷ ตลาด ทุกเซกเมนต์','Automatic segment':'เซกเมนต์ AT','Family segment':'เซกเมนต์ FM','Modern Classic AT segment':'เซกเมนต์ Modern Classic AT','Premium AT + High Premium AT':'Premium AT + High Premium AT',
-'Points vs the compare period':'pt เทียบช่วงเทียบ','Target = network shops × activities per shop × months':'เป้า = ร้าน × กิจกรรม/ร้าน × เดือน','Focus-model share of dealer sales':'สัดส่วนในยอดขาย','Focus-model share of registrations':'สัดส่วนในยอดจด',
-'Score = (weighted KPI achievement + bonus points) × Look multiplier. 100 = every KPI exactly on target.':'คะแนน = (KPI ถ่วงน้ำหนัก + โบนัส) × ตัวคูณ Look · 100 = ถึงเป้าทุกข้อ',
-// owner pages
-'Show PINs':'แสดง PIN','Hide PINs':'ซ่อน PIN','Users CSV':'ผู้ใช้ CSV','Reset PIN':'รีเซ็ต PIN','Name':'ชื่อ','Emp ID':'รหัส','Role':'สิทธิ์','Last sign-in':'เข้าล่าสุด','set by user':'ผู้ใช้ตั้งเอง','User':'ผู้ใช้',
-'Search username, name, ID':'ค้นหา ชื่อผู้ใช้ ชื่อ รหัส','By person':'รายคน','Every session':'ทุกครั้ง','Today':'วันนี้','7 days':'7 วัน','30 days':'30 วัน','All users':'ทุกคน','Search IP, device, name':'ค้นหา IP อุปกรณ์ ชื่อ',
-'Started':'เริ่ม','Last active':'ล่าสุด','Duration':'ระยะเวลา','IP address':'IP','IP addresses':'IP','Device':'อุปกรณ์','Devices':'อุปกรณ์','Last page':'หน้าล่าสุด','Online':'ออนไลน์','Time in the app':'เวลาในแอป',
-'Counted while the app is on screen':'นับเฉพาะตอนเปิดแอปอยู่','No one right now':'ไม่มีใครออนไลน์','Filter by name, page, action, IP':'กรอง ชื่อ หน้า รายการ IP','Latest change by each person':'การแก้ล่าสุดของแต่ละคน',
-'Activity · every change':'ทุกการเปลี่ยน','Sign-in log':'ประวัติเข้าใช้','Sign-in log (CSV)':'ประวัติเข้าใช้ (CSV)','Activity (CSV)':'การเปลี่ยน (CSV)','Time':'เวลา','Page':'หน้า','Action':'รายการ','Signed in':'เข้า','Screen':'จอ','Edits':'แก้',
-'View':'ดู','No changes saved yet. A snapshot is taken a few seconds after someone edits New.':'ยังไม่มีการแก้','No sign-ins yet.':'ยังไม่มีการเข้าใช้','No user matches.':'ไม่พบผู้ใช้','No sign-ins in this period.':'ไม่มีการเข้าใช้ในช่วงนี้','No sessions in this period.':'ไม่มีข้อมูลในช่วงนี้',
-// toasts / dialogs
-'Already in this chart':'อยู่ในผังแล้ว','Already on the chart':'อยู่ในผังแล้ว','Back office is not exported.':'หลังบ้านส่งออกไม่ได้','Duplicate salesperson':'เซลล์ซ้ำ','Export failed. Check your connection and try again.':'ส่งออกไม่สำเร็จ ลองใหม่',
-'Load this snapshot?':'โหลดสแนปนี้?','Not allowed by the Sale Chart':'ไม่ตรงกับผังเซลล์','Only Admins can save the plan for everyone.':'บันทึกได้เฉพาะ Admin','PIN changed.':'เปลี่ยน PIN แล้ว','PIN was not reset.':'รีเซ็ต PIN ไม่สำเร็จ',
-'Plan saved. Everyone sees this plan after Refresh.':'บันทึกแล้ว · ทุกคนเห็นหลังรีเฟรช','Rename position':'เปลี่ยนชื่อตำแหน่ง','Reset the scoring rules?':'รีเซ็ตเกณฑ์คะแนน?','Role was not changed.':'เปลี่ยนสิทธิ์ไม่สำเร็จ',
-'Save did not complete. Please try again.':'บันทึกไม่สำเร็จ ลองใหม่','Summary copied':'คัดลอกแล้ว','That CSV could not be read. Use the template columns.':'อ่าน CSV ไม่ได้ · ใช้คอลัมน์ตามแม่แบบ','That name is already used':'ชื่อนี้มีแล้ว',
-'The new PIN must be 6 digits.':'PIN ใหม่ต้อง 6 หลัก','The two new PINs do not match.':'PIN ใหม่ไม่ตรงกัน','This person is already a salesperson':'คนนี้เป็นเซลล์อยู่แล้ว','This snapshot could not be read':'อ่านสแนปไม่ได้',
-'Username or PIN is not correct.':'ชื่อผู้ใช้หรือ PIN ไม่ถูกต้อง','Checking…':'กำลังตรวจ…','Enter your username.':'ใส่ชื่อผู้ใช้','The PIN has 6 digits.':'PIN มี 6 หลัก','Signing you in…':'กำลังเข้าระบบ…',
-'Too many wrong tries. Wait 15 minutes, then try again.':'ใส่ผิดหลายครั้ง · รอ 15 นาที','Could not reach the server. Please try again.':'ติดต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่','Your session ended. Please sign in again.':'หมดเวลา · เข้าระบบใหม่',
-'Position added':'เพิ่มตำแหน่งแล้ว','Position removed':'ลบตำแหน่งแล้ว','View only. Editing is for Admins.':'ดูอย่างเดียว · แก้เฉพาะ Admin','Switch to New to move jobs.':'สลับไป ใหม่ เพื่อย้ายงาน',
-'Give this PIN to the person privately. It is not shown again. They can change it from their name at the top right.':'ส่ง PIN ให้เจ้าตัวแบบส่วนตัว · แสดงครั้งเดียว · เปลี่ยนได้ที่ชื่อมุมขวาบน',
-'A new 6-digit PIN is made and shown once. Their current PIN stops working and they are signed out on every device.':'สร้าง PIN ใหม่ (แสดงครั้งเดียว) · PIN เดิมใช้ไม่ได้ และออกจากระบบทุกเครื่อง',
-'Every keyed-in figure for this month is emptied for everyone.':'ล้างตัวเลขที่คีย์ทั้งเดือน (ทุกคน)','New will match Current again on this page. You can undo this.':'ใหม่ จะกลับเป็น ปัจจุบัน · ย้อนได้',
-'Reload the page to pick up the latest saved plan and reset the screen. Unsaved edits stay as a draft on this device.':'โหลดหน้าใหม่เพื่อดึงผังล่าสุด · ที่ยังไม่บันทึกเก็บไว้ในเครื่อง',
-'Weights, targets, focus models, special activities, multipliers and grades go back to the proposal.':'น้ำหนัก เป้า รุ่น กิจกรรม ตัวคูณ และเกรด กลับเป็นค่าแนะนำ'
-};
-const SEG={'Total':'รวม','A.T.':'AT','FM':'FM','Modern Classic':'Modern Classic','Premium':'Premium'};
-const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],ME={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
-const MF={January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11},MFT=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-const RX=[
- [/^(DLS vs THS|NP vs DLS) · (.+)$/,(m,a,b)=>(a==='DLS vs THS'?'DLS เทียบ THS':'NP เทียบ DLS')+' · '+b],
- [/^Market Share · (.+)$/,(m,a)=>'แชร์ '+(SEG[a]||a)],[/^Share Growth · (.+)$/,(m,a)=>'โตแชร์ '+(SEG[a]||a)],
- [/^weight ([\d.]+)$/,'น้ำหนัก $1'],[/^Manager · team (.+)$/,'MGR · ทีม $1'],[/^Manager$/,'MGR'],[/^(\d+) members · (\d+) scored$/,'$1 คน · มีคะแนน $2'],
- [/^(\d+) territories · (.+)$/,'$1 เขต · $2'],[/^(.+) \((\d+)M accum\)(.*)$/,'$1 (สะสม $2 เดือน)$3'],
- [/^(.+) of (.+) · target = compare period(?: \((.+)\))?$/,(m,a,b,c)=>`${a} จาก ${b} · เป้า = ช่วงเทียบ${c?' ('+c+')':''}`],[/^(.+) of (.+) · target keyed in$/,'$1 จาก $2 · เป้าที่คีย์'],
- [/^(.+) now vs (.+) compare$/,'ตอนนี้ $1 · ช่วงเทียบ $2'],[/^Needs the compare period$/,'ต้องมีช่วงเทียบ'],[/^Group not set$/,'ยังไม่ตั้งกลุ่ม'],
- [/^(.+): (.+) of (.+) sold$/,'$1: $2 จากยอดขาย $3'],[/^(.+): (.+) of (.+) registered$/,'$1: $2 จากยอดจด $3'],
- [/^(.+) done · (.+) shops × ([\d.]+)(?: × (\d+) months)?$/,(m,a,b,c,d)=>`ทำ ${a==='—'?'—':a} · ${b} ร้าน × ${c}${d?' × '+d+' เดือน':''}`],
- [/^KPI (.+) \+ bonus (.+)$/,'KPI $1 + โบนัส $2'],[/^(\d+)% team (.+) \+ (\d+)% own area (.+)$/,'ทีม $1% ($2) + พื้นที่ตัวเอง $3% ($4)'],[/^Multiplier from (.+)$/,'ตัวคูณจาก $1'],
- [/^Key-in · (.+)$/,'คีย์ข้อมูล · $1'],[/^(\d+) shown · (\d+) users$/,'แสดง $1 · ผู้ใช้ $2'],[/^All (\d+)$/,'ทั้งหมด $1'],[/^Total (\d+) \/ 100$/,'รวม $1 / 100'],
- [/^(Sales|Model groups|Market share|Share growth|Focus mix|Activity) (\d+)$/,(m,a,b)=>({Sales:'ยอดขาย','Model groups':'กลุ่มรุ่น','Market share':'แชร์ตลาด','Share growth':'โตแชร์','Focus mix':'รุ่นผลักดัน',Activity:'กิจกรรม'})[a]+' '+b],
- [/^Welcome, (.+)$/,'ยินดีต้อนรับ $1'],
- [/^(Look Moo|Look Mha) · (.+)$/,(m,a,b)=>TH[a]+' · '+b],[/^(BLK [\d.]+) · Manager(.*)$/,'$1 · MGR$2'],[/^(TR [\d.]+) · Manager(.*)$/,'$1 · MGR$2'],[/^avg (.+) each$/,'เฉลี่ย $1/ครั้ง'],[/^of (\d+) users signed in$/,'จาก $1 ผู้ใช้'],[/^(\d+) min$/,'$1 นาที'],[/^(\d+) s$/,'$1 วิ'],[/^(\d+) h (\d+) m$/,'$1 ชม. $2 น.'],
- [/^(\d+) blocks$/,'$1 บล็อก'],[/^(\d+) jobs$/,'$1 งาน'],[/^(\d+) actions?$/,'$1 รายการ'],[/^(\d+) sign-ins · (\d+) people · (\d+) change snapshots$/,'เข้าใช้ $1 · $2 คน · สแนป $3'],
- [/^(.+): (\d+) people changed · (\d+) positions added · (\d+) removed\.(.*)$/,'$1: ย้าย $2 คน · เพิ่ม $3 · ลบ $4$5'],[/^(\d+) people · (\d+) positions added · (\d+) removed(.*)$/,'$1 คน · เพิ่ม $2 ตำแหน่ง · ลบ $3$4'],
- [/^(.+) · (Current|New|Compare)$/,(m,a,b)=>(TH[a]||a)+' · '+TH[b]],[/^· Every difference between Current and New$/,'· ทุกจุดที่ ปัจจุบัน ≠ ใหม่'],[/^· Highlighted cards changed from Current$/,'· การ์ดไฮไลต์ = เปลี่ยนจากปัจจุบัน'],
- [/^· Hold and drag to move · Double-tap to replace or delete$/,'· กดค้างลากเพื่อย้าย · แตะ 2 ครั้งเพื่อแทน/ลบ'],[/^· Read-only baseline$/,'· ฐานเดิม ดูอย่างเดียว'],[/^· View only · editing is for Admins$/,'· ดูอย่างเดียว · แก้เฉพาะ Admin'],
- [/^· Who signed in, and the latest change by each person$/,'· ใครเข้าใช้ และแก้อะไรล่าสุด'],
- [/^Replace (.+) with another person, or delete this position\.$/,'แทน $1 ด้วยคนอื่น หรือลบตำแหน่งนี้'],[/^Position on (.+) \((New|Current)\)$/,(m,a,b)=>`ตำแหน่งใน ${TH[a]||a} (${TH[b]})`],
- [/^Delete (.+)\?$/,'ลบ $1?'],[/^Remove (.+)\?$/,'ลบ $1?'],[/^Reset (.+)\?$/,'รีเซ็ต $1?'],[/^Reset PIN for (.+)\?$/,'รีเซ็ต PIN ของ $1?'],[/^New PIN for (.+)$/,'PIN ใหม่ของ $1'],[/^(.+) is now (.+)$/,'$1 เป็น $2 แล้ว'],
- [/^Imported (\d+) territories for (.+)$/,'นำเข้า $1 เขต · $2'],[/^Exported (.+)$/,'ส่งออก $1'],[/^Downloaded (.+)$/,'ดาวน์โหลด $1'],[/^Move (.+) to (.+)$/,'ย้าย $1 ไป $2'],[/^Clear (.+)\?$/,'ล้าง $1?'],
- [/^(.+) moved to (Look Moo|Look Mha)$/,(m,a,b)=>`${a} ย้ายไป ${TH[b]}`],[/^(.+) taken off (.+)$/,'นำ $1 ออกจาก $2'],
- [/^Honda Control$/,'Honda Control'],[/^· (.+) · NP to (.+) · DLS to (.+)$/,'· $1 · NP ถึง $2 · DLS ถึง $3'],[/^Shared · saved (.+)$/,'ซิงก์แล้ว $1'],
- [/^Org effective 01 Sep 2026 · KPI for Blocks 1–6$/,'ผังมีผล 1 ก.ย. 2026 · KPI BLK 1–6'],
- [/^(\d+)-(\w+) (\d{4}) ?(●?)$/,null]
-];
-const NICK=new Set(["A", "Air", "Ake", "Art", "Bank", "Bom", "Boom", "Boss", "Chain", "Champ", "Chut", "Cliam", "Dragon", "Frank", "Hamamatsu", "JJ", "Kiat", "Kim", "Krieng", "Ling", "Louis", "M", "Max", "Meth", "Mob", "New", "Noina", "Num", "Op", "P'Air", "P'Ball", "P'Big", "P'Ciam", "P'Ice", "P'O", "P'Pae", "P'Pop", "P'S", "P'Sharp", "P'Tong", "Palm", "Pap", "Pat", "Ping", "Pip", "Pitch", "Poom", "Por", "Tob", "Top", "Tor", "Tum"]);
-const months=s=>s.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/g,(m,a,y)=>MFT[MF[a]]+' '+y)
- .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(,?)/g,(m,a,c)=>MO[ME[a]]+(c?'':''));
-function tr(s,el){
- const t=s.trim();if(!t||!/[A-Za-z]/.test(t))return null;
- if(NICK.has(t)&&!(el&&el.closest&&el.closest('#modes,.legend,.lh,.tabs,.kseg,.btn,.ctabs')))return null;
- let o=TH[t];
- if(o===undefined){for(const [re,rep] of RX){if(!rep)continue;if(re.test(t)){o=t.replace(re,rep);break}}}
- if(o===undefined){const m=months(t);if(m!==t)o=m}else o=months(o);
- if(o===undefined||o===t)return null;
- return s.replace(t,o)}
-function walk(root){
- if(!root)return;
- if(root.nodeType===3){const p=root.parentElement;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.isContentEditable){const v=tr(root.nodeValue,p);if(v!=null&&v!==root.nodeValue)root.nodeValue=v}return}
- if(root.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName))return;
- for(const a of ['placeholder','title','aria-label']){const v=root.getAttribute&&root.getAttribute(a);if(v){const n=tr(v,root);if(n!=null&&n!==v)root.setAttribute(a,n)}}
- if(root.tagName==='INPUT'||root.tagName==='SELECT'&&false)return;
- const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
- while(n=w.nextNode()){if(n.nodeType===3){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))continue;const v=tr(n.nodeValue,p);if(v!=null&&v!==n.nodeValue)n.nodeValue=v}
-  else for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v){const x=tr(v,n);if(x!=null&&x!==v)n.setAttribute(a,x)}}}}
-let q=new Set(),sch=false;
-function flush(){sch=false;const s=[...q];q.clear();for(const n of s)if(n.isConnected!==false)walk(n)}
-const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.add(m.target);else if(m.type==='attributes')q.add(m.target);else m.addedNodes.forEach(n=>q.add(n))}if(!sch){sch=true;queueMicrotask(flush)}});
-document.documentElement.lang='th';
-walk(document.body);
-mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
-window.__th=tr;
-})();
-
-</script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
