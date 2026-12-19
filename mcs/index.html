@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SALE CHART &amp; KPI</title>
+<meta name="application-name" content="SALE CHART &amp; KPI"><meta name="apple-mobile-web-app-title" content="SALE CHART &amp; KPI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#cc0000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -171,6 +172,15 @@ body.kpion .nav{gap:6px 14px}
 .kdwb>*{flex:none}
 .kptabs button{white-space:nowrap}
 @media (max-width:1180px){.kptabs .kic{display:none}.kptabs button{padding:6px 10px}}
+</style>
+<style>
+.pinin{letter-spacing:6px;text-align:center;font-size:20px!important;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg)}
+.pinshow{font:800 44px/1.2 Inter,sans-serif;letter-spacing:10px;text-align:center;background:var(--bg);border:2px dashed var(--red);border-radius:16px;padding:14px;margin:6px 0 10px}
+.rl{display:inline-block;font:700 11px/1 Inter,sans-serif;border-radius:999px;padding:3px 7px;margin-left:4px;vertical-align:1px;background:rgba(255,255,255,.22);color:#fff}
+.lr .rl.owner,.dlg .rl.owner{background:#cc0000}.lr .rl.admin{background:#18191d}.lr .rl.member{background:#8a909a}
+#whoN .rl.owner{background:#fff;color:#cc0000}#whoN .rl.admin{background:#18191d;color:#fff}
+body.member #save,body.member #undo,body.member #redo{display:none}
+.login label{display:block}
 </style>
 </head>
 <body>
@@ -548,6 +558,8 @@ body.dragging .view{overflow:hidden;touch-action:none}
 .sb2 button:last-child{background:#111418;color:#fff;border-color:#111418}
 .lt{font-size:13px}
 .lh.la,.lr.la{grid-template-columns:120px 130px 110px minmax(0,1fr) 130px}
+.lh.lu,.lr.lu{grid-template-columns:150px minmax(0,1fr) 90px 150px 130px 110px}
+.lr.lu select{min-height:38px;border:1px solid var(--line);border-radius:10px;padding:2px 8px;background:var(--panel)}
 .lh,.lr{display:grid;grid-template-columns:150px 150px 110px 110px minmax(0,1fr) 90px 50px 110px;gap:8px;padding:7px 8px;align-items:center}
 .lh{font:600 12px "Inter",sans-serif;color:#7a808a}
 .lr{border-top:1px solid #eef0f2}
@@ -556,7 +568,7 @@ body.dragging{cursor:grabbing}
 body.dragging *{cursor:grabbing!important}
 #exhost{position:absolute;left:0;top:0;z-index:-10;background:#fff}
 </style>
-<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="lbox"><div class="mark" style="width:52px;height:52px"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#fff"/></svg></div><h2 id="lT">SALE CHART &amp; KPI</h2><p class="lsub">Thai Honda · MC Sales Function</p><form id="lf" autocomplete="on"><label for="ln">Your name</label><input id="ln" name="name" maxlength="40" placeholder="e.g. Sharp" autocomplete="name"><p id="lerr" class="lerr" role="alert"></p><button class="btn pri" style="width:100%;justify-content:center">Continue</button></form><p class="lnote">Your name, sign-in time, IP address, device type and your latest changes are recorded so the team can review them.</p></div></div>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="lbox"><div class="mark" style="width:52px;height:52px"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#fff"/></svg></div><h2 id="lT">SALE CHART &amp; KPI</h2><p class="lsub">Thai Honda · MC Sales Function</p><form id="lf" autocomplete="on"><label for="lu">Username</label><input id="lu" name="username" maxlength="40" placeholder="e.g. sharp or employee ID" autocomplete="username" autocapitalize="none" spellcheck="false"><label for="lp" style="margin-top:10px">PIN</label><input id="lp" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="current-password" class="pinin"><p id="lerr" class="lerr" role="alert"></p><button class="btn pri" style="width:100%;justify-content:center">Sign in</button></form><p class="lnote">Forgot your PIN? Ask the System owner (Mob) to reset it. Sign-in time, IP address, device type and changes are recorded so the team can review them.</p></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><div class="msg" id="dlgM"></div><div class="bt" id="dlgB"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="exhost" aria-hidden="true"></div>
@@ -688,13 +700,13 @@ function jobsHtml(pg,o){
 }
 function findJob(pg,id){const js=plan.jobs[pg];for(const j of js){if(j.id===id)return{it:j,arr:js};const s=j.subs.find(x=>x.id===id);if(s)return{it:s,parent:j,arr:j.subs}}return null}
 function moveJob(id){
- if(mode!=='new')return;const pg=page,to=OTHER[pg],f=findJob(pg,id);if(!f)return;
+ if((mode!=='new'||!canEd()))return;const pg=page,to=OTHER[pg],f=findJob(pg,id);if(!f)return;
  snap();f.arr.splice(f.arr.indexOf(f.it),1);
  if(f.parent){let par=plan.jobs[to].find(j=>j.t===f.parent.t);if(!par){par={id:uid('job'),t:f.parent.t,subs:[]};plan.jobs[to].push(par)}par.subs.push(f.it)}
  else{const same=plan.jobs[to].find(j=>j.t===f.it.t);if(same){same.subs.push(...f.it.subs.filter(s=>!same.subs.some(x=>x.t===s.t)))}else plan.jobs[to].push(f.it)}
  commit(`“${f.it.t}” moved to ${PAGES[to]}`);
 }
-function jobActions(id){if(mode!=='new'){toast('Switch to New to move jobs.');return}const f=findJob(page,id);if(!f)return;
+function jobActions(id){if((mode!=='new'||!canEd())||!canEd()){toast(!canEd()?'View only. Editing is for Admins.':'Switch to New to move jobs.');return}const f=findJob(page,id);if(!f)return;
  modal(f.it.t,`Move this job${f.it.subs&&f.it.subs.length?` and its ${f.it.subs.length} sub-jobs`:''} from <b>${PAGES[page]}</b> to <b>${PAGES[OTHER[page]]}</b>?`,[{t:`Move to ${PAGES[OTHER[page]]}`,k:'pri',f:()=>moveJob(id)},{t:'Cancel'}])}
 function renderLook(pg,o){
  const t=tree(pg,o.m),L=[],all=lookSlots(t),X=sl=>all.find(a=>a.slot===sl),c=sl=>card(pg,X(sl),o);
@@ -816,7 +828,7 @@ const kN=v=>kHas(v)?Math.round(kNz(v)).toLocaleString('en-US'):'—';
 const kP=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const kF1=v=>v==null?'—':v.toFixed(1);
 const kPerName=p=>{const [y,m]=p.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
-const kCanRules=()=>{try{return isMob()}catch(_){return false}};
+const kCanRules=()=>{try{return canAdm()}catch(_){return false}};
 const kWho=pid=>{const p=pid&&P[pid];return p?p.nk:'Vacant'};
 
 // ---------- shared storage (Apps Script on GitHub · db in Claude · this device) ----------
@@ -1005,14 +1017,14 @@ function kSet(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++
 function kKey(C){
  const cols=kCols(),D=KST.data[kPer]?.tr||{};
  const trs=C.L.filter(u=>u.type==='TR'&&(!kMcs||u.mcs===kMcs));
- return`<section class="kcard"><div class="kch"><h3>${kIco('key')} Key-in · ${esc(kPerName(kPer))}</h3><div class="kacts"><button class="btn" data-ka="tpl">${kIco('dl','sm')}CSV template</button><button class="btn" data-ka="imp">${kIco('up','sm')}Import CSV</button>${kReal(kPer)&&kCanRules()?'<button class="btn" data-ka="clr">Clear month</button>':''}</div></div>
- <p class="kfoot">Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).</p>
+ return`<section class="kcard"><div class="kch"><h3>${kIco('key')} Key-in · ${esc(kPerName(kPer))}</h3><div class="kacts"><button class="btn" data-ka="tpl">${kIco('dl','sm')}CSV template</button>${kCanRules()?`<button class="btn" data-ka="imp">${kIco('up','sm')}Import CSV</button>`:''}${kReal(kPer)&&kCanRules()?'<button class="btn" data-ka="clr">Clear month</button>':''}</div></div>
+ <p class="kfoot">${kCanRules()?'':'<b>View only.</b> Admins key in the figures. '}Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).</p>
  <div class="ktw kkey"><table class="ktab kin"><thead><tr><th rowspan="2" class="kst">Territory</th>${cols.map(([g,fs])=>`<th colspan="${fs.length}" class="kgh">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th></tr><tr>${cols.flatMap(([,fs])=>fs.map(f=>`<th class="ksub">${esc(f[1])}${f[2]?`<small>${esc(f[2])}</small>`:''}</th>`)).join('')}</tr></thead>
- <tbody>${trs.map(u=>{const x=D[u.key]||{};return`<tr><td class="kst"><div class="kwho">${kPh(u.pid)}<div><b>${esc(u.key)}</b><small>${esc(kWho(u.pid))} · ${esc(u.blk)}</small></div></div></td>${cols.flatMap(([,fs])=>fs.map(([p])=>{const v=kGet(x,p);return`<td><input type="number" inputmode="decimal" step="any" min="0" data-kt="${esc(u.key)}" data-kp="${p}" value="${v===undefined||v===null?'':esc(v)}" aria-label="${esc(u.key)} ${p}"></td>`})).join('')}<td class="ksc" data-ks2="${esc(u.key)}">${kReal(kPer)?kF1(C.S[u.key].total):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`}
+ <tbody>${trs.map(u=>{const x=D[u.key]||{};return`<tr><td class="kst"><div class="kwho">${kPh(u.pid)}<div><b>${esc(u.key)}</b><small>${esc(kWho(u.pid))} · ${esc(u.blk)}</small></div></div></td>${cols.flatMap(([,fs])=>fs.map(([p])=>{const v=kGet(x,p);return`<td><input type="number" inputmode="decimal" step="any" min="0" data-kt="${esc(u.key)}" data-kp="${p}" value="${v===undefined||v===null?'':esc(v)}" aria-label="${esc(u.key)} ${p}"${kCanRules()?'':' disabled'}></td>`})).join('')}<td class="ksc" data-ks2="${esc(u.key)}">${kReal(kPer)?kF1(C.S[u.key].total):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`}
 function kRules(){
  const r=KR(),ed=kCanRules(),dis=ed?'':' disabled';const tw=KQ.reduce((s,q)=>s+kNz(r.w[q.k]),0);
  const num=(path,v,step=1,w)=>`<input type="number" step="${step}" data-kr2="${path}" value="${esc(v)}"${dis}${w?` style="width:${w}px"`:''}>`;
- return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>View only.</b> Only Mob can change the scoring rules. Everyone sees the same rules.</div></div>`}
+ return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>View only.</b> Admins and the System owner change the scoring rules. Everyone sees the same rules.</div></div>`}
  <section class="kgrid2">
  <div class="kcard"><div class="kch"><h3>${kIco('rule')} Weights</h3><span class="kwt ${tw===100?'ok':'bad'}">Total ${tw} / 100</span></div>
   ${KGRP.map(g=>{const qs=KQ.filter(q=>q.grp===g),sw=qs.reduce((s,q)=>s+kNz(r.w[q.k]),0);return`<div class="kwg"><div class="kwgh"><i class="kdot" style="--c:${KGC[g]}"></i><b>${esc(g)}</b><span>${sw}</span></div>${qs.map(q=>`<label class="kwr">${kIco(q.ic)}<span class="g"><b>${esc(q.n)}</b><small>${esc(q.d)}</small></span>${num('w.'+q.k,r.w[q.k],1,72)}</label>`).join('')}</div>`}).join('')}
@@ -1105,7 +1117,7 @@ $('#kBody').addEventListener('click',e=>{
 $('#kBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-kk]'))kDrawer(e.target.dataset.kk);if(e.key==='Enter'&&e.target.id==='kNewM')$('[data-ka=addm]')?.click();if(e.key==='Enter'&&e.target.id==='kNewS')$('[data-ka=adds]')?.click()});
 $('#kBody').addEventListener('input',e=>{
  const i=e.target;
- if(i.dataset.kt){const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};const x=d.tr[i.dataset.kt]=d.tr[i.dataset.kt]||{};kSet(x,i.dataset.kp,i.value===''?'':Number(i.value));kSave(`d-${kPer}|${i.dataset.kt}`);const kn=$('#kBody .knote');if(kn&&kReal(kPer))kn.remove();
+ if(i.dataset.kt&&kCanRules()){const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};const x=d.tr[i.dataset.kt]=d.tr[i.dataset.kt]||{};kSet(x,i.dataset.kp,i.value===''?'':Number(i.value));kSave(`d-${kPer}|${i.dataset.kt}`);const kn=$('#kBody .knote');if(kn&&kReal(kPer))kn.remove();
   const C=kCompute();$$('#kBody [data-ks2]').forEach(c=>{c.textContent=kF1(C.S[c.dataset.ks2]?.total)});clearTimeout(kRuleT);kRuleT=setTimeout(()=>kLog(`key-in ${kPer} · ${i.dataset.kt} ${i.dataset.kp}=${i.value}`),2500);return}
  if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kDraw()},900)}
 });
@@ -1114,15 +1126,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#kDw').hidden)$
 
 function draw(){
  document.body.classList.toggle('kpion',page==='kpi');$('#kDw').hidden=true;if(page==='kpi'){kDraw();return}
- const chg=page==='chg'||page==='adm',ed=mode==='new'&&!chg;
+ const chg=page==='chg'||page==='adm',ed=mode==='new'&&canEd()&&!chg;
  const cv=$('#canvas');cv.className=(ed?'ed':'')+(filt.length?' has':'')+(mode==='cmp'&&!chg?' cmpv':'');
  $('#modes').style.visibility=chg?'hidden':'visible';
  renderInto(cv,page,{m:mode,ed});
- $('#view').classList.toggle('ro',mode==='cur'&&!chg);
+ $('#view').classList.toggle('ro',(mode==='cur'||!canEd())&&!chg);$('#view .ro-note').textContent=canEd()?'Current is read-only. Switch to New to make changes.':'View only · Member. Editing is for Admins.';
  $$('.pages button').forEach(b=>b.setAttribute('aria-selected',b.dataset.page===page));
  $('#m-cur').setAttribute('aria-pressed',mode==='cur');$('#m-new').setAttribute('aria-pressed',mode==='new');$('#m-cmp').setAttribute('aria-pressed',mode==='cmp');
  $('#dot').className='dot'+(ed?'':' ro');
- $('#stateTxt').innerHTML=page==='adm'?'<b>Back office</b><span class="long"> · Who signed in, and the latest change by each person</span>':chg?'<b>Changing point</b><span class="long"> · Every difference between Current and New</span>':`<b>${PAGES[page]} · ${({cur:'Current',new:'New',cmp:'Compare'})[mode]}</b><span class="long"> · ${({new:'Hold and drag to move · Double-tap to replace or delete',cur:'Read-only baseline',cmp:'Highlighted cards changed from Current'})[mode]}</span>`;
+ $('#stateTxt').innerHTML=page==='adm'?'<b>Back office</b><span class="long"> · Who signed in, and the latest change by each person</span>':chg?'<b>Changing point</b><span class="long"> · Every difference between Current and New</span>':`<b>${PAGES[page]} · ${({cur:'Current',new:'New',cmp:'Compare'})[mode]}</b><span class="long"> · ${({new:canEd()?'Hold and drag to move · Double-tap to replace or delete':'View only · editing is for Admins',cur:'Read-only baseline',cmp:'Highlighted cards changed from Current'})[mode]}</span>`;
  applyZoom();
  const cf=conflicts();
  const iv=chg?[]:invalid().filter(v=>v.pg===page);const msgs=[];
@@ -1155,7 +1167,7 @@ const gp=()=>page;
 function sidebar(){
  const page0=gp(),page=page0==='chg'||page0==='adm'?'sale':page0;
  const q=$('#pq').value.trim().toLowerCase();
- const ed=mode==='new'&&page0!=='chg'&&page0!=='adm';
+ const ed=mode==='new'&&canEd()&&page0!=='chg'&&page0!=='adm';
  $('#phint').textContent=ed?'Drag a person onto a position in the chart. Drop a card here to take it off the chart.':'Switch to New to drag people into positions.';
  const rows=PEOPLE.filter(p=>!q||[p.nk,p.th,p.name,p.emp].join(' ').toLowerCase().includes(q)).filter(p=>{const on=findPid(page,p.id,mode).length>0;return plist==='all'||(plist==='open'?!on:on)}).sort((a,b)=>a.nk.localeCompare(b.nk));
  $('#plist').innerHTML=rows.map(p=>{const f=findPid(page,p.id,mode);return `<div class="pr${selPid===p.id?' sel':''}" data-pid="${esc(p.id)}" ${ed?'data-drag="1"':''} tabindex="0">${img(p.id)}<div class="t"><b>${esc(p.nk)}</b> <small>${esc(p.name)} · ${esc(p.emp)}</small></div><span class="bdg${f.length?'':' u'}">${f.length?esc(page==='sale'?f[0].slot.label:f.map(x=>x.role==='Sales'||x.role==='Co-ordinate'?x.blk.label:x.role).join(', ')):'Not placed'}</span></div>`}).join('')||'<p class="empty">No one matches.</p>';
@@ -1169,7 +1181,7 @@ function details(){
   h+=`<div class="who">${img(pid)}<div><h3>${esc(p.nk)}</h3><div>${esc(p.name)}</div><div class="hint" style="margin:2px 0 0">${esc(p.emp)} · ${esc(p.phone)} · ${RK[rankOf(pid,'new')].t}</div></div></div>`;
   h+='<div class="sec-t">Current → New</div>'+PG3.map(pg=>`<div style="font:700 13px Saira,sans-serif">${PAGES[pg]}</div><div class="cmp"><div class="b"><b>${esc(placeText(pid,pg,'cur'))}</b></div><i>→</i><div class="b n"><b>${esc(placeText(pid,pg,'new'))}</b></div></div>`).join('');
  }
- if(sx&&mode==='new'){
+ if(sx&&mode==='new'&&canEd()){
   h+=`<div class="sec-t">Position on ${PAGES[page]} (New)</div><div style="font:700 17px 'AP Honda Loop',Saira,sans-serif">${esc(where(page,sx))}</div>`;
   h+=`<label class="sec-t" for="asg" style="display:block">Assign a person</label><select id="asg"><option value="">Choose…</option>${(page==='sale'?[...PEOPLE].sort((a,b)=>a.nk.localeCompare(b.nk)).map(p=>({pid:p.id,why:''})):eligible(page,sx.slot.co?'Co-ordinate':sx.role,sx.blk&&sx.blk.label,sx.slot.id)).map(e=>`<option value="${esc(e.pid)}"${e.pid===sx.slot.pid?' selected':''}${e.why?' disabled':''}>${esc(P[e.pid].nk)} · ${esc(P[e.pid].name)} (${esc(e.why||placeText(e.pid,page,'new'))})</option>`).join('')}</select>`;
   h+='<div class="row2">';
@@ -1230,7 +1242,7 @@ function picker(title,role,blkLabel,slotId,onPick,allowCo){
  $('#pkl').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;$('#dlg').classList.remove('on');onPick(b.dataset.pick,co)};
 }
 function actions(id){
- if(mode!=='new'){toast(`${mode==='cmp'?'Compare':'Current'} is read-only. Switch to New to edit.`);return}
+ if((mode!=='new'||!canEd())||!canEd()){toast(!canEd()?'View only. Editing is for Admins.':`${mode==='cmp'?'Compare':'Current'} is read-only. Switch to New to edit.`);return}
  const x=findId(page,id,'new');
  if(!x){const t=plan[page],b=t.blks&&t.blks.find(y=>y.id===id);if(b)modal(`Delete ${b.label}?`,`This removes ${b.label} and its ${b.sales.length} people from ${PAGES[page]} (New). You can undo this.`,[{t:'Delete',k:'pri',f:()=>{snap();t.blks=t.blks.filter(y=>y!==b);commit(b.label+' deleted')}},{t:'Cancel'}]);return}
  const pid=x.slot.pid,nm=pid?P[pid].nk:'Open position';
@@ -1250,7 +1262,7 @@ function addLook(kind,to){
 // ---------- placement rules ----------
 function salesElsewhere(pid,exceptId){const r=[];['moo','mha'].forEach(pg=>lookSlots(plan[pg]).forEach(x=>{if(x.slot.pid===pid&&x.role==='Sales'&&x.slot.id!==exceptId)r.push({pg,x})}));return r}
 function place(pid,targetId,fromId){
- if(mode!=='new')return;
+ if((mode!=='new'||!canEd()))return;
  const pg=page,t=findId(pg,targetId,'new');if(!t)return;
  const nk=P[pid].nk,occ=t.slot.pid;
  if(fromId===targetId)return;
@@ -1292,7 +1304,7 @@ function removePos(id){
  snap();const i=x.arr.indexOf(x.slot);x.arr.splice(i,1);if(sel===id)sel=null;commit('Position removed');
 }
 function addPos(kind,to){
- if(mode!=='new')return;snap();
+ if((mode!=='new'||!canEd()))return;snap();
  if(page==='sale'){const t=plan.sale;
   if(kind==='tr'){const b=saleSlots(t).find(x=>x.slot.id===to).slot;const lab=nextTR(t,b);const id=uid('tr');b.trs.push({id,label:lab,pid:null});sel=id;commit(lab+' added')}
   else{const g=t.gms.find(x=>x.id===to);const n=Math.max(0,...t.gms.flatMap(x=>x.blks.map(b=>+(b.label.match(/\d+/)||[0])[0])))+1;const id=uid('blk');g.blks.push({id,label:'BLK '+n,pid:null,trs:[]});sel=id;commit('BLK '+n+' added')}
@@ -1359,7 +1371,7 @@ $('#det').addEventListener('click',e=>{const id=e.target.id;if(!sel)return;const
  if(id==='coT'){const before=JSON.stringify(plan);snap();x.slot.co=!x.slot.co;const cf=conflicts().filter(c=>c.pid===x.slot.pid);if(cf.length){plan=JSON.parse(before);undoS.pop();modal('Duplicate salesperson',`<b>${esc(P[x.slot.pid].nk)}</b> is also a salesperson in ${esc(cf[0].at.filter(a=>!a.startsWith(PAGES[page])).join(', ')||cf[0].at.join(', '))}. Remove that placement first, or keep the Co-ordinate role.`,[{t:'OK',k:'pri'}]);draw();return}commit(x.slot.co?'Marked as Co-ordinate':'Co-ordinate removed')}
 });
 $('#chg').addEventListener('click',async e=>{
- if(e.target.id==='resetPg'&&mode==='new')modal(`Reset ${PAGES[page]}?`,'New will match Current again on this page. You can undo this.',[{t:'Reset',k:'pri',f:()=>{snap();plan[page]=clone(CUR[page]);sel=null;commit('Reset to Current')}},{t:'Cancel'}]);
+ if(e.target.id==='resetPg'&&mode==='new'&&canEd())modal(`Reset ${PAGES[page]}?`,'New will match Current again on this page. You can undo this.',[{t:'Reset',k:'pri',f:()=>{snap();plan[page]=clone(CUR[page]);sel=null;commit('Reset to Current')}},{t:'Cancel'}]);
  if(e.target.id==='copy'){const ls=page==='sale'?PEOPLE.map(p=>({p,a:placeText(p.id,'sale','cur'),b:placeText(p.id,'sale','new')})).filter(c=>c.a!==c.b):changesLook(page);
   const txt=`${PAGES[page]} — planned changes (${ls.length})\n`+ls.map(c=>`- ${c.p.nk} (${c.p.emp}): ${c.a} → ${c.b}`).join('\n');try{await navigator.clipboard.writeText(txt);toast('Summary copied')}catch(_){toast('Copy is not available here')}}
 });
@@ -1383,10 +1395,10 @@ function end(){if(!D)return;const d=D;D=null;d.g.remove();d.el.classList.remove(
  if(d.job){moveJob(d.job);return}
  if(t.dataset.drop==='bench'){if(d.from)unplace(d.from);return}
  place(d.pid,t.dataset.slot,d.from)}
-document.addEventListener('mousedown',e=>{if(e.button!==0||mode!=='new')return;const el=srcOf(e);if(!el||e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,el};e.preventDefault()});
+document.addEventListener('mousedown',e=>{if(e.button!==0||(mode!=='new'||!canEd()))return;const el=srcOf(e);if(!el||e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,el};e.preventDefault()});
 document.addEventListener('mousemove',e=>{if(D){moveTo(e.clientX,e.clientY);return}if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>6){begin(start.el,e.clientX,e.clientY);start=null}});
 document.addEventListener('mouseup',()=>{start=null;end()});
-document.addEventListener('touchstart',e=>{if(mode!=='new'||e.touches.length>1)return;const el=srcOf(e);if(!el||e.target.closest('button'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,el};clearTimeout(pressT);pressT=setTimeout(()=>{if(start){begin(start.el,start.x,start.y);start=null}},300)},{passive:true});
+document.addEventListener('touchstart',e=>{if((mode!=='new'||!canEd())||e.touches.length>1)return;const el=srcOf(e);if(!el||e.target.closest('button'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,el};clearTimeout(pressT);pressT=setTimeout(()=>{if(start){begin(start.el,start.x,start.y);start=null}},300)},{passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches[0];if(D){e.preventDefault();moveTo(t.clientX,t.clientY);return}if(start&&Math.hypot(t.clientX-start.x,t.clientY-start.y)>10){clearTimeout(pressT);start=null}},{passive:false});
 document.addEventListener('touchend',()=>{clearTimeout(pressT);start=null;if(D)end()});
 document.addEventListener('touchcancel',()=>{clearTimeout(pressT);start=null;if(D){D.over=null;end()}});
@@ -1435,12 +1447,15 @@ $('#save').onclick=async()=>{
 
 // ---------- GitHub Pages build: Google Apps Script back end ----------
 const API=((window.MCS_CONFIG||{}).API_URL||'').trim();
-async function api(action,data){if(!API)throw new Error('no-api');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...(data||{})})});const j=await r.json();if(!j||j.ok===false)throw Object.assign(new Error(j&&j.error||'fail'),{code:j&&j.error});return j}
+async function api(action,data){if(!API)throw new Error('no-api');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:me.token||'',...(data||{})})});const j=await r.json();if(!j||j.ok===false){const c=j&&j.error;if(c==='auth'&&action!=='login'&&me.token)sessionLost();throw Object.assign(new Error(c||'fail'),{code:c})}return j}
 // downloads in a normal browser
 DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
 let isAdmin=false,visit=null,visitBusy=false,snapT=null,admData=null,admPin='',myIP='';
-const me={name:'',acct:null};
-const isMob=()=>['mob','มอ๊บ','ม๊อบ','มอบ'].includes(me.name.trim().toLowerCase());
+const me={name:'',acct:null,user:'',role:'',pid:'',emp:'',token:''};
+const ROLEN={owner:'System owner',admin:'Admin',member:'Member'};
+const isMob=()=>me.role==='owner';
+const canEd=()=>me.role==='admin'||me.role==='owner';
+const canAdm=canEd;
 function gateAdm(){$('#pg-adm').hidden=!isMob();if(!isMob()&&page==='adm'){page='sale';draw()}}
 const devId=(()=>{try{let d=localStorage.getItem('mcsDev');if(!d){d='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);localStorage.setItem('mcsDev',d)}return d}catch(_){return 'D-unknown'}})();
 async function getIP(){if(myIP)return myIP;
@@ -1468,12 +1483,30 @@ async function saveSnap(){
   if(visit){visit.edits=(visit.edits||0)+1;writeVisit()}
  }catch(_){}
 }
-function showLogin(){$('#login').classList.add('on');try{$('#ln').value=localStorage.getItem('mcsName')||''}catch(_){}setTimeout(()=>$('#ln').focus(),50)}
-$('#lf').onsubmit=e=>{e.preventDefault();const v=$('#ln').value.trim().replace(/\s+/g,' ').slice(0,40);if(v.length<2){$('#lerr').textContent='Please enter your name (at least 2 letters).';return}
- $('#lerr').textContent='';me.name=v;try{localStorage.setItem('mcsName',v)}catch(_){}$('#login').classList.remove('on');$('#whoN').textContent=v;$('#who').hidden=false;visit=null;gateAdm();writeVisit();toast('Welcome, '+v)};
-$('#who').onclick=()=>modal('Sign out?',`You are signed in as <b>${esc(me.name)}</b>.`,[{t:'Sign out',k:'pri',f:()=>{me.name='';admPin='';admData=null;$('#who').hidden=true;gateAdm();showLogin()}},{t:'Cancel'}]);
+function showLogin(msg){$('#login').classList.add('on');$('#lerr').textContent=msg||'';try{$('#lu').value=localStorage.getItem('mcsUser')||''}catch(_){}$('#lp').value='';setTimeout(()=>($('#lu').value?$('#lp'):$('#lu')).focus(),50)}
+function setMe(u,first){me.user=u.user;me.name=u.nk;me.role=u.role;me.emp=u.emp;me.pid=(PEOPLE.find(p=>p.emp===u.emp)||{}).id||'';
+ document.body.classList.toggle('member',!canEd());$('#login').classList.remove('on');$('#whoN').innerHTML=`${esc(u.nk)} <small class="rl ${esc(u.role)}">${esc(ROLEN[u.role]||u.role)}</small>`;$('#who').hidden=false;
+ visit=null;gateAdm();writeVisit();loadShared();try{kLoaded=false}catch(_){}if(!canEd()&&mode==='new'&&page!=='kpi'){}draw();if(first)toast('Welcome, '+u.nk+' · '+(ROLEN[u.role]||u.role))}
+function sessionLost(){me.token='';me.role='';try{localStorage.removeItem('mcsTok')}catch(_){}$('#who').hidden=true;showLogin('Your session ended. Please sign in again.')}
+async function boot(){showLogin();let tk='';try{tk=localStorage.getItem('mcsTok')||''}catch(_){}
+ if(!tk||!API)return;me.token=tk;$('#lerr').textContent='Signing you in…';
+ try{const j=await api('whoami');setMe(j.user)}catch(e){if(e.code!=='auth'){$('#lerr').textContent='Could not reach the server. Check the connection, then sign in.'}me.token='';try{if(e.code==='auth')localStorage.removeItem('mcsTok')}catch(_){}}}
+$('#lf').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim();
+ if(!u){$('#lerr').textContent='Enter your username.';return}if(!/^\d{6}$/.test(p)){$('#lerr').textContent='The PIN has 6 digits.';return}
+ if(!API){$('#lerr').textContent='The server is not connected (config.js).';return}
+ const btn=$('#lf button');btn.disabled=true;$('#lerr').textContent='Checking…';
+ try{const j=await api('login',{user:u,pin:p});me.token=j.token;try{localStorage.setItem('mcsTok',j.token);localStorage.setItem('mcsUser',u)}catch(_){}$('#lerr').textContent='';setMe(j.user,true)}
+ catch(err){$('#lp').value='';$('#lerr').textContent=err.code==='locked'?'Too many wrong tries. Wait 15 minutes, then try again.':err.code==='bad'?'Username or PIN is not correct.':'Could not reach the server. Please try again.'}
+ finally{btn.disabled=false}};
+$('#who').onclick=()=>modal(`${esc(me.name)} · ${esc(ROLEN[me.role]||'')}`,`Signed in as <b>${esc(me.user)}</b> (${esc(me.emp)}).<br><span class="hint">${me.role==='owner'?'You can edit everything, see the back office and manage users.':me.role==='admin'?'You can edit the New plan, save it for everyone, key in KPI figures and change the scoring rules.':'You can view every page. Editing is for Admins.'}</span>`,
+ [{t:'Change PIN',f:()=>setTimeout(changePin,60)},{t:'Sign out',k:'pri',f:async()=>{try{await api('logout')}catch(_){}me.token='';me.role='';me.name='';admData=null;try{localStorage.removeItem('mcsTok')}catch(_){}document.body.classList.remove('member');$('#who').hidden=true;gateAdm();showLogin()}},{t:'Close'}]);
+const pinIn=(id,l)=>`<label class="hint" for="${id}" style="display:block;margin-top:8px">${l}</label><input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="pinin">`;
+function changePin(){modal('Change PIN',pinIn('op','Current PIN')+pinIn('np','New 6-digit PIN')+pinIn('np2','New PIN again'),[{t:'Save PIN',k:'pri',f:async()=>{const o=$('#op').value.trim(),n=$('#np').value.trim(),n2=$('#np2').value.trim();
+ if(!/^\d{6}$/.test(n)){toast('The new PIN must be 6 digits.');return}if(n!==n2){toast('The two new PINs do not match.');return}
+ try{await api('setPin',{old:o,neu:n});toast('PIN changed.');logAct('Changed own PIN')}catch(e){toast(e.code==='bad'?'Current PIN is not correct.':'PIN was not changed. Try again.')}}},{t:'Cancel'}]);setTimeout(()=>$('#op')?.focus(),60)}
 // shared plan: save + load
 $('#save').onclick=async()=>{
+ if(!canEd()){toast('Only Admins can save the plan for everyone.');return}
  if(!API){toast('The shared database is not connected yet. Your draft is kept on this device.');return}
  plan.savedAt=Date.now();plan.editedAt=plan.savedAt;$('#save').disabled=true;
  try{await api('savePlan',{plan,by:me.name,ip:await getIP()});try{localStorage.setItem('mcOrgV5',JSON.stringify(plan))}catch(_){}toast('Plan saved. Everyone sees this plan after Refresh.');logAct('Saved the shared plan')}
@@ -1482,39 +1515,46 @@ $('#save').onclick=async()=>{
 async function loadShared(){if(!API)return;try{const j=await api('getPlan');const sp=j.plan;let local=null;try{local=JSON.parse(localStorage.getItem('mcOrgV5')||'null')}catch(_){}
  if(sp&&sp.v===5&&(!local||(local.editedAt||0)<=(sp.savedAt||0))){plan=sp;if(!plan.jobs)plan.jobs=clone(CUR.jobs);draw()}}catch(_){}}
 // back office
-function askPin(){modal('Back office PIN',`<label for="apin" class="hint">Enter the 6-digit back office PIN.</label><input id="apin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);font-size:20px;letter-spacing:6px;text-align:center;margin-top:8px">`,[{t:'Open',k:'pri',f:()=>{admPin=($('#apin').value||'').trim();loadAdm()}},{t:'Cancel',f:()=>{page='sale';draw()}}]);setTimeout(()=>$('#apin')?.focus(),60)}
-async function loadAdm(){if(!API){admData={err:'Connect the database first (config.js).'};draw();return}if(!admPin){askPin();return}
+async function loadAdm(){if(!API){admData={err:'Connect the database first (config.js).'};draw();return}if(!isMob()){admData={err:'Back office is for the System owner.'};draw();return}
  admData={loading:true};draw();
- try{const j=await api('admin',{pin:admPin});admData={log:(j.log||[]).sort((a,b)=>b.at-a.at),snaps:(j.snaps||[]).sort((a,b)=>b.at-a.at),acts:(j.acts||[]).sort((a,b)=>b.at-a.at)}}
- catch(err){if(err.code==='pin'){admPin='';admData=null;toast('Wrong PIN');askPin();return}admData={err:'The log could not be loaded. Try Reload.'}}
+ try{const [j,us]=await Promise.all([api('admin'),api('users')]);admData={log:(j.log||[]).sort((a,b)=>b.at-a.at),snaps:(j.snaps||[]).sort((a,b)=>b.at-a.at),acts:(j.acts||[]).sort((a,b)=>b.at-a.at),users:us.users||[]}}
+ catch(err){admData={err:err.code==='role'?'Back office is for the System owner.':'The log could not be loaded. Try Reload.'}}
  if(page==='adm')draw()}
+function usersSec(){const us=(admData.users||[]).slice().sort((a,b)=>({owner:0,admin:1,member:2}[a.role]-{owner:0,admin:1,member:2}[b.role])||String(a.user).localeCompare(b.user));const cnt=r=>us.filter(u=>u.role===r).length;
+ return `<section class="cs"><div class="csh"><span class="pill red">Users &amp; roles</span><span class="csn">${us.length} users · ${cnt('owner')} System owner · ${cnt('admin')} Admin · ${cnt('member')} Member</span></div>
+ <div class="lt"><div class="lh lu"><span>Username</span><span>Name</span><span>Emp ID</span><span>Role</span><span>Last sign-in</span><span>PIN</span></div>${us.map(u=>`<div class="lr lu"><b>${esc(u.user)}</b><span>${esc(u.nk)} · ${esc(u.name)}</span><span>${esc(u.emp)}</span><span>${u.user===me.user?`<span class="rl ${esc(u.role)}">${esc(ROLEN[u.role])}</span>`:`<select data-role="${esc(u.user)}" aria-label="Role of ${esc(u.user)}">${['member','admin','owner'].map(r=>`<option value="${r}"${r===u.role?' selected':''}>${ROLEN[r]}</option>`).join('')}</select>`}</span><span>${fmtT(u.last)}</span><span><button data-adm="rpin" data-u="${esc(u.user)}">Reset PIN</button></span></div>`).join('')}</div></section>`}
 const fmtT=ms=>ms?new Date(+ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 const safeImg=s=>{const v=String(s||'');return v.startsWith('data:image/jpeg;base64,')?v:''};
 function renderAdm(){
- if(!isMob())return '<div class="cp"><p class="ce">Back office is only for Mob.</p></div>';
- if(!admData)return '<div class="cp"><p class="ce">Enter the PIN to open the back office.</p></div>';
+ if(!isMob())return '<div class="cp"><p class="ce">Back office is for the System owner.</p></div>';
+ if(!admData)return '<div class="cp"><p class="ce">Loading…</p></div>';
  if(admData.loading)return '<div class="cp"><p class="ce">Loading sign-ins…</p></div>';
  if(admData.err)return `<div class="cp"><p class="ce">${esc(admData.err)}</p></div>`;
  const {log,snaps}=admData;const people=new Set(log.map(l=>String(l.name).toLowerCase())).size;
  return `<div class="cp adm"><div class="ctabs" style="justify-content:space-between;align-items:center"><div class="csn">${log.length} sign-ins · ${people} people · ${snaps.length} change snapshots</div><div style="display:flex;gap:6px"><button data-adm="reload" aria-pressed="false">Reload</button><button data-adm="csv" aria-pressed="false">Sign-in log (CSV)</button><button data-adm="csva" aria-pressed="false">Activity (CSV)</button></div></div>
+ ${usersSec()}
  <section class="cs"><div class="csh"><span class="pill red">Latest change by each person</span></div>${snaps.length?`<div class="sg">${snaps.map(s=>`<div class="sc"><img alt="Snapshot by ${esc(s.name)}" src="${esc(safeImg(s.img))}" data-adm="view" data-id="${esc(s.key)}"><div class="st"><b>${esc(s.name)}</b><span>IP ${esc(s.ip||'—')} · ${fmtT(s.at)}</span><span>${esc(s.page||'')} · ${esc(s.device||'')} ${esc(s.os||'')}</span><span>Changes: Sale ${+s.sum?.sale||0} · Moo ${+s.sum?.moo||0} · Mha ${+s.sum?.mha||0} · Jobs ${+s.sum?.jobs||0} · Positions ${+s.sum?.pos||0}</span></div><div class="sb2"><button data-adm="view" data-id="${esc(s.key)}">View</button><button data-adm="load" data-id="${esc(s.key)}">Load into New</button></div></div>`).join('')}</div>`:'<p class="ce">No changes saved yet. A snapshot is taken a few seconds after someone edits New.</p>'}</section>
  <section class="cs"><div class="csh"><span class="pill red">Activity · every change</span><span class="csn">${(admData.acts||[]).length} actions</span></div>${(admData.acts||[]).length?`<div class="lt"><div class="lh la"><span>Time</span><span>Name</span><span>Page</span><span>Action</span><span>IP address</span></div>${admData.acts.slice(0,300).map(a=>`<div class="lr la"><span>${fmtT(a.at)}</span><b>${esc(a.name)}</b><span>${esc(a.page||'')}</span><span>${esc(a.msg||'')}</span><span>${esc(a.ip||'—')}</span></div>`).join('')}</div>`:'<p class="ce">No actions yet. Every move, add, delete, undo and save is listed here from now on.</p>'}</section>
  <section class="cs"><div class="csh"><span class="pill red">Sign-in log</span></div><div class="lt"><div class="lh"><span>Name</span><span>IP address</span><span>Signed in</span><span>Last active</span><span>Device</span><span>Screen</span><span>Edits</span><span>Last page</span></div>${log.map(l=>`<div class="lr"><b>${esc(l.name)}</b><span>${esc(l.ip||'—')}</span><span>${fmtT(l.at)}</span><span>${fmtT(l.lastAt)}</span><span>${esc(l.device||'')} · ${esc(l.os||'')} · ${esc(l.browser||'')}</span><span>${esc(l.screen||'')}</span><span>${+l.edits||0}</span><span>${esc(l.lastPage||'')}</span></div>`).join('')||'<p class="ce">No sign-ins yet.</p>'}</div></section></div>`;
 }
+$('#canvas').addEventListener('change',async e=>{const s=e.target.closest('[data-role]');if(!s||page!=='adm')return;const u=s.dataset.role,r=s.value;
+ try{await api('setRole',{user:u,role:r});const x=admData.users.find(z=>z.user===u);if(x)x.role=r;toast(`${u} is now ${ROLEN[r]}`);logAct(`Role of ${u} set to ${ROLEN[r]}`);draw()}catch(_){toast('Role was not changed.');loadAdm()}});
 $('#canvas').addEventListener('click',async e=>{if(page!=='adm')return;const b=e.target.closest('[data-adm]');if(!b)return;const k=b.dataset.adm;
+ if(k==='rpin'){const u=b.dataset.u;modal(`Reset PIN for ${esc(u)}?`,'A new 6-digit PIN is made and shown once. Their current PIN stops working and they are signed out on every device.',[{t:'Reset PIN',k:'pri',f:async()=>{try{const j=await api('resetPin',{user:u});setTimeout(()=>modal(`New PIN for ${esc(j.user)}`,`<div class="pinshow">${esc(j.pin)}</div><p class="hint">Give this PIN to the person privately. It is not shown again. They can change it from their name at the top right.</p>`,[{t:'Done',k:'pri'}]),60);logAct('Reset PIN of '+u)}catch(_){toast('PIN was not reset.')}}},{t:'Cancel'}]);return}
  if(k==='reload'){loadAdm();return}
  if(k==='csva'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Time','Name','Page','Action','IP address','Device ID']].concat((admData.acts||[]).map(a=>[new Date(+a.at).toISOString(),a.name,a.page,a.msg,a.ip,a.devId]));await DL.save({filename:'Sale_Chart_KPI_activity_log.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  if(k==='csv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Name','IP address','Signed in','Last active','Device','OS','Browser','Screen','Time zone','Device ID','Edits','Last page']].concat(admData.log.map(l=>[l.name,l.ip,new Date(+l.at).toISOString(),l.lastAt?new Date(+l.lastAt).toISOString():'',l.device,l.os,l.browser,l.screen,l.tz,l.devId,l.edits,l.lastPage]));
   await DL.save({filename:'Sale_Chart_KPI_signin_log.csv',data:'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  const s=admData?.snaps?.find(x=>x.key===b.dataset.id);if(!s)return;
  if(k==='view')modal(`${s.name} · ${fmtT(s.at)}`,`<img class="prev" alt="Snapshot" src="${esc(safeImg(s.img))}">`,[{t:'Close',k:'pri'}]);
- if(k==='load')modal('Load this snapshot?',`New on all pages will be replaced with <b>${esc(s.name)}</b>'s version from ${fmtT(s.at)}. You can undo this.`,[{t:'Load into New',k:'pri',f:async()=>{try{const j=await api('snapPlan',{pin:admPin,key:s.key});const pl=typeof j.plan==='string'?JSON.parse(j.plan):j.plan;if(pl&&pl.v===5){snap();plan=pl;if(!plan.jobs)plan.jobs=clone(CUR.jobs);page='sale';mode='new';commit('Snapshot loaded into New')}else toast('This snapshot could not be read')}catch(_){toast('This snapshot could not be read')}}},{t:'Cancel'}]);
+ if(k==='load')modal('Load this snapshot?',`New on all pages will be replaced with <b>${esc(s.name)}</b>'s version from ${fmtT(s.at)}. You can undo this.`,[{t:'Load into New',k:'pri',f:async()=>{try{const j=await api('snapPlan',{key:s.key});const pl=typeof j.plan==='string'?JSON.parse(j.plan):j.plan;if(pl&&pl.v===5){snap();plan=pl;if(!plan.jobs)plan.jobs=clone(CUR.jobs);page='sale';mode='new';commit('Snapshot loaded into New')}else toast('This snapshot could not be read')}catch(_){toast('This snapshot could not be read')}}},{t:'Cancel'}]);
 });
 chips();draw();
 if(matchMedia('(max-width:1000px)').matches)setTab('people');
 document.fonts&&document.fonts.ready.then(()=>draw());
-showLogin();loadShared();
+boot();
 }
 </script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>

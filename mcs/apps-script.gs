@@ -1,15 +1,18 @@
 /**
- * MCS Chart back end (Google Apps Script, bound to a Google Sheet).
- * Deploy: Deploy > New deployment > Web app · Execute as: Me · Who has access: Anyone.
- * Set the back office PIN in ADMIN_PIN below (only in your Apps Script copy, never in GitHub).
+ * SALE CHART & KPI back end (Google Apps Script, bound to the Google Sheet "MCS Chart DB").
+ * Deploy: Deploy > Manage deployments > edit > New version (Execute as: Me · Who has access: Anyone).
+ * Sign-in: Username + 6-digit PIN (sheet "Users", PINs stored as salted SHA-256 only).
+ * Roles: member (view), admin (edit plan, KPI key-in, scoring rules), owner (everything + back office + users).
  */
-const ADMIN_PIN = 'SET_IN_APPS_SCRIPT';
 
 const LOG_H = ['VisitId','Name','IP','DeviceId','Device','OS','Browser','Screen','TimeZone','Language','SignedIn','LastActive','Edits','LastPage'];
 const SNAP_H = ['Key','Name','IP','DeviceId','Device','OS','Browser','At','Page','Summary','ImageFileId','PlanFileId'];
 const PLAN_H = ['SavedAt','By','IP'];
 const ACT_H = ['At','Name','IP','DeviceId','Page','Mode','Action'];
 const KPI_H = ['Key','Value','SavedAt','By'];
+const USERS_H = ['Username','EmpId','Nickname','Name','Role','Salt','PinHash','Active','LastLogin','PinChangedAt'];
+const SESS_H = ['Token','Username','Created','LastSeen'];
+const SESSION_DAYS = 60;
 
 function sheet_(name, head) {
   const ss = SpreadsheetApp.getActive();
@@ -33,7 +36,6 @@ function findRow_(s, key) {
 function str_(v, n) { return String(v == null ? '' : v).slice(0, n || 200); }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'getPlan') return out_(getPlan_());
   return out_({ ok: true, service: 'MCS Chart' });
 }
 
@@ -43,19 +45,97 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (b.action === 'login') return out_(login_(b));
+    const u = auth_(b);
+    if (!u) return out_({ ok: false, error: 'auth' });
+    b.name = u.nk; b.by = u.nk;
+    const adm = u.role === 'admin' || u.role === 'owner', own = u.role === 'owner';
     switch (b.action) {
+      case 'whoami': return out_({ ok: true, user: pub_(u) });
+      case 'logout': endSession_(b.token); return out_({ ok: true });
+      case 'setPin': return out_(setPin_(u, b));
       case 'visit': return out_(visit_(b));
       case 'snap': return out_(snap_(b));
-      case 'act': sheet_('Activity', ACT_H).appendRow([Number(b.at) || Date.now(), str_(b.name, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.page), str_(b.mode, 10), str_(b.msg, 300)]); return out_({ ok: true });
-      case 'kpiGet': return out_(kpiGet_());
-      case 'kpiSave': return out_(kpiSave_(b));
-      case 'savePlan': return out_(savePlan_(b));
+      case 'act': sheet_('Activity', ACT_H).appendRow([Number(b.at) || Date.now(), str_(u.nk, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.page), str_(b.mode, 10), str_(b.msg, 300)]); return out_({ ok: true });
       case 'getPlan': return out_(getPlan_());
-      case 'admin': if (String(b.pin) !== ADMIN_PIN) return out_({ ok: false, error: 'pin' }); return out_(admin_());
-      case 'snapPlan': if (String(b.pin) !== ADMIN_PIN) return out_({ ok: false, error: 'pin' }); return out_(snapPlan_(b.key));
+      case 'kpiGet': return out_(kpiGet_());
+      case 'savePlan': if (!adm) return out_({ ok: false, error: 'role' }); return out_(savePlan_(b));
+      case 'kpiSave': if (!adm) return out_({ ok: false, error: 'role' }); return out_(kpiSave_(b));
+      case 'admin': if (!own) return out_({ ok: false, error: 'role' }); return out_(admin_());
+      case 'snapPlan': if (!own) return out_({ ok: false, error: 'role' }); return out_(snapPlan_(b.key));
+      case 'users': if (!own) return out_({ ok: false, error: 'role' }); return out_(users_());
+      case 'setRole': if (!own) return out_({ ok: false, error: 'role' }); return out_(setRole_(u, b));
+      case 'resetPin': if (!own) return out_({ ok: false, error: 'role' }); return out_(resetPin_(b));
     }
     return out_({ ok: false, error: 'action' });
   } finally { lock.releaseLock(); }
+}
+
+// ---------- accounts ----------
+function hash_(salt, pin) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + String(pin), Utilities.Charset.UTF_8)
+    .map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function userRows_() { const s = sheet_('Users', USERS_H); return { s: s, v: s.getDataRange().getValues() }; }
+function rowUser_(r, i) { return { row: i + 1, user: String(r[0]), emp: String(r[1]), nk: String(r[2]), name: String(r[3]), role: String(r[4]), salt: String(r[5]), hash: String(r[6]), active: r[7] !== false && String(r[7]).toUpperCase() !== 'FALSE', last: r[8] }; }
+function findUser_(id) {
+  id = String(id || '').trim().toLowerCase(); if (!id) return null;
+  const d = userRows_().v;
+  for (let i = 1; i < d.length; i++) { if (String(d[i][0]).toLowerCase() === id || String(d[i][1]).toLowerCase() === id) return rowUser_(d[i], i); }
+  return null;
+}
+function pub_(u) { return { user: u.user, emp: u.emp, nk: u.nk, name: u.name, role: u.role }; }
+function newPin_() { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (/^(\d)\1+$/.test(p) || '0123456789'.indexOf(p) >= 0 || '9876543210'.indexOf(p) >= 0); return p; }
+function login_(b) {
+  const id = String(b.user || '').trim().toLowerCase(), pin = String(b.pin || '').trim();
+  const c = CacheService.getScriptCache(), fk = 'fail_' + id, fails = Number(c.get(fk) || 0);
+  if (fails >= 5) return { ok: false, error: 'locked' };
+  const u = findUser_(id);
+  if (!u || !u.active || !/^\d{6}$/.test(pin) || hash_(u.salt, pin) !== u.hash) { c.put(fk, String(fails + 1), 900); return { ok: false, error: 'bad' }; }
+  c.remove(fk);
+  const token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
+  sheet_('Sessions', SESS_H).appendRow([token, u.user, Date.now(), Date.now()]);
+  sheet_('Users', USERS_H).getRange(u.row, 9).setValue(Date.now());
+  return { ok: true, token: token, user: pub_(u) };
+}
+function auth_(b) {
+  const tk = String(b.token || ''); if (tk.length < 30) return null;
+  const s = sheet_('Sessions', SESS_H), r = findRow_(s, tk); if (!r) return null;
+  const v = s.getRange(r, 1, 1, 4).getValues()[0];
+  if (Date.now() - Number(v[2]) > SESSION_DAYS * 864e5) { s.deleteRow(r); return null; }
+  const u = findUser_(v[1]); if (!u || !u.active) return null;
+  if (Date.now() - Number(v[3]) > 36e5) s.getRange(r, 4).setValue(Date.now());
+  return u;
+}
+function endSession_(tk) { const s = sheet_('Sessions', SESS_H), r = findRow_(s, String(tk || '')); if (r) s.deleteRow(r); }
+function setPin_(u, b) {
+  const o = String(b.old || ''), n = String(b.neu || '');
+  if (hash_(u.salt, o) !== u.hash) return { ok: false, error: 'bad' };
+  if (!/^\d{6}$/.test(n)) return { ok: false, error: 'format' };
+  const salt = Utilities.getUuid().slice(0, 12);
+  sheet_('Users', USERS_H).getRange(u.row, 6, 1, 2).setValues([[salt, hash_(salt, n)]]);
+  sheet_('Users', USERS_H).getRange(u.row, 10).setValue(Date.now());
+  return { ok: true };
+}
+function users_() {
+  const d = userRows_().v.slice(1);
+  return { ok: true, users: d.filter(r => r[0]).map(r => ({ user: r[0], emp: r[1], nk: r[2], name: r[3], role: r[4], active: r[7] !== false && String(r[7]).toUpperCase() !== 'FALSE', last: r[8], pinAt: r[9] })) };
+}
+function setRole_(me, b) {
+  const u = findUser_(b.user); if (!u) return { ok: false, error: 'not-found' };
+  if (u.user === me.user) return { ok: false, error: 'self' };
+  const role = String(b.role); if (['member', 'admin', 'owner'].indexOf(role) < 0) return { ok: false, error: 'role' };
+  sheet_('Users', USERS_H).getRange(u.row, 5).setValue(role);
+  return { ok: true };
+}
+function resetPin_(b) {
+  const u = findUser_(b.user); if (!u) return { ok: false, error: 'not-found' };
+  const pin = newPin_(), salt = Utilities.getUuid().slice(0, 12);
+  sheet_('Users', USERS_H).getRange(u.row, 6, 1, 2).setValues([[salt, hash_(salt, pin)]]);
+  sheet_('Users', USERS_H).getRange(u.row, 10).setValue(Date.now());
+  const s = sheet_('Sessions', SESS_H), d = s.getDataRange().getValues();
+  for (let i = d.length - 1; i >= 1; i--) if (String(d[i][1]) === u.user) s.deleteRow(i + 1);
+  return { ok: true, pin: pin, user: u.user };
 }
 
 function visit_(b) {
@@ -140,3 +220,5 @@ function kpiSave_(b) {
   if (r) s.getRange(r, 1, 1, row.length).setValues([row]); else s.appendRow(row);
   return { ok: true };
 }
+
+// seedUsers() and SEED_USERS live only in the private Apps Script copy.
