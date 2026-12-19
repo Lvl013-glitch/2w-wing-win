@@ -208,7 +208,15 @@ function snapPlan_(key) {
 // ---------- KPI page: rules + key-in figures (one row per key) ----------
 function kpiGet_() {
   const v = sheet_('KPI', KPI_H).getDataRange().getValues().slice(1);
-  return { ok: true, items: v.filter(r => r[0]).map(r => ({ key: String(r[0]), v: String(r[1]), at: r[2], by: r[3] })) };
+  return { ok: true, items: v.filter(r => r[0]).map(r => ({ key: String(r[0]), v: String(r[1]), at: r[2], by: r[3] })), auto: kpiAuto_() };
+}
+// newest sale_kpi_auto.json in the MCS Chart data folder (made from Honda Control's Sale Score KPI.xlsx)
+function kpiAuto_() {
+  try {
+    const it = folder_().getFilesByName('sale_kpi_auto.json'); let best = null;
+    while (it.hasNext()) { const f = it.next(); if (f.isTrashed()) continue; if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f; }
+    return best ? best.getBlob().getDataAsString() : '';
+  } catch (e) { return ''; }
 }
 function kpiSave_(b) {
   const key = str_(b.key, 80);
@@ -223,4 +231,4 @@ function kpiSave_(b) {
   return { ok: true };
 }
 
-// seedUsers(), seedPins() and their data live only in the private Apps Script copy.
+// seedPins() and its data live only in the private Apps Script copy.
