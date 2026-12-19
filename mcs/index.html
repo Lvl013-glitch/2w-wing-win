@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCS Chart</title>
+<title>SALE CHART &amp; KPI</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <style>
 @font-face{font-family:"AP Honda Loop";src:url("../fonts/aphl-400.woff") format("woff");font-weight:100 549;font-display:swap}
 @font-face{font-family:"AP Honda Loop";src:url("../fonts/aphl-700.woff") format("woff");font-weight:550 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#eceef1,#0b0d10);--panel:light-dark(#ffffff,#15181d);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#dde0e5,#2a2f37);--red:#cc0000;--red2:#e5191c;--soft:light-dark(#fff0f0,#2a1214);--gr:#0f1115;--blue:#1f6fd1}
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f4,#0b0d10);--panel:light-dark(#ffffff,#15181d);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#dde0e5,#2a2f37);--red:#cc0000;--red2:#e5191c;--soft:light-dark(#fff0f0,#2a1214);--gr:#18191d;--blue:#1f6fd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -21,32 +21,187 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* ===== KPI page ===== */
+.kp{display:none;flex:1;min-height:0;flex-direction:column}
+body.kpion .kp{display:flex}
+body.kpion #main,body.kpion #modes,body.kpion .srch,body.kpion .acts{display:none!important}
+.kic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#3b4049}
+.kic .a{stroke:var(--red)}.kic .f{fill:var(--red);stroke:none}.kic.sm{width:16px;height:16px;vertical-align:-3px}
+@media (prefers-color-scheme:dark){.kic{color:#c8ccd3}}
+.kpbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;padding:8px max(10px,1.4vw);border-bottom:1px solid var(--line);background:var(--panel)}
+.kptabs{display:none;gap:4px;background:var(--bg);padding:4px;border-radius:14px}
+.kptabs button{border:0;background:transparent;border-radius:10px;padding:6px 12px;min-height:42px;display:inline-flex;gap:8px;align-items:center;font:700 15px "AP Honda Loop","Saira",sans-serif;color:var(--mute)}
+.kptabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -3px 0 var(--red)}
+.kpctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ksel{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.ksel select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--bg);text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);font-weight:600}
+.kseg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.kseg button{border:0;background:transparent;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px;color:var(--mute)}
+.kseg button[aria-pressed=true]{background:var(--gr);color:#fff}
+.ksync{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.ksync::before{content:"";width:9px;height:9px;border-radius:50%;background:#1aa260}
+.ksync.busy::before{background:#e0a000}.ksync.bad::before{background:var(--red)}.ksync.bad{color:var(--red)}
+.kpbody{flex:1;overflow:auto;padding:14px max(10px,1.4vw) 28px;background:var(--bg) radial-gradient(circle at 100% 0,rgba(204,0,0,.06),transparent 40%);-webkit-overflow-scrolling:touch}
+.knote{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff6f6,#2a1416);border:1px solid light-dark(#f3c2c2,#5a2428);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14.5px}
+.klink{border:0;background:none;color:var(--red);font-weight:700;text-decoration:underline;padding:0}
+.kcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,18,24,.04),0 8px 24px rgba(16,18,24,.04)}
+.kch{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kch h3{margin:0;font:800 17px "AP Honda Loop","Saira",sans-serif;display:flex;gap:8px;align-items:center;letter-spacing:.2px}
+.kch small{color:var(--mute);font-size:12.5px}
+.kfoot{margin:10px 0 0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+/* hero */
+.khero{display:grid;grid-template-columns:1.25fr 1fr 1.25fr 1.3fr;gap:12px;margin-bottom:12px}
+.kh{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.kh>div:not(.kgm){display:flex;flex-direction:column;gap:2px;min-width:0}
+.kh small{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:700}
+.kh b{font:800 34px/1.05 "AP Honda Loop","Saira",sans-serif}.kh b i{font-style:normal;font-size:20px;color:var(--mute)}
+.kh>div>span,.kh>span{font-size:13px;color:var(--mute)}
+.kh1{flex-direction:row;align-items:center;gap:14px;background:linear-gradient(120deg,#9e0000,#cc0000 55%,#e8101b);color:#fff;border:0}
+.kh1 small,.kh1 .g,.kh1 div>span{color:#ffdede}.kh1 .kring circle:first-child{stroke:rgba(255,255,255,.25)}.kh1 .kring circle+circle{stroke:#fff}.kh1 .kring line{stroke:#fff}
+.kh1::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 22px rgba(255,255,255,.05),0 0 0 44px rgba(255,255,255,.03)}
+.kh3{flex-direction:row;align-items:center;gap:14px}.kh3 b{font-size:24px}
+.kgm{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:6px 0 4px;gap:2px}
+.kgm i{display:grid;place-items:center;color:#fff;font:700 12.5px Inter,sans-serif;font-style:normal;min-width:30px}
+/* grid */
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;align-items:start}
+.kside{display:flex;flex-direction:column;gap:12px}
+.ktw{overflow:auto;-webkit-overflow-scrolling:touch}
+.ktab{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.ktab th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute);text-align:left;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+.ktab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.krow{cursor:pointer}.ktab tr.krow:hover td,.krow:hover{background:light-dark(#fff5f5,#21161a)}
+.krow:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.krk{width:34px;text-align:center;font:800 16px "AP Honda Loop","Saira",sans-serif;color:var(--mute)}
+.krk.m1,.krk.m2,.krk.m3{color:#fff}
+.krk.m1::before,.krk.m2::before,.krk.m3::before{content:none}
+td.krk.m1,span.krk.m1{background:radial-gradient(circle,#cc0000 13px,transparent 14px)}
+td.krk.m2,span.krk.m2{background:radial-gradient(circle,#18191d 13px,transparent 14px)}
+td.krk.m3,span.krk.m3{background:radial-gradient(circle,#8a909a 13px,transparent 14px)}
+.kwho{display:flex;gap:10px;align-items:center}.kwho b{display:block;font-size:15px;line-height:1.2}.kwho small{color:var(--mute);font-size:12.5px}
+.kph{width:38px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg);display:grid;place-items:center;font-weight:800;color:var(--mute)}
+.kph.big{width:58px;height:66px;border-radius:14px}.kph.xl{width:84px;height:96px;border-radius:16px}
+.kph0{border:1px dashed var(--line)}
+.kx{color:var(--red);font-weight:800}
+.ktag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin:1px 3px 1px 0;white-space:nowrap}
+.ktag.moo{background:#cc0000;color:#fff}.ktag.mha{background:#18191d;color:#fff}
+.kbar{position:relative;height:9px;border-radius:9px;background:light-dark(#eceef1,#262a31);min-width:90px;margin-top:4px}
+.kbar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#e8101b,#cc0000)}
+.kbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.kcol-bar{width:22%}
+.ksc{font:800 18px "AP Honda Loop","Saira",sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.ksc.s{font-size:16px}
+.kgd{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;font:800 15px "AP Honda Loop","Saira",sans-serif}
+.kmini{display:flex;gap:3px;align-items:flex-end;height:26px}
+.kmini i{width:8px;height:100%;background:light-dark(#eceef1,#262a31);border-radius:3px;position:relative;overflow:hidden}
+.kmini b{position:absolute;left:0;right:0;bottom:0;background:var(--c);border-radius:3px}
+.kdot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:4px}
+.kempty{text-align:center;color:var(--mute);padding:20px}
+.kkh,.kbk,.klk{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.kkh:last-child,.kbk:last-child{border-bottom:0}
+.kkh .g,.kbk .g{flex:1}.kkh b,.kbk b{font-size:13.5px;display:block}.kkh small{color:var(--mute);font-size:11.5px;float:right}
+.klk .g{flex:1;font-size:13.5px;color:var(--mute)}
+.kring{flex:none;color:var(--ink)}.kh1 .kring{color:#fff}
+/* team */
+.koe{display:flex;gap:14px;align-items:center;margin-bottom:12px;background:linear-gradient(120deg,var(--panel),light-dark(#fff3f3,#24161a))}
+.koe .g,.kmh .g,.kblh .g,.ktr .g{flex:1}
+.koe small,.kmh small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:700}
+.koe b,.kmh b{display:block;font:800 22px "AP Honda Loop","Saira",sans-serif}.koe .g>span,.kmh .g>span{font-size:13px;color:var(--mute)}
+.kmcs{margin-bottom:16px}
+.kmh{display:flex;gap:14px;align-items:center;background:var(--gr);color:#fff;border-radius:18px;padding:12px 16px;margin-bottom:10px;box-shadow:inset 0 -3px 0 var(--red)}
+.kmh small,.kmh .g>span{color:#c9ced6}.kmh .kring{color:#fff}.kmh .kring circle:first-child{stroke:rgba(255,255,255,.2)}
+.kbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.kbl{padding:10px 12px}
+.kblh{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:2px solid var(--red);margin-bottom:4px}
+.kblh b{display:block;font:800 16px "AP Honda Loop","Saira",sans-serif}.kblh small{color:var(--mute);font-size:12.5px}
+.ktr{display:flex;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.ktr:last-child{border-bottom:0}
+.ktr b{font-size:14px;display:block}
+.klb{min-width:38px;height:26px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font:800 12.5px Inter,sans-serif;color:var(--mute)}
+/* key-in */
+.kacts{display:flex;gap:6px;flex-wrap:wrap}
+.kkey{max-height:calc(100dvh - 330px);border:1px solid var(--line);border-radius:12px}
+.kin th{position:sticky;top:0;z-index:2}.kin thead tr+tr th{top:31px}
+.kin .kgh{text-align:center;color:var(--ink);background:light-dark(#f6f7f9,#1b1e24);border-left:1px solid var(--line)}
+.kin .ksub{text-align:center;font-size:11.5px;text-transform:none;letter-spacing:0}.kin .ksub small{display:block;font-weight:500}
+.kin .kst{position:sticky;left:0;z-index:1;background:var(--panel);min-width:190px;box-shadow:1px 0 0 var(--line)}
+.kin thead .kst{z-index:3}
+.kin td{padding:3px}
+.kin input{width:84px;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:right;background:var(--bg);font-size:15px;font-variant-numeric:tabular-nums}
+.kin input:focus{border-color:var(--red);background:var(--panel);outline:2px solid rgba(204,0,0,.25)}
+/* rules */
+.kgrid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.kcol{display:flex;flex-direction:column;gap:12px}
+.kwt{font:800 14px Inter,sans-serif;border-radius:999px;padding:4px 12px}.kwt.ok{background:#e7f6ee;color:#0b7a42}.kwt.bad{background:#ffe9e9;color:var(--red)}
+.kwg{margin-bottom:8px}
+.kwgh{display:flex;align-items:center;gap:6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);padding:6px 0 2px}.kwgh span{margin-left:auto;font-weight:800;color:var(--ink)}
+.kwr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.kwr .g{flex:1}.kwr b{display:block;font-size:14px}.kwr small{color:var(--mute);font-size:12px}
+.kcard input[type=number],.kadd input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);font-size:15px;text-align:right;width:90px}
+.kadd input{text-align:left;flex:1;width:auto}
+.kcard input:disabled{opacity:.75;background:transparent;border-style:dashed}
+.kwbar{display:flex;height:30px;border-radius:9px;overflow:hidden;gap:2px;margin:12px 0}
+.kwbar i{display:grid;place-items:center;color:#fff;font:700 13px Inter,sans-serif;font-style:normal}
+.kfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
+.kfl label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;border-bottom:1px solid var(--line);padding:4px 0}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kchip{display:inline-flex;align-items:center;gap:4px;background:light-dark(#fff1f1,#2a1416);border:1px solid var(--red);border-radius:999px;padding:4px 6px 4px 12px;font-weight:700}
+.kchip button,.kdel{border:0;background:transparent;width:30px;height:30px;border-radius:50%;font-size:18px;color:var(--mute)}
+.kadd{display:flex;gap:6px;margin-top:6px}
+.ksp td{padding:4px 6px}
+.kwhyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px}
+.kwhyg b{font:800 16px "AP Honda Loop","Saira",sans-serif}.kwhyg p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+/* drawer */
+.kdw{position:fixed;inset:0;z-index:80;background:rgba(10,12,16,.45);display:flex;justify-content:flex-end}
+.kdw[hidden]{display:none}
+.kdwb{position:relative;width:min(760px,100vw);height:100%;overflow:auto;background:var(--bg);padding:18px;box-shadow:-20px 0 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.kclose{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px}
+.kdh{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 60px 14px 14px;flex-wrap:wrap}
+.kdh .g{flex:1;min-width:200px}.kdh small{color:var(--mute);font-size:12.5px;display:block}.kdh b{display:block;font:800 26px "AP Honda Loop","Saira",sans-serif}.kdh .g>span{color:var(--mute);font-size:13.5px;display:block;margin-bottom:4px}
+.kform{background:var(--gr);color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;box-shadow:inset 4px 0 0 var(--red)}.kform b{font-size:18px}.kform small{display:block;color:#c9ced6}
+.kbd{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kbd td.num,.kbd th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.kmu{color:var(--mute)}
+@media (max-width:1180px){.khero{grid-template-columns:1fr 1fr}.kgrid{grid-template-columns:minmax(0,1fr)}.kside{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.kgrid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.khero{grid-template-columns:1fr}.kcol-tag,.kcol-bar{display:none}.kpctl .tx{display:none}}
+
+.kpctl .btn .tx{display:none}.kpctl #kExp .tx{display:inline}
+@media (max-width:1100px){.ksel span{display:none}}
+body.kpion .kptabs{display:flex}
+body.kpion .nav{gap:6px 14px}
+.kpbar{justify-content:flex-end}
+.kdwb>*{flex:none}
+.kptabs button{white-space:nowrap}
+@media (max-width:1180px){.kptabs .kic{display:none}.kptabs button{padding:6px 10px}}
+</style>
 </head>
 <body>
 
 <style>
-.hd{background:var(--gr);color:#fff;position:relative;overflow:hidden;padding:8px max(14px,2vw) 9px;flex:none}
+.hd{background:linear-gradient(105deg,#8f0000 0%,#cc0000 46%,#e8101b 100%);color:#fff;position:relative;overflow:hidden;padding:8px max(14px,2vw) 9px;flex:none}
 body.full .hd{display:none}
-.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--red) 0 62%,transparent 62% 64%,var(--red) 64% 66%,transparent 66%)}
-.hd svg.globe{position:absolute;right:-60px;top:-110px;width:380px;height:380px;opacity:.22;pointer-events:none}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#18191d 0 62%,transparent 62% 63.5%,#fff 63.5% 65%,transparent 65% 66.5%,#18191d 66.5%)}
+.hd::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px);pointer-events:none}
+.kick{font:700 11.5px/1 Inter,sans-serif;letter-spacing:2.2px;color:#ffd0d0;margin-bottom:3px}
+h1 .amp{font-weight:500;opacity:.85}
+.hd svg.globe{position:absolute;right:-40px;top:-120px;width:400px;height:400px;opacity:.28;pointer-events:none}
 .hrow{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;position:relative;z-index:1}
 .brand{display:flex;gap:14px;align-items:center}
-.mark{width:38px;height:38px;border-radius:12px;background:var(--red);display:grid;place-items:center;flex:none}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--red);box-shadow:0 0 0 2px rgba(255,255,255,.9);display:grid;place-items:center;flex:none}
 h1{font:800 clamp(20px,2.2vw,28px)/1.05 "AP Honda Loop","Saira",sans-serif;margin:0;letter-spacing:.2px}
-.sub{font-size:13px;color:#c9ced6;margin-top:2px}
+.mark.hm{background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.sub{font-size:13px;color:#ffdcdc;margin-top:2px}
 .sub b{color:#fff;font-weight:600}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}
-.kpi{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);border-radius:10px;padding:3px 10px;min-width:78px}
+.kpi{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);backdrop-filter:blur(2px);border-radius:10px;padding:3px 10px;min-width:78px}
 .kpi{text-align:center}.kpi b{display:block;font:700 19px/1.1 "AP Honda Loop","Saira",sans-serif}
-.kpi span{font-size:12.5px;color:#c9ced6}
-.kpi.warn{border-color:#ffb020;background:rgba(255,176,32,.14)}
+.kpi span{font-size:12.5px;color:#ffe0e0}
+.kpi.warn{border-color:#ffd36b;background:rgba(24,25,29,.28)}
 </style>
 <header class="hd">
- <svg class="globe" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".8"><circle r="92"/><ellipse rx="92" ry="30"/><ellipse rx="92" ry="62"/><line x1="-92" x2="92"/><ellipse rx="30" ry="92"/><ellipse rx="62" ry="92"/><line y1="-92" y2="92"/></g><g fill="#cc0000"><circle cx="38" cy="-22" r="3.5"/><circle cx="-46" cy="18" r="3.5"/><circle cx="10" cy="52" r="3.5"/></g><path d="M38-22Q0-40-46 18Q-10 50 10 52" fill="none" stroke="#cc0000" stroke-width="1.4" stroke-dasharray="3 3"/></svg>
+ <svg class="globe" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".8"><circle r="92"/><ellipse rx="92" ry="30"/><ellipse rx="92" ry="62"/><line x1="-92" x2="92"/><ellipse rx="30" ry="92"/><ellipse rx="62" ry="92"/><line y1="-92" y2="92"/></g><g fill="#fff"><circle cx="38" cy="-22" r="3.5"/><circle cx="-46" cy="18" r="3.5"/><circle cx="10" cy="52" r="3.5"/></g><path d="M38-22Q0-40-46 18Q-10 50 10 52" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3"/></svg>
  <div class="hrow">
   <div class="brand">
-   <div class="mark"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#fff"/></svg></div>
-   <div><h1>MCS Chart</h1><div class="sub"><b>Shaping the team for what comes next.</b> <span class="long">Effective 01 Sep 2026 · Current is the baseline, New is the future you design.</span></div></div>
+   <div class="mark hm"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#cc0000"/></svg></div>
+   <div><div class="kick">THAI HONDA · MC SALES FUNCTION</div><h1>SALE CHART <span class="amp">&amp;</span> KPI</h1><div class="sub"><b>Shape the team. Score the results.</b> <span class="long">Org effective 01 Sep 2026 · KPI for Blocks 1–6</span></div></div>
   </div>
   <div style="display:flex;gap:10px;align-items:center"><div class="kpis" id="kpis"></div><button id="who" class="who" hidden title="Signed-in name"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span id="whoN"></span></button></div>
  </div>
@@ -56,13 +211,14 @@ h1{font:800 clamp(20px,2.2vw,28px)/1.05 "AP Honda Loop","Saira",sans-serif;margi
 .nav{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px max(10px,1.4vw);background:var(--panel);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:30}
 .pages{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:14px}
 .pages button{border:0;background:transparent;border-radius:10px;padding:8px 16px;min-height:44px;font:700 16px "AP Honda Loop","Saira",sans-serif;color:var(--mute)}
-.pages button[aria-selected=true]{background:var(--gr);color:#fff;box-shadow:inset 0 -3px 0 var(--red)}
-.mode{display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden}
+.pages button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(204,0,0,.28)}
+.pages button[data-page=kpi]{display:inline-flex;gap:6px;align-items:center}
+.mode{display:flex;border:2px solid var(--gr);border-radius:12px;overflow:hidden}
 .mode button{border:0;background:transparent;padding:6px 14px;min-height:44px;text-align:left;line-height:1.15}
 .mode button b{display:block;font:700 15px "AP Honda Loop","Saira",sans-serif}
 .mode button small{font-size:12px;color:var(--mute)}
-.mode button[aria-pressed=true]{background:var(--red);color:#fff}
-.mode button[aria-pressed=true] small{color:#ffe1e1}
+.mode button[aria-pressed=true]{background:var(--gr);color:#fff}
+.mode button[aria-pressed=true] small{color:#c9ced6}
 .srch{position:relative;flex:1 1 220px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .srch input{min-height:44px;flex:1 1 200px;border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 36px;background:var(--bg) no-repeat 11px center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%23888' stroke-width='2'/%3E%3Cpath d='M11 11l4 4' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E")}
 .chip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border:1px solid var(--red);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px}
@@ -84,8 +240,15 @@ h1{font:800 clamp(20px,2.2vw,28px)/1.05 "AP Honda Loop","Saira",sans-serif;margi
   <button role="tab" id="pg-moo" data-page="moo" aria-selected="false">Look Moo</button>
   <button role="tab" id="pg-mha" data-page="mha" aria-selected="false">Look Mha</button>
   <button role="tab" id="pg-chg" data-page="chg" aria-selected="false">Changing point</button>
+  <button role="tab" id="pg-kpi" data-page="kpi" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7" fill="none" stroke="currentColor" stroke-width="2"/></svg>KPI</button>
   <button role="tab" id="pg-adm" data-page="adm" aria-selected="false" hidden>Back office</button>
  </div>
+<div class="kptabs" id="kTabs" role="tablist" aria-label="KPI views">
+   <button role="tab" data-kv="board" aria-selected="true"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/><path class="a" d="M3 20h18"/></svg>Scoreboard</button>
+   <button role="tab" data-kv="team" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle class="a" cx="17" cy="9" r="2.6"/><path class="a" d="M16 14c3 0 5 2 5 5"/></svg>Team</button>
+   <button role="tab" data-kv="key" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/><path class="a" d="M5.5 6.5h3"/></svg>Key-in</button>
+   <button role="tab" data-kv="rules" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V14M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path class="a" d="M1 14h6M9 8h6M17 16h6"/></svg>Scoring rules</button>
+  </div>
  <div class="mode" id="modes" role="group" aria-label="Version">
   <button id="m-cur" aria-pressed="false"><b>Current</b><small>Read-only</small></button>
   <button id="m-new" aria-pressed="true"><b>New</b><small>Editable</small></button>
@@ -129,6 +292,22 @@ body.dragging .view{overflow:hidden;touch-action:none}
 .warnbar{display:none;margin:0 max(12px,2vw) 8px;background:#fff4dc;color:#5a3d00;border:1px solid #ffb020;border-radius:12px;padding:8px 12px;font-size:14px}
 .warnbar.on{display:block}
 </style>
+<section id="kpiRoot" class="kp" aria-label="KPI">
+ <div class="kpbar">
+ 
+  <div class="kpctl">
+   <label class="ksel"><span>Month</span><select id="kPer"></select></label>
+   <label class="ksel"><span>Section</span><select id="kMcs"></select></label>
+   <div class="kseg" id="kOrgSeg" role="group" aria-label="Organization"><button data-o="cur" aria-pressed="true">Current org</button><button data-o="new" aria-pressed="false">New org</button></div>
+   <span id="kSync" class="ksync"></span>
+   <button class="btn" id="kRe" title="Reload the shared KPI data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tx">Reload</span></button>
+   <button class="btn dark" id="kExp"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tx">Scores CSV</span></button>
+   <input type="file" id="kFile" accept=".csv,text/csv" hidden>
+  </div>
+ </div>
+ <div class="kpbody" id="kBody"></div>
+</section>
+<div class="kdw" id="kDw" hidden></div>
 <div class="main" id="main">
  <section class="work" aria-label="Chart">
   <div class="bar2">
@@ -377,7 +556,7 @@ body.dragging{cursor:grabbing}
 body.dragging *{cursor:grabbing!important}
 #exhost{position:absolute;left:0;top:0;z-index:-10;background:#fff}
 </style>
-<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="lbox"><div class="mark" style="width:52px;height:52px"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#fff"/></svg></div><h2 id="lT">MCS Chart</h2><p class="lsub">Shaping the team for what comes next.</p><form id="lf" autocomplete="on"><label for="ln">Your name</label><input id="ln" name="name" maxlength="40" placeholder="e.g. Sharp" autocomplete="name"><p id="lerr" class="lerr" role="alert"></p><button class="btn pri" style="width:100%;justify-content:center">Continue</button></form><p class="lnote">Your name, sign-in time, IP address, device type and your latest changes are recorded so the team can review them.</p></div></div>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="lbox"><div class="mark" style="width:52px;height:52px"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#fff"/></svg></div><h2 id="lT">SALE CHART &amp; KPI</h2><p class="lsub">Thai Honda · MC Sales Function</p><form id="lf" autocomplete="on"><label for="ln">Your name</label><input id="ln" name="name" maxlength="40" placeholder="e.g. Sharp" autocomplete="name"><p id="lerr" class="lerr" role="alert"></p><button class="btn pri" style="width:100%;justify-content:center">Continue</button></form><p class="lnote">Your name, sign-in time, IP address, device type and your latest changes are recorded so the team can review them.</p></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><div class="msg" id="dlgM"></div><div class="bt" id="dlgB"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="exhost" aria-hidden="true"></div>
@@ -573,7 +752,368 @@ function drawLinks(root,L){
 }
 // ---------- main draw ----------
 function conflicts(){const seen={},out=[];['moo','mha'].forEach(pg=>lookSlots(plan[pg]).forEach(x=>{if(x.role!=='Sales'||!x.slot.pid)return;(seen[x.slot.pid]=seen[x.slot.pid]||[]).push(PAGES[pg]+' · '+x.blk.label)}));for(const k in seen)if(seen[k].length>1)out.push({pid:k,at:seen[k]});return out}
+// ================= KPI page (Sale Chart & KPI) =================
+const KQ=[
+ {k:'sellout',grp:'Sales',ic:'sell',n:'Sell-out vs Stock Received',d:'Units sold ÷ units received',w:15},
+ {k:'regsale',grp:'Sales',ic:'reg',n:'Registration vs Sales',d:'Honda registrations ÷ units sold',w:10},
+ {k:'msT',grp:'Market Share',ic:'pie',n:'Market Share · Total',d:'Honda ÷ market registrations',w:10},
+ {k:'msA',grp:'Market Share',ic:'pie',n:'Market Share · A.T.',d:'Automatic segment',w:5},
+ {k:'msF',grp:'Market Share',ic:'pie',n:'Market Share · FM',d:'Family segment',w:5},
+ {k:'gT',grp:'Share Growth',ic:'grow',n:'Share Growth · Total',d:'Points vs same month last year',w:6},
+ {k:'gA',grp:'Share Growth',ic:'grow',n:'Share Growth · A.T.',d:'Points vs last year',w:2},
+ {k:'gF',grp:'Share Growth',ic:'grow',n:'Share Growth · FM',d:'Points vs last year',w:2},
+ {k:'act',grp:'Activity',ic:'act',n:'Activities vs Target',d:'Target = network shops × activities per shop',w:25},
+ {k:'fmS',grp:'Focus Models',ic:'tgt',n:'Focus Model · Sales Mix',d:'Focus-model share of units sold',w:10},
+ {k:'fmR',grp:'Focus Models',ic:'tgt',n:'Focus Model · Registration Mix',d:'Focus-model share of registrations',w:10}
+];
+const KGRP=[...new Set(KQ.map(q=>q.grp))];
+const KGC={'Sales':'#cc0000','Market Share':'#18191d','Share Growth':'#6b7280','Activity':'#e8101b','Focus Models':'#9e0000'};
+const KDEF={
+ w:Object.fromEntries(KQ.map(q=>[q.k,q.w])),
+ t:{sellout:100,regsale:95,fmS:30,fmR:30},
+ cap:120,floor:0,growthPerPt:10,actPerShop:1,
+ models:[{k:'scoopy',n:'Scoopy'},{k:'lead125',n:'Lead125'}],
+ special:[{k:'tiktok',n:'Clip TikTok',pts:1,max:5},{k:'billboard',n:'Billboard',pts:2,max:4},{k:'campass',n:'Campaign Pass',pts:1,max:5}],
+ bonusCap:10,
+ mult:{sales:1.05,co:1.05,head:1.05,gm:1.03,adv:1.03},
+ mgrTeam:70,
+ grades:[['S',110],['A',100],['B',90],['C',80],['D',0]]
+};
+const KIC={
+ sell:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3.5-6h5L18 17M9.5 11 8 8H6M14.5 11l1.5-3h2"/><path class="a" d="M14 3h6v6M20 3l-6 6"/>',
+ reg:'<rect x="4" y="3" width="14" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/><path class="a" d="m15 17 2 2 4-4"/>',
+ pie:'<circle cx="12" cy="12" r="8.5"/><path class="a f" d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z"/>',
+ grow:'<path d="M3 20h18M5 16l4-4 3 3 6-7"/><path class="a" d="M14 6h5v5"/>',
+ act:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="a" d="M10 13v6M10 13h6l-1.5 2 1.5 2h-6"/>',
+ tgt:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle class="a f" cx="12" cy="12" r="1.6"/><path class="a" d="M14 10l7-7M17 3h4v4"/>',
+ star:'<path class="a" d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>',
+ mult:'<circle cx="12" cy="12" r="8.5"/><path class="a" d="m9 9 6 6M15 9l-6 6"/>',
+ cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v3M8 21h8M9 17h6v4H9z"/><path class="a" d="m12 6 .9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+ team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle class="a" cx="17" cy="9" r="2.6"/><path class="a" d="M16 14c3 0 5 2 5 5"/>',
+ key:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/><path class="a" d="M5.5 6.5h3"/>',
+ rule:'<path d="M4 21V14M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path class="a" d="M1 14h6M9 8h6M17 16h6"/>',
+ board:'<path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/><path class="a" d="M3 20h18"/>',
+ dl:'<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/>',
+ up:'<path d="M12 15V3m0 0 5 5m-5-5L7 8M4 19h16"/>'
+};
+const kIco=(k,c='')=>`<svg class="kic ${c}" viewBox="0 0 24 24" aria-hidden="true">${KIC[k]||''}</svg>`;
+const KROLE={'Exec. advisor':'adv','GM':'gm','Head':'head','Sales':'sales','Co-ordinate':'co'};
+const KROLEN={adv:'Exec Advisor',gm:'GM',head:'Head',sales:'Sales',co:'Co-ordinate'};
+const KTEAM={moo:'Look Moo',mha:'Look Mha'};
+const KBLK=new Set(['BLK 1','BLK 2','BLK 3','BLK 4','BLK 5','BLK 6']);
+const KLS='mcsKpi.v1';
+let KST=(()=>{try{const o=JSON.parse(localStorage.getItem(KLS));if(o&&o.rules&&o.data)return o}catch(_){}return{rules:clone(KDEF),data:{}}})();
+function kFix(){const r=KST.rules;for(const k in KDEF)if(r[k]===undefined)r[k]=clone(KDEF[k]);for(const q of KQ)if(r.w[q.k]===undefined)r.w[q.k]=q.w;for(const k in KDEF.t)if(r.t[k]===undefined)r.t[k]=KDEF.t[k];for(const k in KDEF.mult)if(r.mult[k]===undefined)r.mult[k]=KDEF.mult[k]}
+kFix();
+const KR=()=>KST.rules;
+const kD0=new Date();
+let kPer=`${kD0.getFullYear()}-${String(kD0.getMonth()+1).padStart(2,'0')}`,kView='board',kRole='tr',kMcs='',kOrg='cur',kLoaded=false,kLoading=false,kSync='This device',kT=null,kCalc0=null,kSort='score';
+const kDirty=new Set();
+const kNz=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const kHas=v=>v!==''&&v!==undefined&&v!==null&&isFinite(parseFloat(v));
+const kAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const kN=v=>kHas(v)?Math.round(kNz(v)).toLocaleString('en-US'):'—';
+const kP=v=>v==null?'—':(v*100).toFixed(1)+'%';
+const kF1=v=>v==null?'—':v.toFixed(1);
+const kPerName=p=>{const [y,m]=p.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+const kCanRules=()=>{try{return isMob()}catch(_){return false}};
+const kWho=pid=>{const p=pid&&P[pid];return p?p.nk:'Vacant'};
+
+// ---------- shared storage (Apps Script on GitHub · db in Claude · this device) ----------
+function kEnv(){try{if(API)return'gh'}catch(_){}try{if(DB)return'db'}catch(_){}return'local'}
+const kDocId=k=>'k_'+k.replace(/[^A-Za-z0-9-]/g,c=>'_'+c.charCodeAt(0).toString(16));
+function kStore(){try{localStorage.setItem(KLS,JSON.stringify(KST))}catch(_){}}
+function kPut(key,v){if(!key)return;try{v=typeof v==='string'?JSON.parse(v):v}catch(_){return}
+ if(key==='rules'){KST.rules=v;return}
+ const m=key.match(/^d-(\d{4}-\d{2})\|(.+)$/);if(!m)return;
+ const d=KST.data[m[1]]=KST.data[m[1]]||{tr:{}};d.tr[m[2]]=v}
+async function kLoad(force){
+ if(kLoading||(kLoaded&&!force))return;const env=kEnv();if(env==='local'){kLoaded=true;kSync='Saved on this device';kStatus();return}
+ kLoading=true;kSync='Loading the shared copy…';kStatus();
+ try{
+  if(env==='gh'){const j=await api('kpiGet');for(const it of j.items||[])kPut(it.key,it.v)}
+  else{const q=await DB.collection('kpi').get();for(const d of q.docs){const o=d.data()||{};kPut(o.key,o.v)}}
+  kFix();kStore();kLoaded=true;kSync='Shared · up to date';
+ }catch(e){kSync='Shared copy not reached · showing this device'}
+ kLoading=false;if(page==='kpi')kDraw();else kStatus();
+ if(kDirty.size)kFlush();
+}
+function kSave(key){kStore();if(key)kDirty.add(key);clearTimeout(kT);kT=setTimeout(kFlush,800);kSync='Saving…';kStatus()}
+async function kFlush(){
+ const env=kEnv();if(env==='local'){kDirty.clear();kSync='Saved on this device';kStatus();return}
+ for(const k of [...kDirty]){kDirty.delete(k);let v;
+  if(k==='rules')v=KST.rules;else{const m=k.match(/^d-(\d{4}-\d{2})\|(.+)$/);v=m&&KST.data[m[1]]?.tr?.[m[2]]}
+  if(v===undefined)continue;
+  try{if(env==='gh')await api('kpiSave',{key:k,v:JSON.stringify(v),name:me.name||''});else await DB.doc('kpi/'+kDocId(k)).set({key:k,v:JSON.stringify(v),at:Date.now(),by:me.name||''})}
+  catch(e){kDirty.add(k);kSync='Not saved to the shared copy yet · retrying';kStatus();clearTimeout(kT);kT=setTimeout(kFlush,8000);return}}
+ kSync='Shared · saved '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});kStatus()}
+function kStatus(){const e=document.getElementById('kSync');if(e){e.textContent=kSync;e.className='ksync'+(/not|retry/i.test(kSync)?' bad':/Saving|Loading/.test(kSync)?' busy':'')}}
+function kLog(msg){try{logAct('KPI · '+msg)}catch(_){}}
+
+// ---------- organization (from the Sale Chart · BLK 1–6 only) ----------
+function kUnits(){
+ const t=tree('sale',kOrg),U={},L=[];const add=u=>{U[u.key]=u;L.push(u);return u};
+ const top=add({key:'OE',type:'OE',label:'OE',pid:t.oe.pid,kids:[]});
+ for(const g of t.gms){const bl=g.blks.filter(b=>KBLK.has(b.label));if(!bl.length)continue;
+  const m=add({key:g.label,type:'MCS',label:g.label,pid:g.pid,kids:[],mcs:g.label});top.kids.push(m.key);
+  for(const b of bl){const bk=add({key:b.label,type:'BLK',label:b.label,pid:b.pid,kids:[],mcs:g.label,blk:b.label});m.kids.push(bk.key);
+   for(const r of b.trs){if(U[r.label])continue;add({key:r.label,type:'TR',label:r.label,pid:r.pid,kids:[],mcs:g.label,blk:b.label});bk.kids.push(r.label)}}}
+ return{U,L}}
+function kLooks(pid){if(!pid)return[];const r=[];for(const t of ['moo','mha'])for(const x of lookSlots(tree(t,kOrg)))if(x.slot.pid===pid)r.push({team:t,role:KROLE[x.role]||'sales'});return r}
+
+// ---------- sample data until real figures are keyed in ----------
+function kRng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const kDemoC={};
+function kDemo(per,keys){
+ const c=kDemoC[per]=kDemoC[per]||{};
+ for(const k of keys){if(c[k])continue;
+  const r=kRng([...(per+'|'+k)].reduce((a,ch)=>(Math.imul(a,31)+ch.charCodeAt(0))|0,7));
+  const mA=Math.round(700+r()*2200),mF=Math.round(300+r()*1200),sA=.72+r()*.14,sF=.68+r()*.16,lA=sA+(r()-.55)*.04,lF=sF+(r()-.55)*.05;
+  const hA=Math.round(mA*sA),hF=Math.round(mF*sF),reg=hA+hF,sales=Math.round(reg/(.86+r()*.12)),recv=Math.round(sales/(.84+r()*.24)),net=Math.round(6+r()*20);
+  const o={recv,sales,hAT:hA,hFM:hF,mAT:mA,mFM:mF,hAT_ly:Math.round(mA*.97*lA),hFM_ly:Math.round(mF*1.02*lF),mAT_ly:Math.round(mA*.97),mFM_ly:Math.round(mF*1.02),net,act:Math.round(net*(.4+r()*.8)),fm:{},sp:{}};
+  const sc=.10+r()*.15,ld=.03+r()*.08;o.fm.scoopy={s:Math.round(sales*sc),r:Math.round(reg*sc*.98)};o.fm.lead125={s:Math.round(sales*ld),r:Math.round(reg*ld*.97)};
+  o.sp.tiktok=Math.floor(r()*5);o.sp.billboard=Math.floor(r()*3);o.sp.campass=Math.floor(r()*4);c[k]=o}
+ return c}
+const kReal=per=>!!(KST.data[per]&&Object.keys(KST.data[per].tr||{}).length);
+function kData(per,keys){return kReal(per)?KST.data[per].tr:kDemo(per,keys)}
+
+// ---------- scoring ----------
+function kAgg(D,keys){
+ const o={recv:'',sales:'',hAT:'',hFM:'',mAT:'',mFM:'',hAT_ly:'',hFM_ly:'',mAT_ly:'',mFM_ly:'',net:'',act:'',fm:{},sp:{}};
+ for(const k of keys){const x=D[k];if(!x)continue;
+  for(const f of ['recv','sales','hAT','hFM','mAT','mFM','hAT_ly','hFM_ly','mAT_ly','mFM_ly','net','act'])if(kHas(x[f]))o[f]=kNz(o[f])+kNz(x[f]);
+  for(const m of KR().models){const v=x.fm?.[m.k]||{};const a=o.fm[m.k]=o.fm[m.k]||{s:'',r:''};if(kHas(v.s))a.s=kNz(a.s)+kNz(v.s);if(kHas(v.r))a.r=kNz(a.r)+kNz(v.r)}}
+ return o}
+function kCalc(x){
+ const r=KR(),cap=r.cap/100,fl=r.floor/100,res={};
+ const div=(a,b)=>b>0?a/b:null,ach=(a,t)=>a==null||!(t>0)?null:Math.max(fl,Math.min(cap,a/t));
+ const reg=kNz(x.hAT)+kNz(x.hFM),mkt=kNz(x.mAT)+kNz(x.mFM),regLy=kNz(x.hAT_ly)+kNz(x.hFM_ly),mktLy=kNz(x.mAT_ly)+kNz(x.mFM_ly);
+ const so=div(kNz(x.sales),kNz(x.recv));res.sellout={a:so,t:r.t.sellout/100,ach:ach(so,r.t.sellout/100),f:'%',raw:`${kN(x.sales)} sold / ${kN(x.recv)} received`};
+ const hasReg=kHas(x.hAT)||kHas(x.hFM);const rs=hasReg?div(reg,kNz(x.sales)):null;res.regsale={a:rs,t:r.t.regsale/100,ach:ach(rs,r.t.regsale/100),f:'%',raw:`${kN(reg)} registered / ${kN(x.sales)} sold`};
+ const ms=div(reg,mkt),msA=div(kNz(x.hAT),kNz(x.mAT)),msF=div(kNz(x.hFM),kNz(x.mFM));
+ const ly=div(regLy,mktLy),lyA=div(kNz(x.hAT_ly),kNz(x.mAT_ly)),lyF=div(kNz(x.hFM_ly),kNz(x.mFM_ly));
+ const tg=(t,l)=>kHas(t)?kNz(t)/100:l;
+ const mk=(a,t,l)=>({a,t:tg(t,l),ach:ach(a,tg(t,l)),f:'%',raw:kHas(t)?'Target keyed in':`Target = last year's share${l!=null?' ('+kP(l)+')':''}`});
+ res.msT=mk(ms,x.tMS,ly);res.msA=mk(msA,x.tAT,lyA);res.msF=mk(msF,x.tFM,lyF);
+ const gr=(a,l)=>{if(a==null||l==null)return{a:null,ach:null,f:'pt',raw:'Needs last year figures'};const g=(a-l)*100;return{a:g,t:0,ach:Math.max(fl,Math.min(cap,1+g*r.growthPerPt/100)),f:'pt',raw:`${kP(a)} now vs ${kP(l)} last year`}};
+ res.gT=gr(ms,ly);res.gA=gr(msA,lyA);res.gF=gr(msF,lyF);
+ const at=Math.ceil(kNz(x.net)*r.actPerShop),av=kNz(x.act);
+ res.act={a:kHas(x.act)?av:null,t:at,ach:kHas(x.act)&&at>0?Math.max(fl,Math.min(cap,av/at)):null,f:'n',raw:`${kN(x.act)} done · ${kN(x.net)} shops × ${r.actPerShop}`};
+ let fs=0,fr=0;for(const m of r.models){fs+=kNz(x.fm?.[m.k]?.s);fr+=kNz(x.fm?.[m.k]?.r)}
+ const ml=r.models.map(m=>m.n).join(' + ')||'No focus model';
+ const hfS=r.models.some(m=>kHas(x.fm?.[m.k]?.s)),hfR=r.models.some(m=>kHas(x.fm?.[m.k]?.r));const fS=hfS?div(fs,kNz(x.sales)):null,fR=hfR&&hasReg?div(fr,reg):null;
+ res.fmS={a:fS,t:r.t.fmS/100,ach:ach(fS,r.t.fmS/100),f:'%',raw:`${ml}: ${kN(fs)} of ${kN(x.sales)} sold`};
+ res.fmR={a:fR,t:r.t.fmR/100,ach:ach(fR,r.t.fmR/100),f:'%',raw:`${ml}: ${kN(fr)} of ${kN(reg)} registered`};
+ let wS=0,pts=0;for(const q of KQ){const w=kNz(r.w[q.k]);res[q.k].w=w;if(res[q.k].ach!=null&&w>0){wS+=w;pts+=w*res[q.k].ach}}
+ for(const q of KQ){const o=res[q.k];o.pts=o.ach!=null&&wS?o.w*o.ach*100/wS:null}
+ return{res,core:wS?pts/wS*100:null,cover:wS}}
+function kBonus(x){let b=0;const items=[];for(const s of KR().special){const c=kNz(x.sp?.[s.k]);const p=Math.min(c,kNz(s.max)||c)*kNz(s.pts);if(c)items.push({n:s.n,c,p});b+=p}return{b:Math.min(b,kNz(KR().bonusCap)),raw:b,items}}
+function kMult(pid){let m=1,why=null;for(const l of kLooks(pid)){const v=kNz(KR().mult[l.role])||1;if(v>m){m=v;why=`${KTEAM[l.team]} · ${KROLEN[l.role]}`}}return{m,why}}
+function kGrade(s){if(s==null)return'—';for(const [g,t] of KR().grades)if(s>=t)return g;return'D'}
+function kCompute(){
+ const {U,L}=kUnits(),trK=L.filter(u=>u.type==='TR').map(u=>u.key),D=kData(kPer,trK),S={};
+ const leaves=u=>u.type==='TR'?[u.key]:u.kids.flatMap(k=>leaves(U[k]));
+ for(const ty of ['TR','BLK','MCS','OE'])for(const u of L.filter(v=>v.type===ty)){
+  const x=ty==='TR'?(D[u.key]||{}):kAgg(D,leaves(u));const k=kCalc(x),mu=kMult(u.pid);let base,bonus={b:0,raw:0,items:[]},team=null;
+  if(ty==='TR'){bonus=kBonus(x);base=k.core==null?null:k.core+bonus.b}
+  else{const ks=u.kids.map(c=>S[c]?.total).filter(v=>v!=null);team=kAvg(ks);const tw=KR().mgrTeam/100;base=team==null?k.core:k.core==null?team:tw*team+(1-tw)*k.core}
+  const total=base==null?null:base*mu.m;S[u.key]={u,x,k,bonus,team,mult:mu,base,total,grade:kGrade(total)}}
+ return kCalc0={U,L,S,demo:!kReal(kPer)}}
+
+// ---------- visual helpers ----------
+const kGC={S:'#cc0000',A:'#18191d',B:'#2f6fd6',C:'#e08a00',D:'#8a909a','—':'#b5bac2'};
+function kRing(v,sz=64,g){const r=sz/2-5,c=2*Math.PI*r,f=v==null?0:Math.min(1,v/120),col=kGC[g||kGrade(v)];
+ return`<svg class="kring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/><line x1="${sz/2+Math.cos(2*Math.PI*(100/120)-Math.PI/2)*(r-5)}" y1="${sz/2+Math.sin(2*Math.PI*(100/120)-Math.PI/2)*(r-5)}" x2="${sz/2+Math.cos(2*Math.PI*(100/120)-Math.PI/2)*(r+5)}" y2="${sz/2+Math.sin(2*Math.PI*(100/120)-Math.PI/2)*(r+5)}" stroke="var(--ink)" stroke-width="1.6" opacity=".55"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${sz*.27}" font-weight="800" fill="currentColor">${v==null?'—':Math.floor(v)}</text></svg>`}
+const kBar=(v,max=120)=>`<div class="kbar"><i style="width:${v==null?0:Math.max(0,Math.min(100,v/max*100))}%"></i><em style="left:${100/max*100}%"></em></div>`;
+const kGd=g=>`<span class="kgd" style="--g:${kGC[g]||'#999'}">${g}</span>`;
+const kPh=(pid,c='kph')=>pid&&PH[pid]?`<img class="${c}" alt="" src="data:image/jpeg;base64,${PH[pid]}">`:`<span class="${c} kph0">${pid?esc((P[pid]?.nk||'?')[0]):'–'}</span>`;
+const kTags=pid=>kLooks(pid).map(l=>`<span class="ktag ${l.team}">${KTEAM[l.team]} · ${KROLEN[l.role]}</span>`).join('');
+function kMini(s){return`<div class="kmini">${KGRP.map(g=>{const a=kAvg(KQ.filter(q=>q.grp===g).map(q=>s.k.res[q.k].ach).filter(v=>v!=null));return`<i title="${esc(g)} ${a==null?'—':Math.round(a*100)+'%'}" style="--c:${KGC[g]}"><b style="height:${a==null?0:Math.min(100,a/1.2*100)}%"></b></i>`}).join('')}</div>`}
+const kFmt=o=>o.a==null?'—':o.f==='%'?kP(o.a):o.f==='pt'?(o.a>=0?'+':'')+o.a.toFixed(1)+' pt':kN(o.a);
+const kFmtT=o=>o.t==null?'—':o.f==='%'?kP(o.t):o.f==='pt'?'±0 pt':kN(o.t);
+
+// ---------- draw ----------
+function kDraw(){
+ if(!kLoaded)kLoad();
+ $$('.pages button').forEach(b=>b.setAttribute('aria-selected',b.dataset.page==='kpi'));
+ const C=kCompute();
+ $$('#kTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.kv===kView));
+ $$('#kOrgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===kOrg));
+ const per=$('#kPer');const ps=new Set(Object.keys(KST.data));for(let i=-11;i<=1;i++){const d=new Date(kD0.getFullYear(),kD0.getMonth()+i,1);ps.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
+ per.innerHTML=[...ps].sort().reverse().map(p=>`<option value="${p}"${p===kPer?' selected':''}>${kPerName(p)}${kReal(p)?' ●':''}</option>`).join('');
+ const mc=$('#kMcs');mc.innerHTML='<option value="">All MCS</option>'+C.L.filter(u=>u.type==='MCS').map(u=>`<option${u.key===kMcs?' selected':''}>${esc(u.key)}</option>`).join('');
+ const trs=C.L.filter(u=>u.type==='TR'&&(!kMcs||u.mcs===kMcs)).map(u=>C.S[u.key]);
+ const vals=trs.map(s=>s.total).filter(v=>v!=null);
+ $('#kpis').innerHTML=[[kF1(kAvg(vals)),'Avg score'],[vals.filter(v=>v>=100).length,'On target'],[trs.length,'Territories'],[C.demo?'Sample':'Live','Data']].map(([n,l],i)=>`<div class="kpi${i===3&&C.demo?' warn':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+ const B=$('#kBody');const st=B.scrollTop;
+ B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>Sample figures for ${esc(kPerName(kPer))}.</b> Scores below are an example until real figures are keyed in. Open <button class="klink" data-kv="key">Key-in</button> to type them or import a CSV.</div></div>`:'')+
+  (kView==='board'?kBoard(C,trs):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
+ B.scrollTop=st;kStatus();
+}
+function kBoard(C,trs){
+ const vals=trs.map(s=>s.total).filter(v=>v!=null),avg=kAvg(vals);
+ const top=trs.filter(s=>s.total!=null).sort((a,b)=>b.total-a.total);
+ const gc={};for(const s of trs)gc[s.grade]=(gc[s.grade]||0)+1;
+ const mgr=C.L.filter(u=>(u.type==='BLK'||u.type==='MCS')&&(!kMcs||u.mcs===kMcs)).map(u=>C.S[u.key]);
+ const list=(kRole==='tr'?trs:mgr).slice().sort((a,b)=>kSort==='name'?a.u.label.localeCompare(b.u.label,'en',{numeric:true}):(b.total??-1)-(a.total??-1));
+ const kA=k=>kAvg(trs.map(s=>s.k.res[k].ach).filter(v=>v!=null));
+ const t1=top[0];
+ const hero=`<section class="khero">
+  <div class="kh kh1">${kRing(avg,104)}<div><small>Team average</small><b>${kF1(avg)}</b><span>${vals.length} territories scored · ${esc(kPerName(kPer))}</span></div></div>
+  <div class="kh"><small>On or above target</small><b>${vals.filter(v=>v>=100).length}<i>/${vals.length}</i></b><span>Score 100 = every KPI on target</span></div>
+  <div class="kh kh3">${t1?kPh(t1.u.pid,'kph big'):''}<div><small>${kIco('cup','sm')} Top performer</small><b>${t1?esc(kWho(t1.u.pid)):'—'}</b><span>${t1?esc(t1.u.label+' · '+t1.u.blk)+' · '+kF1(t1.total):''}</span></div></div>
+  <div class="kh"><small>Grade mix</small><div class="kgm">${['S','A','B','C','D'].map(g=>gc[g]?`<i style="flex:${gc[g]};background:${kGC[g]}" title="${g}: ${gc[g]}">${g} ${gc[g]}</i>`:'').join('')}</div><span>S ≥ ${KR().grades[0][1]} · A ≥ ${KR().grades[1][1]} · B ≥ ${KR().grades[2][1]} · C ≥ ${KR().grades[3][1]}</span></div>
+ </section>`;
+ const rows=list.map((s,i)=>{const isT=s.u.type==='TR';return`<tr class="krow" data-kk="${esc(s.u.key)}" tabindex="0">
+  <td class="krk ${i<3&&kSort==='score'?'m'+(i+1):''}">${i+1}</td>
+  <td><div class="kwho">${kPh(s.u.pid)}<div><b>${esc(kWho(s.u.pid))}</b><small>${esc(s.u.label)}${isT?' · '+esc(s.u.blk):s.u.type==='BLK'?' · Manager':' · GM'}${s.mult.m>1?` · <span class="kx">×${s.mult.m.toFixed(2)}</span>`:''}</small></div></div></td>
+  <td class="kcol-tag">${kTags(s.u.pid)}</td>
+  <td>${kMini(s)}</td>
+  <td class="kcol-bar">${kBar(s.total)}</td>
+  <td class="ksc">${kF1(s.total)}</td><td>${kGd(s.grade)}</td></tr>`}).join('');
+ const blks=C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)).map(u=>C.S[u.key]).sort((a,b)=>(b.total??-1)-(a.total??-1));
+ const look=['moo','mha'].map(t=>{const ids=new Set(lookSlots(tree(t,kOrg)).map(x=>x.slot.pid).filter(Boolean));const v=trs.filter(s=>ids.has(s.u.pid)).map(s=>s.total).filter(x=>x!=null);return{t,n:ids.size,a:kAvg(v),c:v.length}});
+ return hero+`<section class="kgrid">
+ <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Salespeople</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
+  <div class="ktw"><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th>${KGRP.map(g=>`<i class="kdot" style="--c:${KGC[g]}" title="${esc(g)}"></i>`).join('')}</th><th class="kcol-bar">vs target (line = 100)</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
+  <p class="kfoot">${KGRP.map(g=>`<span><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</span>`).join('')}<span>Tap a row for the full breakdown.</span></p></div>
+ <div class="kside">
+  <div class="kcard"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg achievement</small></div>${KQ.map(q=>{const a=kA(q.k);return`<div class="kkh">${kIco(q.ic)}<div class="g"><b>${esc(q.n)}</b><small>weight ${KR().w[q.k]}</small>${kBar(a==null?null:a*100)}</div><span class="ksc s">${a==null?'—':Math.round(a*100)+'%'}</span></div>`}).join('')}</div>
+  <div class="kcard"><div class="kch"><h3>${kIco('team')} Blocks</h3><small>team score</small></div>${blks.map((s,i)=>`<div class="kbk krow" data-kk="${esc(s.u.key)}" tabindex="0"><span class="krk ${i<3?'m'+(i+1):''}">${i+1}</span>${kPh(s.u.pid)}<div class="g"><b>${esc(s.u.label)} · ${esc(kWho(s.u.pid))}</b>${kBar(s.total)}</div><span class="ksc s">${kF1(s.total)}</span>${kGd(s.grade)}</div>`).join('')}</div>
+  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>salespeople avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}<p class="kfoot">Look members earn a score multiplier: Sales and Co-ordinate ×${KR().mult.sales}, Head ×${KR().mult.head}, GM and Exec Advisor ×${KR().mult.gm}.</p></div>
+ </div></section>`}
+function kTeam(C){
+ const ms=C.L.filter(u=>u.type==='MCS'&&(!kMcs||u.key===kMcs));
+ const oe=C.S.OE;
+ return`<section class="kcard koe krow" data-kk="OE" tabindex="0">${kPh(oe.u.pid,'kph big')}<div class="g"><small>OE · whole function (Blocks 1–6)</small><b>${esc(kWho(oe.u.pid))}</b><span>Team ${kF1(oe.team)} · own area ${kF1(oe.k.core)}</span></div>${kRing(oe.total,76)}${kGd(oe.grade)}</section>`+
+ ms.map(m=>{const s=C.S[m.key];return`<section class="kmcs"><div class="kmh krow" data-kk="${esc(m.key)}" tabindex="0">${kPh(m.pid,'kph big')}<div class="g"><small>${esc(m.key)} · GM</small><b>${esc(kWho(m.pid))}</b><span>Team ${kF1(s.team)} · own area ${kF1(s.k.core)}${s.mult.m>1?' · ×'+s.mult.m.toFixed(2):''}</span></div>${kRing(s.total,70)}${kGd(s.grade)}</div>
+ <div class="kbls">${m.kids.map(b=>{const bs=C.S[b];return`<div class="kcard kbl"><div class="kblh krow" data-kk="${esc(b)}" tabindex="0">${kPh(bs.u.pid)}<div class="g"><b>${esc(b)} · ${esc(kWho(bs.u.pid))}</b><small>Manager · team ${kF1(bs.team)}${bs.mult.m>1?' · ×'+bs.mult.m.toFixed(2):''}</small></div>${kRing(bs.total,52)}</div>
+  ${bs.u.kids.map(k=>{const t=C.S[k];return`<div class="ktr krow" data-kk="${esc(k)}" tabindex="0"><span class="klb">${esc(k.replace('TR ',''))}</span>${kPh(t.u.pid)}<div class="g"><b>${esc(kWho(t.u.pid))}</b>${kBar(t.total)}</div><span class="ksc s">${kF1(t.total)}</span>${kGd(t.grade)}</div>`}).join('')}</div>`}).join('')}</div></section>`}).join('')}
+
+const KF=[
+ ['Stock & sales',[['recv','Received','units'],['sales','Sold','units']]],
+ ['Honda registration',[['hAT','A.T.'],['hFM','FM']]],
+ ['Market registration',[['mAT','A.T.'],['mFM','FM']]],
+ ['Last year · Honda',[['hAT_ly','A.T.'],['hFM_ly','FM']]],
+ ['Last year · Market',[['mAT_ly','A.T.'],['mFM_ly','FM']]],
+ ['Share target % (optional)',[['tMS','Total'],['tAT','A.T.'],['tFM','FM']]],
+ ['Activity',[['net','Shops','in network'],['act','Activities','done']]]
+];
+const kCols=()=>[...KF,['Focus models · sold / registered',KR().models.flatMap(m=>[[`fm.${m.k}.s`,m.n,'sold'],[`fm.${m.k}.r`,m.n,'reg.']])],['Special activities (count)',KR().special.map(s=>[`sp.${s.k}`,s.n])]];
+const kGet=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+function kSet(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){a[ks[i]]=a[ks[i]]||{};a=a[ks[i]]}a[ks.at(-1)]=v}
+function kKey(C){
+ const cols=kCols(),D=KST.data[kPer]?.tr||{};
+ const trs=C.L.filter(u=>u.type==='TR'&&(!kMcs||u.mcs===kMcs));
+ return`<section class="kcard"><div class="kch"><h3>${kIco('key')} Key-in · ${esc(kPerName(kPer))}</h3><div class="kacts"><button class="btn" data-ka="tpl">${kIco('dl','sm')}CSV template</button><button class="btn" data-ka="imp">${kIco('up','sm')}Import CSV</button>${kReal(kPer)&&kCanRules()?'<button class="btn" data-ka="clr">Clear month</button>':''}</div></div>
+ <p class="kfoot">Type monthly figures per territory. Each cell saves by itself for everyone. A CSV with the same columns can be imported (download the template first).</p>
+ <div class="ktw kkey"><table class="ktab kin"><thead><tr><th rowspan="2" class="kst">Territory</th>${cols.map(([g,fs])=>`<th colspan="${fs.length}" class="kgh">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th></tr><tr>${cols.flatMap(([,fs])=>fs.map(f=>`<th class="ksub">${esc(f[1])}${f[2]?`<small>${esc(f[2])}</small>`:''}</th>`)).join('')}</tr></thead>
+ <tbody>${trs.map(u=>{const x=D[u.key]||{};return`<tr><td class="kst"><div class="kwho">${kPh(u.pid)}<div><b>${esc(u.key)}</b><small>${esc(kWho(u.pid))} · ${esc(u.blk)}</small></div></div></td>${cols.flatMap(([,fs])=>fs.map(([p])=>{const v=kGet(x,p);return`<td><input type="number" inputmode="decimal" step="any" min="0" data-kt="${esc(u.key)}" data-kp="${p}" value="${v===undefined||v===null?'':esc(v)}" aria-label="${esc(u.key)} ${p}"></td>`})).join('')}<td class="ksc" data-ks2="${esc(u.key)}">${kReal(kPer)?kF1(C.S[u.key].total):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`}
+function kRules(){
+ const r=KR(),ed=kCanRules(),dis=ed?'':' disabled';const tw=KQ.reduce((s,q)=>s+kNz(r.w[q.k]),0);
+ const num=(path,v,step=1,w)=>`<input type="number" step="${step}" data-kr2="${path}" value="${esc(v)}"${dis}${w?` style="width:${w}px"`:''}>`;
+ return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>View only.</b> Only Mob can change the scoring rules. Everyone sees the same rules.</div></div>`}
+ <section class="kgrid2">
+ <div class="kcard"><div class="kch"><h3>${kIco('rule')} Weights</h3><span class="kwt ${tw===100?'ok':'bad'}">Total ${tw} / 100</span></div>
+  ${KGRP.map(g=>{const qs=KQ.filter(q=>q.grp===g),sw=qs.reduce((s,q)=>s+kNz(r.w[q.k]),0);return`<div class="kwg"><div class="kwgh"><i class="kdot" style="--c:${KGC[g]}"></i><b>${esc(g)}</b><span>${sw}</span></div>${qs.map(q=>`<label class="kwr">${kIco(q.ic)}<span class="g"><b>${esc(q.n)}</b><small>${esc(q.d)}</small></span>${num('w.'+q.k,r.w[q.k],1,72)}</label>`).join('')}</div>`}).join('')}
+  <div class="kwbar">${KGRP.map(g=>{const sw=KQ.filter(q=>q.grp===g).reduce((s,q)=>s+kNz(r.w[q.k]),0);return sw?`<i style="flex:${sw};background:${KGC[g]}" title="${esc(g)} ${sw}">${sw}</i>`:''}).join('')}</div>
+  ${ed?'<button class="btn" data-ka="reset">Reset to the proposal</button>':''}</div>
+ <div class="kcol">
+ <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Targets &amp; criteria</h3></div>
+  <div class="kfl"><label>Sell-out target %${num('t.sellout',r.t.sellout)}</label><label>Registration ÷ sales target %${num('t.regsale',r.t.regsale)}</label><label>Focus model sales mix %${num('t.fmS',r.t.fmS)}</label><label>Focus model registration mix %${num('t.fmR',r.t.fmR)}</label>
+  <label>Activities per shop per month${num('actPerShop',r.actPerShop,.1)}</label><label>Share growth: +1 pt adds %${num('growthPerPt',r.growthPerPt)}</label><label>Achievement cap %${num('cap',r.cap)}</label><label>Manager = team average %${num('mgrTeam',r.mgrTeam)}</label></div>
+  <p class="kfoot">Market share target = last year's share for the same month unless a target is keyed in. Achievement per KPI is capped at ${r.cap}% so one KPI cannot carry the score. Managers score ${r.mgrTeam}% on their team's average and ${100-r.mgrTeam}% on their own area's KPIs.</p></div>
+ <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Focus models</h3><small>pushed by the company</small></div>
+  <div class="kchips">${r.models.map((m,i)=>`<span class="kchip">${esc(m.n)}${ed&&r.models.length>1?`<button data-ka="delm" data-i="${i}" aria-label="Remove ${esc(m.n)}">×</button>`:''}</span>`).join('')}</div>
+  ${ed?`<div class="kadd"><input id="kNewM" placeholder="Add a model, e.g. Click160" maxlength="30"><button class="btn pri" data-ka="addm">Add model</button></div>`:''}</div>
+ <div class="kcard"><div class="kch"><h3>${kIco('star')} Special activities</h3><small>bonus points · cap ${num('bonusCap',r.bonusCap,1,64)}</small></div>
+  <table class="ktab ksp"><thead><tr><th>Activity</th><th>Points each</th><th>Max count</th><th></th></tr></thead><tbody>${r.special.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td>${num(`special.${i}.pts`,s.pts,.5,70)}</td><td>${num(`special.${i}.max`,s.max,1,70)}</td><td>${ed?`<button class="kdel" data-ka="dels" data-i="${i}" aria-label="Remove ${esc(s.n)}">×</button>`:''}</td></tr>`).join('')}</tbody></table>
+  ${ed?`<div class="kadd"><input id="kNewS" placeholder="Add an activity, e.g. Road show" maxlength="40"><button class="btn pri" data-ka="adds">Add activity</button></div>`:''}</div>
+ <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look team multiplier</h3><small>for extra work</small></div>
+  <div class="kfl">${Object.keys(KROLEN).map(k=>`<label>${esc(KROLEN[k])} ×${num('mult.'+k,r.mult[k],.01)}</label>`).join('')}</div>
+  <p class="kfoot">Applies to anyone in Look Moo or Look Mha (${kOrg==='cur'?'Current':'New'} org), salespeople and managers alike. The highest one counts.</p></div>
+ <div class="kcard"><div class="kch"><h3>${kIco('cup')} Grades</h3></div><div class="kfl">${r.grades.slice(0,4).map((g,i)=>`<label>${kGd(g[0])} from${num(`grades.${i}.1`,g[1])}</label>`).join('')}</div></div>
+ </div></section>
+ <section class="kcard kwhy"><div class="kch"><h3>${kIco('board')} Why these weights</h3></div>
+  <div class="kwhyg"><div><b style="color:${KGC.Activity}">Activity 25</b><p>Activities create new buyers and leads. The target grows with the number of shops each person looks after, so a large network carries a larger target.</p></div>
+  <div><b style="color:${KGC.Sales}">Sales 25</b><p>Selling what was received keeps dealer stock healthy (15). Turning sales into registrations proves real end-customers (10).</p></div>
+  <div><b style="color:${KGC['Focus Models']}">Focus models 20</b><p>Scoopy and Lead125 are the models the company is pushing. Both the sales mix and the registration mix count.</p></div>
+  <div><b style="color:${KGC['Market Share']}">Market share 20</b><p>Share of registrations against the market, total 10 and split A.T. 5 / FM 5.</p></div>
+  <div><b style="color:${KGC['Share Growth']}">Share growth 10</b><p>Points gained versus the same month last year. Every +1 pt adds ${r.growthPerPt}% to that KPI.</p></div>
+  <div><b>Bonus &amp; multiplier</b><p>TikTok clips, billboards and campaign passes add up to ${r.bonusCap} points. Look Moo and Look Mha members get ×${r.mult.sales} for the extra team work.</p></div></div>
+  <p class="kfoot">Score = (weighted KPI achievement + bonus points) × Look multiplier. 100 = every KPI exactly on target.</p></section>`}
+
+function kDrawer(key){
+ const C=kCalc0||kCompute(),s=C.S[key];if(!s)return;const isT=s.u.type==='TR';
+ const rows=KQ.map(q=>{const o=s.k.res[q.k];return`<tr><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(q.n)}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':Math.round(o.ach*100)+'%'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr>`}).join('');
+ const formula=isT?`KPI ${kF1(s.k.core)} + bonus ${s.bonus.b.toFixed(1)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`:`${KR().mgrTeam}% team ${kF1(s.team)} + ${100-KR().mgrTeam}% own area ${kF1(s.k.core)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
+ const p=P[s.u.pid];
+ $('#kDw').innerHTML=`<div class="kdwb" role="dialog" aria-modal="true" aria-label="Score breakdown"><button class="kclose" data-ka="close" aria-label="Close">×</button>
+ <div class="kdh">${kPh(s.u.pid,'kph xl')}<div class="g"><small>${esc(s.u.label)}${s.u.blk&&isT?' · '+esc(s.u.blk):''} · ${esc(s.u.mcs||'All')} · ${esc(kPerName(kPer))}${C.demo?' · sample':''}</small><b>${esc(kWho(s.u.pid))}</b><span>${p?esc(p.name)+' · '+esc(p.emp)+(p.phone?' · '+esc(p.phone):''):'Vacant position'}</span><div>${kTags(s.u.pid)}</div></div>${kRing(s.total,96)}${kGd(s.grade)}</div>
+ <div class="kform">${formula}${s.mult.why?`<small>Multiplier from ${esc(s.mult.why)}</small>`:''}</div>
+ <div class="ktw"><table class="ktab kbd"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th>Achieved</th><th>Weight</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
+ ${isT?`<div class="kcard kin2"><div class="kch"><h3>${kIco('star')} Bonus</h3><small>${s.bonus.b.toFixed(1)} pts${s.bonus.raw>s.bonus.b?` (capped from ${s.bonus.raw.toFixed(1)})`:''}</small></div>${s.bonus.items.length?s.bonus.items.map(b=>`<div class="klk"><span class="g">${esc(b.n)} × ${b.c}</span><b>+${b.p.toFixed(1)}</b></div>`).join(''):'<p class="kfoot">No special activities this month.</p>'}</div>`:
+ `<div class="kcard kin2"><div class="kch"><h3>${kIco('team')} Team</h3></div>${s.u.kids.map(k=>{const c=C.S[k];return`<div class="ktr krow" data-kk="${esc(k)}" tabindex="0"><span class="klb">${esc(k.replace('TR ',''))}</span>${kPh(c.u.pid)}<div class="g"><b>${esc(kWho(c.u.pid))}</b>${kBar(c.total)}</div><span class="ksc s">${kF1(c.total)}</span>${kGd(c.grade)}</div>`}).join('')}</div>`}
+ </div>`;
+ $('#kDw').hidden=false;$('#kDw .kclose').focus();
+}
+
+// ---------- CSV ----------
+const kCsvCols=()=>kCols().flatMap(([,fs])=>fs.map(f=>f[0]));
+async function kDL(name,text){const blob=new Blob(['\ufeff'+text],{type:'text/csv'});try{if(DL){await DL.save({filename:name,data:blob});toast('Downloaded '+name);return}}catch(e){if(e?.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function kCsvQ(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function kTpl(){const C=kCalc0||kCompute(),cols=kCsvCols(),D=KST.data[kPer]?.tr||{};const L=[['territory','person',...cols].join(',')];
+ for(const u of C.L.filter(u=>u.type==='TR')){const x=D[u.key]||{};L.push([u.key,kWho(u.pid),...cols.map(c=>kGet(x,c)??'')].map(kCsvQ).join(','))}
+ kDL(`KPI_keyin_${kPer}.csv`,L.join('\n'))}
+function kExport(){const C=kCalc0||kCompute();const L=[['month','level','unit','person','employee_id','blk','mcs',...KQ.map(q=>q.k+'_achv_pct'),'kpi_score','bonus','multiplier','score','grade','data'].join(',')];
+ for(const u of C.L){const s=C.S[u.key],p=P[u.pid];L.push([kPer,u.type,u.key,kWho(u.pid),p?.emp||'',u.blk||'',u.mcs||'',...KQ.map(q=>s.k.res[q.k].ach==null?'':Math.round(s.k.res[q.k].ach*1000)/10),kF1(s.k.core),s.bonus.b,s.mult.m,kF1(s.total),s.grade,C.demo?'sample':'live'].map(kCsvQ).join(','))}
+ kDL(`Sale_Chart_KPI_scores_${kPer}.csv`,L.join('\n'));kLog('exported scores '+kPer)}
+function kParse(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+async function kImport(file){
+ try{const t=(await file.text()).replace(/^\ufeff/,'');const rows=kParse(t).filter(r=>r.some(c=>c.trim()));const h=rows[0].map(s=>s.trim());const ti=h.indexOf('territory');if(ti<0)throw 0;
+  const C=kCalc0||kCompute();const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};let n=0;
+  for(const r of rows.slice(1)){const k=r[ti]?.trim();const u=C.U[k];if(!u||u.type!=='TR')continue;const x=d.tr[k]=d.tr[k]||{};
+   h.forEach((c,i)=>{if(c==='territory'||c==='person'||!c)return;const v=(r[i]??'').trim().replace(/,/g,'');if(v!==''&&!isFinite(+v))return;kSet(x,c,v===''?'':Number(v))});kDirty.add(`d-${kPer}|${k}`);n++}
+  kSave(null);toast(`Imported ${n} territories for ${kPerName(kPer)}`);kLog(`imported CSV ${kPer} (${n} territories)`);kDraw()}
+ catch(e){toast('That CSV could not be read. Use the template columns.')}}
+
+// ---------- events ----------
+$('#kTabs').onclick=e=>{const b=e.target.closest('[data-kv]');if(!b)return;kView=b.dataset.kv;$('#kBody').scrollTop=0;kDraw()};
+$('#kOrgSeg').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;kOrg=b.dataset.o;kDraw()};
+$('#kPer').onchange=e=>{kPer=e.target.value;kDraw()};
+$('#kMcs').onchange=e=>{kMcs=e.target.value;kDraw()};
+$('#kExp').onclick=kExport;
+$('#kRe').onclick=()=>{kLoad(true)};
+$('#kFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)kImport(f)};
+let kRuleT=null;
+$('#kBody').addEventListener('click',e=>{
+ const v=e.target.closest('[data-kv]');if(v){kView=v.dataset.kv;kDraw();return}
+ const r=e.target.closest('[data-kr]');if(r){kRole=r.dataset.kr;kDraw();return}
+ const so=e.target.closest('[data-ks]');if(so){kSort=so.dataset.ks;kDraw();return}
+ const a=e.target.closest('[data-ka]');if(a){const k=a.dataset.ka,R=KR();
+  if(k==='tpl')kTpl();else if(k==='imp')$('#kFile').click();
+  else if(k==='clr')modal('Clear '+kPerName(kPer)+'?','Every keyed-in figure for this month is emptied for everyone.',[{t:'Clear month',k:'pri',f:()=>{const d=KST.data[kPer]?.tr||{};for(const t in d){d[t]={};kDirty.add(`d-${kPer}|${t}`)}kSave(null);kLog('cleared '+kPer);kDraw()}},{t:'Cancel'}]);
+  else if(k==='reset')modal('Reset the scoring rules?','Weights, targets, focus models, special activities, multipliers and grades go back to the proposal.',[{t:'Reset',k:'pri',f:()=>{KST.rules=clone(KDEF);kSave('rules');kLog('rules reset to proposal');kDraw()}},{t:'Cancel'}]);
+  else if(k==='addm'){const n=$('#kNewM').value.trim();if(n){R.models.push({k:'m'+Date.now().toString(36),n});kSave('rules');kLog('focus model added: '+n);kDraw()}}
+  else if(k==='delm'){const m=R.models[+a.dataset.i];R.models.splice(+a.dataset.i,1);kSave('rules');kLog('focus model removed: '+m.n);kDraw()}
+  else if(k==='adds'){const n=$('#kNewS').value.trim();if(n){R.special.push({k:'s'+Date.now().toString(36),n,pts:1,max:5});kSave('rules');kLog('special activity added: '+n);kDraw()}}
+  else if(k==='dels'){const s=R.special[+a.dataset.i];R.special.splice(+a.dataset.i,1);kSave('rules');kLog('special activity removed: '+s.n);kDraw()}
+  return}
+ const row=e.target.closest('[data-kk]');if(row&&!e.target.closest('input,button'))kDrawer(row.dataset.kk);
+});
+$('#kBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-kk]'))kDrawer(e.target.dataset.kk);if(e.key==='Enter'&&e.target.id==='kNewM')$('[data-ka=addm]')?.click();if(e.key==='Enter'&&e.target.id==='kNewS')$('[data-ka=adds]')?.click()});
+$('#kBody').addEventListener('input',e=>{
+ const i=e.target;
+ if(i.dataset.kt){const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};const x=d.tr[i.dataset.kt]=d.tr[i.dataset.kt]||{};kSet(x,i.dataset.kp,i.value===''?'':Number(i.value));kSave(`d-${kPer}|${i.dataset.kt}`);const kn=$('#kBody .knote');if(kn&&kReal(kPer))kn.remove();
+  const C=kCompute();$$('#kBody [data-ks2]').forEach(c=>{c.textContent=kF1(C.S[c.dataset.ks2]?.total)});clearTimeout(kRuleT);kRuleT=setTimeout(()=>kLog(`key-in ${kPer} · ${i.dataset.kt} ${i.dataset.kp}=${i.value}`),2500);return}
+ if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kDraw()},900)}
+});
+$('#kDw').addEventListener('click',e=>{if(e.target.id==='kDw'||e.target.closest('[data-ka=close]')){$('#kDw').hidden=true;return}const row=e.target.closest('[data-kk]');if(row)kDrawer(row.dataset.kk)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#kDw').hidden)$('#kDw').hidden=true});
+
 function draw(){
+ document.body.classList.toggle('kpion',page==='kpi');$('#kDw').hidden=true;if(page==='kpi'){kDraw();return}
  const chg=page==='chg'||page==='adm',ed=mode==='new'&&!chg;
  const cv=$('#canvas');cv.className=(ed?'ed':'')+(filt.length?' has':'')+(mode==='cmp'&&!chg?' cmpv':'');
  $('#modes').style.visibility=chg?'hidden':'visible';
@@ -860,7 +1400,7 @@ function loadH2C(){return H2C||(H2C=new Promise((ok,no)=>{const s=document.creat
 async function shot(pg,m,W,fmt){
  const h2c=await loadH2C();const host=$('#exhost');
  const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
- host.innerHTML=`<div id="exw" style="padding:0;background:#fff;font-family:Inter,sans-serif;color:#111418"><div style="background:#0f1115;color:#fff;padding:26px 44px 22px;border-bottom:5px solid #cc0000;display:flex;justify-content:space-between;align-items:flex-end;gap:30px"><div><div style="font:800 40px/1.05 'AP Honda Loop',Saira,sans-serif">${pg==='chg'?'Changing point · Current → New':PAGES[pg]+' · '+({cur:'Current organization',new:'New organization',cmp:'Compare: Current → New'})[m]}</div><div style="font-size:17px;color:#c9ced6;margin-top:6px">MCS Chart · MC Sales Function · Effective 01 Sep 2026 · Exported ${today}${me.name?' by '+esc(me.name):''}</div></div><div style="display:flex;gap:16px;font-size:15px;color:#c9ced6;flex-wrap:wrap;justify-content:flex-end">${Object.values(RK).map(r=>`<span style="display:inline-flex;gap:6px;align-items:center">${r.svg}${r.t}</span>`).join('')}</div></div><div id="excv" style="position:relative;width:max-content;padding:40px 48px 56px;color:#111418"></div></div>`;
+ host.innerHTML=`<div id="exw" style="padding:0;background:#fff;font-family:Inter,sans-serif;color:#111418"><div style="background:linear-gradient(105deg,#8f0000,#cc0000 46%,#e8101b);color:#fff;padding:26px 44px 22px;border-bottom:6px solid #18191d;display:flex;justify-content:space-between;align-items:flex-end;gap:30px"><div><div style="font:800 40px/1.05 'AP Honda Loop',Saira,sans-serif">${pg==='chg'?'Changing point · Current → New':PAGES[pg]+' · '+({cur:'Current organization',new:'New organization',cmp:'Compare: Current → New'})[m]}</div><div style="font-size:17px;color:#ffdcdc;margin-top:6px">SALE CHART &amp; KPI · Thai Honda MC Sales Function · Effective 01 Sep 2026 · Exported ${today}${me.name?' by '+esc(me.name):''}</div></div><div style="display:flex;gap:16px;font-size:15px;color:#c9ced6;flex-wrap:wrap;justify-content:flex-end">${Object.values(RK).map(r=>`<span style="display:inline-flex;gap:6px;align-items:center;background:#fff;color:#18191d;border-radius:999px;padding:4px 12px 4px 5px">${r.svg}${r.t}</span>`).join('')}</div></div><div id="excv" style="position:relative;width:max-content;padding:40px 48px 56px;color:#111418"></div></div>`;
  const cv=host.querySelector('#excv');
  renderInto(cv,pg,{m,ed:false,exp:true});
  const w=host.querySelector('#exw');w.style.width=Math.max(cv.offsetWidth,1200)+'px';cv.style.margin='0 auto';renderInto(cv,pg,{m,ed:false,exp:true});
@@ -873,7 +1413,7 @@ $('#export').onclick=async()=>{
  try{
   const canvas=await shot(page,mode,2560);
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-  const name=`MCS_Chart_${page==='chg'?'Changing_point':PAGES[page].replace(/\s/g,'_')+'_'+({cur:'Current',new:'New',cmp:'Compare'})[mode]}_2K.png`;
+  const name=`Sale_Chart_KPI_${page==='chg'?'Changing_point':PAGES[page].replace(/\s/g,'_')+'_'+({cur:'Current',new:'New',cmp:'Compare'})[mode]}_2K.png`;
   if(DL){try{await DL.save({filename:name,data:blob});toast('Exported '+canvas.width+' × '+canvas.height+' px')}catch(err){if(err?.code!=='declined')previewImg(blob,name,canvas)}}
   else previewImg(blob,name,canvas);
  }catch(err){toast('Export failed. Check your connection and try again.')}
@@ -914,9 +1454,9 @@ function devInfo(){const ua=navigator.userAgent;const ipad=/iPad/.test(ua)||(nav
  return{device:dev,os,browser:br,screen:`${screen.width}×${screen.height}`,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'',lang:navigator.language||'',devId}}
 async function writeVisit(extra){if(!API||!me.name||visitBusy)return;visitBusy=true;
  try{if(!visit)visit={vid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:me.name,at:Date.now(),edits:0,...devInfo()};
-  visit.ip=await getIP();Object.assign(visit,{lastAt:Date.now(),lastPage:PAGES[page]||'Back office'},extra||{});
+  visit.ip=await getIP();Object.assign(visit,{lastAt:Date.now(),lastPage:page==='kpi'?'KPI':PAGES[page]||'Back office'},extra||{});
   await api('visit',visit)}catch(_){}finally{visitBusy=false}}
-function logAct(msg){if(!API||!me.name||!msg)return;getIP().then(ip=>api('act',{name:me.name,ip,at:Date.now(),page:PAGES[page]||'',mode,msg:String(msg).slice(0,300),devId})).catch(()=>{})}
+function logAct(msg){if(!API||!me.name||!msg)return;getIP().then(ip=>api('act',{name:me.name,ip,at:Date.now(),page:page==='kpi'?'KPI':PAGES[page]||'',mode,msg:String(msg).slice(0,300),devId})).catch(()=>{})}
 function scheduleSnap(){if(!me.name)return;clearTimeout(snapT);snapT=setTimeout(saveSnap,4000)}
 const keyOf=s=>{let h=0;for(const ch of s.toLowerCase())h=(h*31+ch.codePointAt(0))>>>0;return (s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'user')+'-'+h.toString(36)};
 async function saveSnap(){
@@ -963,9 +1503,9 @@ function renderAdm(){
 }
 $('#canvas').addEventListener('click',async e=>{if(page!=='adm')return;const b=e.target.closest('[data-adm]');if(!b)return;const k=b.dataset.adm;
  if(k==='reload'){loadAdm();return}
- if(k==='csva'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Time','Name','Page','Action','IP address','Device ID']].concat((admData.acts||[]).map(a=>[new Date(+a.at).toISOString(),a.name,a.page,a.msg,a.ip,a.devId]));await DL.save({filename:'MCS_Chart_activity_log.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
+ if(k==='csva'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Time','Name','Page','Action','IP address','Device ID']].concat((admData.acts||[]).map(a=>[new Date(+a.at).toISOString(),a.name,a.page,a.msg,a.ip,a.devId]));await DL.save({filename:'Sale_Chart_KPI_activity_log.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  if(k==='csv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Name','IP address','Signed in','Last active','Device','OS','Browser','Screen','Time zone','Device ID','Edits','Last page']].concat(admData.log.map(l=>[l.name,l.ip,new Date(+l.at).toISOString(),l.lastAt?new Date(+l.lastAt).toISOString():'',l.device,l.os,l.browser,l.screen,l.tz,l.devId,l.edits,l.lastPage]));
-  await DL.save({filename:'MCS_Chart_signin_log.csv',data:'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
+  await DL.save({filename:'Sale_Chart_KPI_signin_log.csv',data:'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')});return}
  const s=admData?.snaps?.find(x=>x.key===b.dataset.id);if(!s)return;
  if(k==='view')modal(`${s.name} · ${fmtT(s.at)}`,`<img class="prev" alt="Snapshot" src="${esc(safeImg(s.img))}">`,[{t:'Close',k:'pri'}]);
  if(k==='load')modal('Load this snapshot?',`New on all pages will be replaced with <b>${esc(s.name)}</b>'s version from ${fmtT(s.at)}. You can undo this.`,[{t:'Load into New',k:'pri',f:async()=>{try{const j=await api('snapPlan',{pin:admPin,key:s.key});const pl=typeof j.plan==='string'?JSON.parse(j.plan):j.plan;if(pl&&pl.v===5){snap();plan=pl;if(!plan.jobs)plan.jobs=clone(CUR.jobs);page='sale';mode='new';commit('Snapshot loaded into New')}else toast('This snapshot could not be read')}catch(_){toast('This snapshot could not be read')}}},{t:'Cancel'}]);

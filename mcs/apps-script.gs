@@ -9,6 +9,7 @@ const LOG_H = ['VisitId','Name','IP','DeviceId','Device','OS','Browser','Screen'
 const SNAP_H = ['Key','Name','IP','DeviceId','Device','OS','Browser','At','Page','Summary','ImageFileId','PlanFileId'];
 const PLAN_H = ['SavedAt','By','IP'];
 const ACT_H = ['At','Name','IP','DeviceId','Page','Mode','Action'];
+const KPI_H = ['Key','Value','SavedAt','By'];
 
 function sheet_(name, head) {
   const ss = SpreadsheetApp.getActive();
@@ -46,6 +47,8 @@ function doPost(e) {
       case 'visit': return out_(visit_(b));
       case 'snap': return out_(snap_(b));
       case 'act': sheet_('Activity', ACT_H).appendRow([Number(b.at) || Date.now(), str_(b.name, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.page), str_(b.mode, 10), str_(b.msg, 300)]); return out_({ ok: true });
+      case 'kpiGet': return out_(kpiGet_());
+      case 'kpiSave': return out_(kpiSave_(b));
       case 'savePlan': return out_(savePlan_(b));
       case 'getPlan': return out_(getPlan_());
       case 'admin': if (String(b.pin) !== ADMIN_PIN) return out_({ ok: false, error: 'pin' }); return out_(admin_());
@@ -118,4 +121,22 @@ function snapPlan_(key) {
   const id = sheet_('Snapshots', SNAP_H).getRange(r, 12).getValue();
   try { return { ok: true, plan: DriveApp.getFileById(id).getBlob().getDataAsString() }; }
   catch (e) { return { ok: false, error: 'read' }; }
+}
+
+// ---------- KPI page: rules + key-in figures (one row per key) ----------
+function kpiGet_() {
+  const v = sheet_('KPI', KPI_H).getDataRange().getValues().slice(1);
+  return { ok: true, items: v.filter(r => r[0]).map(r => ({ key: String(r[0]), v: String(r[1]), at: r[2], by: r[3] })) };
+}
+function kpiSave_(b) {
+  const key = str_(b.key, 80);
+  if (!/^(rules|d-\d{4}-\d{2}\|.+)$/.test(key)) return { ok: false, error: 'key' };
+  const val = String(b.v || '');
+  if (val.length > 45000) return { ok: false, error: 'size' };
+  const s = sheet_('KPI', KPI_H);
+  s.getRange('A:B').setNumberFormat('@');
+  const row = [key, val, Date.now(), str_(b.name, 60)];
+  const r = findRow_(s, key);
+  if (r) s.getRange(r, 1, 1, row.length).setValues([row]); else s.appendRow(row);
+  return { ok: true };
 }
