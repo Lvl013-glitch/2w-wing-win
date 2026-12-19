@@ -211,7 +211,7 @@ if CAMP:
         tr = 'TR %g' % r[4]
         o = ct.setdefault(tr, {'dealers': 0, 'pass': 0, 'cond': 0, 'clips': 0, 'clipT': 0, 'act': 0, 'actT': 0,
                                'reg': 0, 'regT': 0, 'sl': 0, 'slT': 0, 'tu': {},
-                               'onp': {'reg': 0, 'sl': 0, 'act': 0, 'clip': 0}})
+                               'onp': {'all': 0, 'reg': 0, 'sl': 0, 'act': 0, 'clip': 0}})
         o['dealers'] += 1
         o['clips'] += n(r[13]); o['act'] += n(r[12]); o['reg'] += n(r[10]); o['sl'] += n(r[11])
         if g:
@@ -222,9 +222,12 @@ if CAMP:
                 u['s'] += n(r[rs]); u['r'] += n(r[rr]); u['sMin'] += n(g[gs]); u['rT'] += n(g[gr])
             # pass = all four main conditions met: registrations, Scoopy+Lead125 registrations, activities, clips
             # each condition on pace: registrations vs 95% of THS to date; the others vs campaign target × time passed
+            ok = 0
             for key, i, pc in (('reg', 10, 1), ('sl', 11, pace), ('act', 12, pace), ('clip', 13, pace)):
                 if n(r[i]) >= n(g[i]) * pc:
-                    o['onp'][key] += 1
+                    o['onp'][key] += 1; ok += 1
+            if ok == 4:
+                o['onp']['all'] += 1
             met = sum(n(r[i]) >= n(g[i]) for i in (10, 11, 12, 13))
             o['cond'] += met
             if met == 4:

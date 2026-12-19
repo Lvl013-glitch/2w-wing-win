@@ -913,11 +913,11 @@ const KQ0=KQ.slice();
 const KGRP=[];
 // extra items (rules.special): campaign pass conditions → group "Dealer Pass"; key-in items (Billboard, own ones) → group "Activity"
 function kSyncQ(sp){KQ.length=0;KQ.push(...KQ0);for(const s of sp||[])KQ.push({k:'b_'+s.k,grp:s.src==='camp'?'Dealer Pass':'Activity',ic:'star',s:s.n,d:s.src==='camp'?'Dealers on pace ÷ all dealers':`Key-in · target ${s.tgt||1} per month`,w:s.w||0,sp:s});KGRP.length=0;KGRP.push(...new Set(KQ.map(q=>q.grp)))}
-kSyncQ([{k:'pReg',n:'Pass · NP vs THS ≥95%',src:'camp',on:'reg',w:1},{k:'pSL',n:'Pass · NP Scoopy + Lead125',src:'camp',on:'sl',w:1},{k:'pAct',n:'Pass · Activities',src:'camp',on:'act',w:.5},{k:'pClip',n:'Pass · TikTok clips',src:'camp',on:'clip',w:.5},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}]);
+kSyncQ([{k:'pAll',n:'Pass all 4 conditions',src:'camp',on:'all',w:1},{k:'pReg',n:'Pass · NP vs THS ≥95%',src:'camp',on:'reg',w:.5},{k:'pSL',n:'Pass · NP Scoopy + Lead125',src:'camp',on:'sl',w:.5},{k:'pAct',n:'Pass · Activities',src:'camp',on:'act',w:.5},{k:'pClip',n:'Pass · TikTok clips',src:'camp',on:'clip',w:.5},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}]);
 const KGC={'DLS vs THS':'#cc0000','NP vs DLS':'#e0631a','Market Share':'#18191d','Share Growth':'#6b7280','Activity':'#e8101b','Focus Model':'#9e0000','Campaign':'#2f6fd6','Dealer Pass':'#b8860b'};
 const KDEF={
  w:Object.fromEntries(KQ.map(q=>[q.k,q.w])),
- ver:7,
+ ver:8,
  t:{sellout:100,regsale:95,gso:100,grs:95,fmS:30,fmR:30},
  groups:[{k:'g1',n:'Scoopy + Lead125',m:['scoopy','lead125']},{k:'g2',n:'PCX160 + ADV160 + CLICK160',m:['pcx160','adv160','click160']},{k:'g3',n:'FORZA350 + ADV350',m:['forza350','adv350']}],
  cap:120,floor:0,actPerShop:1,
@@ -925,7 +925,7 @@ const KDEF={
  gBands:[0,.5,1,2],
  gMx:[[60,75,90,105,120],[65,80,95,110,120],[70,90,100,115,120],[80,95,110,120,120]],
  models:[{k:'scoopy',n:'Scoopy'},{k:'lead125',n:'Lead125'}],
- special:[{k:'pReg',n:'Pass · NP vs THS ≥95%',src:'camp',on:'reg',w:1},{k:'pSL',n:'Pass · NP Scoopy + Lead125',src:'camp',on:'sl',w:1},{k:'pAct',n:'Pass · Activities',src:'camp',on:'act',w:.5},{k:'pClip',n:'Pass · TikTok clips',src:'camp',on:'clip',w:.5},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}],
+ special:[{k:'pAll',n:'Pass all 4 conditions',src:'camp',on:'all',w:1},{k:'pReg',n:'Pass · NP vs THS ≥95%',src:'camp',on:'reg',w:.5},{k:'pSL',n:'Pass · NP Scoopy + Lead125',src:'camp',on:'sl',w:.5},{k:'pAct',n:'Pass · Activities',src:'camp',on:'act',w:.5},{k:'pClip',n:'Pass · TikTok clips',src:'camp',on:'clip',w:.5},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}],
  mult:{moo:{head:1.07,sales:1.06,co:1.06},mha:{head:1.02,sales:1.01,co:1.01}},
  mgrTeam:70,
  grades:[['S',110],['A',100],['B',90],['C',80],['D',0]]
@@ -970,6 +970,7 @@ function kFix(){const r=KST.rules;kSyncQ(r.special);let ch=false;if(!r.mult||typ
   r.special=(r.special||[]).map(s=>({k:s.k,n:s.n,src:s.src||'key',tgt:s.tgt||s.max||1,w:s.k==='campass'?3:s.k==='billboard'?2:1}));delete r.bonusCap;
   if(base.every(k=>kNz(r.w[k])===V4[k]))for(const q of KQ0)r.w[q.k]=q.w;else{const bt=r.special.reduce((a,s)=>a+s.w,0);kSpread(base,100-bt,r.w)}for(const s of r.special)r.w['b_'+s.k]=s.w;ch=true}
  if((r.ver||0)<6){r.ver=6;const i=r.special.findIndex(s=>s.k==='campass');if(i>=0){const W=kNz(r.w.b_campass)||3;delete r.w.b_campass;const ps=clone(KDEF.special).filter(s=>s.src==='camp');ps.forEach(s=>{s.w=Math.round(W*s.w/3*100)/100;r.w['b_'+s.k]=s.w});r.special.splice(i,1,...ps)}ch=true}
+ if((r.ver||0)<8){r.ver=8;if(!r.special.some(s=>s.k==='pAll')){const ps=r.special.filter(s=>s.src==='camp'),W=ps.reduce((a,s)=>a+kNz(r.w['b_'+s.k]),0)||3,D=clone(KDEF.special).filter(s=>s.src==='camp');const i=r.special.findIndex(s=>s.src==='camp');r.special=r.special.filter(s=>s.src!=='camp');r.special.splice(Math.max(0,i),0,...D);for(const s of D){s.w=Math.round(W*s.w/3*100)/100;r.w['b_'+s.k]=s.w}}ch=true}
  kSyncQ(r.special);
  for(const k in KDEF)if(r[k]===undefined)r[k]=clone(KDEF[k]);for(const q of KQ)if(r.w[q.k]===undefined)r.w[q.k]=q.w;for(const k in KDEF.t)if(r.t[k]===undefined)r.t[k]=KDEF.t[k];for(const k in KDEF.mult)if(r.mult[k]===undefined)r.mult[k]=clone(KDEF.mult[k]);return ch}
 kFix();
@@ -1130,7 +1131,7 @@ function kCalc(x,c){
  res.fmS={a:fS,t:tS,ach:ach(fS,tS),f:'%',raw:`${ml}: ${kN(fs)} of ${kN(x.sales)} DLS`};
  res.fmR={a:fR,t:tR,ach:ach(fR,tR),f:'%',raw:`${ml}: ${kN(fr)} of ${kN(x.hT)} NP`};
  for(const q of KQ){if(!q.sp)continue;const s=q.sp;
-  if(s.src==='camp'){const c=cp;if(!c||!c.dealers||!c.onp){res[q.k]={a:null,ach:null,f:'%',raw:'No campaign data'};continue}const v=c.onp[s.on]||0,f=v/c.dealers;res[q.k]={a:f,t:1,ach:Math.max(fl,Math.min(cap,f)),f:'%',raw:`${v} of ${c.dealers} dealers on pace`}}
+  if(s.src==='camp'){const c=cp;if(!c||!c.dealers||!c.onp){res[q.k]={a:null,ach:null,f:'%',raw:'No campaign data'};continue}const v=c.onp[s.on]||0,f=v/c.dealers;res[q.k]={a:f,t:1,ach:Math.max(fl,Math.min(cap,f)),f:'%',raw:`${v} of ${c.dealers} dealers on pace`+(s.on==='all'?` · ${c.pass} passed the full campaign targets`:'')}}
   else{const n=x.sp?.[s.k],tg=kNz(s.tgt||1)*(x.n||1)*(x.nTR||1);res[q.k]=kHas(n)?{a:kNz(n),t:tg,ach:Math.max(fl,Math.min(cap,kNz(n)/tg)),f:'n',raw:`${kN(n)} done / target ${kN(tg)}`}:{a:null,ach:null,f:'n',raw:'Nothing keyed in'}}}
  let wS=0,pts=0;for(const q of KQ){const o=res[q.k];const w=kOn(q)?kNz(r.w[q.k]):0;o.w=w;o.off=!kOn(q);if(o.ach!=null&&w>0){wS+=w;pts+=w*o.ach}}
  for(const q of KQ){const o=res[q.k];o.pts=o.ach!=null&&wS?o.w*o.ach*100/wS:null}
@@ -1315,7 +1316,7 @@ function kRules(){
 // how one KPI is worked out (opens under its row in the breakdown)
 function kExplain(q,o,s){const r=KR(),N=kNAT||{},pc=v=>v==null?'—':Math.round(v*100)+'%',L=[];
  const seg={msT:'T',msA:'AT',msF:'FM',msM:'MC',msP:'PR',gT:'T',gA:'AT',gF:'FM',gM:'MC',gP:'PR'}[q.k];
- const def=q.sp?(q.sp.src==='camp'?({reg:'Dealers whose registrations reach 95% of stock received to date',sl:'Dealers whose Scoopy + Lead125 registrations reach the campaign target × time passed',act:'Dealers whose activities reach the campaign target × time passed',clip:'Dealers whose TikTok clips reach the campaign target × time passed'}[q.sp.on]||'')+' ÷ all dealers in the area (2W Wing Win, Campaign system).':`${q.sp.n}: count keyed in ÷ target (${q.sp.tgt||1} per month per territory).`):{sellout:'Dealer sales (DLS) ÷ stock received from Honda (THS), all models.',regsale:'Honda registrations (NP) ÷ dealer sales (DLS), all models.',act:'Activities done ÷ target. From the Campaign system during 2W Wing Win (target prorated to the snap date); otherwise key-in vs shops × activities per shop × months.',fmS:'Focus models\' share of dealer sales (DLS).',fmR:'Focus models\' share of Honda registrations (NP).',cReg:'2W Wing Win: registrations ÷ 95% of stock received to date (Campaign system).',cSL:'2W Wing Win: Scoopy + Lead125 registrations ÷ campaign target, prorated to the snap date.',cClip:'2W Wing Win: TikTok clips sent ÷ campaign clip target, prorated to the snap date.',tuS:'Top-Up (monthly): dealer sales ÷ minimum sales (110% of the month target).',tuR:'Top-Up (monthly): registrations ÷ 95% of dealer sales.'}[q.k]
+ const def=q.sp?(q.sp.src==='camp'?({all:'Dealers on pace in all 4 conditions (registrations vs 95% of THS, Scoopy + Lead125, activities, TikTok clips)',reg:'Dealers whose registrations reach 95% of stock received to date',sl:'Dealers whose Scoopy + Lead125 registrations reach the campaign target × time passed',act:'Dealers whose activities reach the campaign target × time passed',clip:'Dealers whose TikTok clips reach the campaign target × time passed'}[q.sp.on]||'')+' ÷ all dealers in the area (2W Wing Win, Campaign system).':`${q.sp.n}: count keyed in ÷ target (${q.sp.tgt||1} per month per territory).`):{sellout:'Dealer sales (DLS) ÷ stock received from Honda (THS), all models.',regsale:'Honda registrations (NP) ÷ dealer sales (DLS), all models.',act:'Activities done ÷ target. From the Campaign system during 2W Wing Win (target prorated to the snap date); otherwise key-in vs shops × activities per shop × months.',fmS:'Focus models\' share of dealer sales (DLS).',fmR:'Focus models\' share of Honda registrations (NP).',cReg:'2W Wing Win: registrations ÷ 95% of stock received to date (Campaign system).',cSL:'2W Wing Win: Scoopy + Lead125 registrations ÷ campaign target, prorated to the snap date.',cClip:'2W Wing Win: TikTok clips sent ÷ campaign clip target, prorated to the snap date.',tuS:'Top-Up (monthly): dealer sales ÷ minimum sales (110% of the month target).',tuR:'Top-Up (monthly): registrations ÷ 95% of dealer sales.'}[q.k]
   ||(q.g?`${kGN(q.g)}: `+(q.t==='so'?'dealer sales (DLS) ÷ stock received (THS).':'registrations (NP) ÷ dealer sales (DLS).'):'')
   ||(q.k.startsWith('ms')?'Honda registrations ÷ market registrations in this segment, scored by step against the country.':'Change in share (pt) from the compare period, scored by the growth matrix.');
  L.push(`<p><b>What it measures</b> · ${esc(def)}</p>`);
