@@ -216,6 +216,9 @@ body.ownon .kptabs.oTabs{display:flex}
 
 .kgw{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;text-transform:uppercase;color:var(--mute)}
 .kgw input{font-weight:800!important;border-color:var(--red)!important}
+
+body.knodw .krow{cursor:default}
+body.knodw .krow:hover{background:none}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1148,7 +1151,7 @@ function kDraw(){
  const B=$('#kBody');const st=B.scrollTop;
  B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>Sample figures · ${esc(rgName(kFrom,kTo))}</b> · no Honda Control data or key-in for this period · pick a period with ● or open <button class="klink" data-kv="key">Key-in</button></div></div>`:'')+
   (kView==='board'?kBoard(C,trs):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
- B.scrollTop=st;kStatus();zApply('k');
+ B.scrollTop=st;kStatus();zApply('k');document.body.classList.toggle('knodw',!kCanKey());
 }
 function kBoard(C,trs){
  const vals=trs.map(s=>s.total).filter(v=>v!=null),avg=kAvg(vals);
@@ -1243,6 +1246,7 @@ function kRules(){
 `}
 
 function kDrawer(key){
+ if(!kCanKey())return; // score breakdown: Admin and System owner only
  const C=kCalc0||kCompute(),s=C.S[key];if(!s)return;const isT=s.u.type==='TR';
  const rows=KQ.map(q=>{const o=s.k.res[q.k];return`<tr><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kQN(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':Math.round(o.ach*100)+'%'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr>`}).join('');
  const formula=isT?`KPI ${kF1(s.k.core)} + bonus ${s.bonus.b.toFixed(1)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`:`${KR().mgrTeam}% team ${kF1(s.team)} + ${100-KR().mgrTeam}% own area ${kF1(s.k.core)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
