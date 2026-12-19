@@ -1424,14 +1424,21 @@ $('#rfAll').onclick=()=>{const b=$('#rfAll');b.classList.add('spin');try{session
 // Install button: put the app on the home screen / desktop (GitHub build only, it has the manifest)
 (()=>{const b=document.getElementById('instAll');if(!b||!document.querySelector('link[rel=manifest]'))return;
  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ try{const u=new URL(location.href);if(u.searchParams.has('app')){sessionStorage.setItem('mcsApp','1');u.searchParams.delete('app');history.replaceState(null,'',u.toString())}}catch(_){}
+ const ownApp=()=>standalone()&&sessionStorage.getItem('mcsApp')==='1';
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- let ev=null;const show=v=>{b.hidden=!v||standalone()};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show(true)});
- addEventListener('appinstalled',()=>{ev=null;show(false);try{toast('Installed · open SALE CHART & KPI from your home screen')}catch(_){}});
- if(ios&&!standalone())show(true);
- b.onclick=async()=>{if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);ev=null;if(r&&r.outcome==='accepted')show(false);return}
-  const msg=ios?'On iPhone / iPad: tap the Share button (square with an arrow) in Safari, then "Add to Home Screen", then Add.':'Open this page in Chrome or Edge, then use the menu ⋮ → "Install SALE CHART & KPI" (or "Add to Home screen" on Android).';
-  try{modal('Install SALE CHART & KPI',msg,[{t:'OK',k:'pri'}])}catch(_){alert(msg)}};
+ let ev=null;b.hidden=ownApp();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+ addEventListener('appinstalled',()=>{ev=null;b.hidden=true;try{toast('Installed · open SALE CHART & KPI from your home screen or desktop')}catch(_){}});
+ const say=(t,m,btns)=>{try{modal(t,m,btns||[{t:'OK',k:'pri'}])}catch(_){alert(m)}};
+ b.onclick=async()=>{
+  if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);ev=null;if(r&&r.outcome==='accepted')b.hidden=true;return}
+  const plain=location.origin+location.pathname;
+  if(standalone())return say('Install SALE CHART & KPI','This window belongs to another installed app. Open SALE CHART & KPI in the Chrome browser, then press Install there.',[{t:'Open in Chrome',k:'pri',f:()=>window.open(plain,'_blank')},{t:'Cancel'}]);
+  if(ios)return say('Install SALE CHART & KPI','In Safari: tap Share (square with an arrow) → "Add to Home Screen" → Add.');
+  if(/android/i.test(navigator.userAgent))return say('Install SALE CHART & KPI','In Chrome: tap the menu ⋮ → "Add to Home screen" → Install.');
+  say('Install SALE CHART & KPI','In Chrome: menu ⋮ → "Cast, save and share" → "Install page as app…" (or the install icon at the right end of the address bar). In Edge: menu … → Apps → "Install this site as an app".');
+ };
 })();
 // ================= Tracking page (System owner) =================
 let trkData=null,trkRange='7',trkUser='',trkQ='',trkTab='people';
