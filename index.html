@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
-<head>
+<head><script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;document.querySelectorAll(".inst").forEach(function(b){b.hidden=false})});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -682,7 +682,7 @@ $("#save").onclick = async () => { try { const bl = await boardPng(), a = docume
 $("#copy").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": boardPng() })]); toast("คัดลอกรูปภาพแล้ว"); }
   catch { toast("คัดลอกรูปภาพไม่ได้ ลองบันทึกเป็นไฟล์แทน"); } };
 /* install as an app (Chrome / Edge on computers and Android); iPhone uses Share > Add to Home Screen */
-(() => { let bip = null; const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+(() => { let bip = window.__bip || null; const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const btns = () => document.querySelectorAll(".inst"), show = on => btns().forEach(b => b.hidden = !on);
   const can = () => !!document.querySelector('link[rel="manifest"]') && /^https?:$/.test(location.protocol) && !standalone();
   const help = () => { const ua = navigator.userAgent, app = (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || document.title;
