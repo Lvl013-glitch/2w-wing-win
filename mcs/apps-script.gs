@@ -5,12 +5,12 @@
  * Roles: member (view), admin (edit plan, KPI key-in, scoring rules), owner (everything + back office + users).
  */
 
-const LOG_H = ['VisitId','Name','IP','DeviceId','Device','OS','Browser','Screen','TimeZone','Language','SignedIn','LastActive','Edits','LastPage'];
+const LOG_H = ['VisitId','Name','IP','DeviceId','Device','OS','Browser','Screen','TimeZone','Language','SignedIn','LastActive','Edits','LastPage','Username','Role','ActiveSec'];
 const SNAP_H = ['Key','Name','IP','DeviceId','Device','OS','Browser','At','Page','Summary','ImageFileId','PlanFileId'];
 const PLAN_H = ['SavedAt','By','IP'];
 const ACT_H = ['At','Name','IP','DeviceId','Page','Mode','Action'];
 const KPI_H = ['Key','Value','SavedAt','By'];
-const USERS_H = ['Username','EmpId','Nickname','Name','Role','Salt','PinHash','Active','LastLogin','PinChangedAt'];
+const USERS_H = ['Username','EmpId','Nickname','Name','Role','Salt','PinHash','Active','LastLogin','PinChangedAt','Pin'];
 const SESS_H = ['Token','Username','Created','LastSeen'];
 const SESSION_DAYS = 60;
 
@@ -54,7 +54,7 @@ function doPost(e) {
       case 'whoami': return out_({ ok: true, user: pub_(u) });
       case 'logout': endSession_(b.token); return out_({ ok: true });
       case 'setPin': return out_(setPin_(u, b));
-      case 'visit': return out_(visit_(b));
+      case 'visit': b.user = u.user; b.role = u.role; return out_(visit_(b));
       case 'snap': return out_(snap_(b));
       case 'act': sheet_('Activity', ACT_H).appendRow([Number(b.at) || Date.now(), str_(u.nk, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.page), str_(b.mode, 10), str_(b.msg, 300)]); return out_({ ok: true });
       case 'getPlan': return out_(getPlan_());
@@ -76,7 +76,7 @@ function hash_(salt, pin) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + String(pin), Utilities.Charset.UTF_8)
     .map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('');
 }
-function userRows_() { const s = sheet_('Users', USERS_H); return { s: s, v: s.getDataRange().getValues() }; }
+function userRows_() { const s = sheet_('Users', USERS_H); if (s.getRange(1, 11).getValue() !== 'Pin') s.getRange(1, 1, 1, USERS_H.length).setValues([USERS_H]); return { s: s, v: s.getDataRange().getValues() }; }
 function rowUser_(r, i) { return { row: i + 1, user: String(r[0]), emp: String(r[1]), nk: String(r[2]), name: String(r[3]), role: String(r[4]), salt: String(r[5]), hash: String(r[6]), active: r[7] !== false && String(r[7]).toUpperCase() !== 'FALSE', last: r[8] }; }
 function findUser_(id) {
   id = String(id || '').trim().toLowerCase(); if (!id) return null;
@@ -114,12 +114,12 @@ function setPin_(u, b) {
   if (!/^\d{6}$/.test(n)) return { ok: false, error: 'format' };
   const salt = Utilities.getUuid().slice(0, 12);
   sheet_('Users', USERS_H).getRange(u.row, 6, 1, 2).setValues([[salt, hash_(salt, n)]]);
-  sheet_('Users', USERS_H).getRange(u.row, 10).setValue(Date.now());
+  sheet_('Users', USERS_H).getRange(u.row, 10, 1, 2).setValues([[Date.now(), "'" + n]]);
   return { ok: true };
 }
 function users_() {
   const d = userRows_().v.slice(1);
-  return { ok: true, users: d.filter(r => r[0]).map(r => ({ user: r[0], emp: r[1], nk: r[2], name: r[3], role: r[4], active: r[7] !== false && String(r[7]).toUpperCase() !== 'FALSE', last: r[8], pinAt: r[9] })) };
+  return { ok: true, users: d.filter(r => r[0]).map(r => ({ user: r[0], emp: r[1], nk: r[2], name: r[3], role: r[4], active: r[7] !== false && String(r[7]).toUpperCase() !== 'FALSE', last: r[8], pinAt: r[9], pin: String(r[10] || '') })) };
 }
 function setRole_(me, b) {
   const u = findUser_(b.user); if (!u) return { ok: false, error: 'not-found' };
@@ -132,7 +132,7 @@ function resetPin_(b) {
   const u = findUser_(b.user); if (!u) return { ok: false, error: 'not-found' };
   const pin = newPin_(), salt = Utilities.getUuid().slice(0, 12);
   sheet_('Users', USERS_H).getRange(u.row, 6, 1, 2).setValues([[salt, hash_(salt, pin)]]);
-  sheet_('Users', USERS_H).getRange(u.row, 10).setValue(Date.now());
+  sheet_('Users', USERS_H).getRange(u.row, 10, 1, 2).setValues([[Date.now(), "'" + pin]]);
   const s = sheet_('Sessions', SESS_H), d = s.getDataRange().getValues();
   for (let i = d.length - 1; i >= 1; i--) if (String(d[i][1]) === u.user) s.deleteRow(i + 1);
   return { ok: true, pin: pin, user: u.user };
@@ -141,8 +141,10 @@ function resetPin_(b) {
 function visit_(b) {
   const s = sheet_('Log', LOG_H);
   const row = [str_(b.vid, 40), str_(b.name, 60), str_(b.ip, 60), str_(b.devId, 40), str_(b.device), str_(b.os), str_(b.browser), str_(b.screen), str_(b.tz), str_(b.lang),
-    Number(b.at) || Date.now(), Number(b.lastAt) || Date.now(), Number(b.edits) || 0, str_(b.lastPage)];
+    Number(b.at) || Date.now(), Number(b.lastAt) || Date.now(), Number(b.edits) || 0, str_(b.lastPage), str_(b.user, 60), str_(b.role, 20), Math.max(0, Math.round(Number(b.activeSec) || 0))];
+  if (s.getRange(1, 15).getValue() !== 'Username') s.getRange(1, 1, 1, LOG_H.length).setValues([LOG_H]);
   const r = findRow_(s, row[0]);
+  if (r) { const old = s.getRange(r, 1, 1, 17).getValues()[0]; if (String(old[14]) && String(old[14]) !== row[14]) return { ok: false, error: 'owner' }; row[10] = Number(old[10]) || row[10]; }
   if (r) s.getRange(r, 1, 1, row.length).setValues([row]); else s.appendRow(row);
   return { ok: true };
 }
@@ -181,8 +183,8 @@ function getPlan_() {
 }
 
 function admin_() {
-  const ls = sheet_('Log', LOG_H).getDataRange().getValues().slice(1).slice(-1000);
-  const log = ls.map(r => ({ name: r[1], ip: r[2], devId: r[3], device: r[4], os: r[5], browser: r[6], screen: r[7], tz: r[8], lang: r[9], at: r[10], lastAt: r[11], edits: r[12], lastPage: r[13] }));
+  const ls = sheet_('Log', LOG_H).getDataRange().getValues().slice(1).slice(-3000);
+  const log = ls.map(r => ({ vid: r[0], name: r[1], ip: r[2], devId: r[3], device: r[4], os: r[5], browser: r[6], screen: r[7], tz: r[8], lang: r[9], at: r[10], lastAt: r[11], edits: r[12], lastPage: r[13], user: r[14], role: r[15], activeSec: r[16] }));
   const ss = sheet_('Snapshots', SNAP_H).getDataRange().getValues().slice(1);
   const snaps = ss.map(r => {
     let img = '';
@@ -221,4 +223,4 @@ function kpiSave_(b) {
   return { ok: true };
 }
 
-// seedUsers() and SEED_USERS live only in the private Apps Script copy.
+// seedUsers(), seedPins() and their data live only in the private Apps Script copy.
