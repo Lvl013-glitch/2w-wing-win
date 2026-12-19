@@ -233,6 +233,21 @@ if CAMP:
             if met == 4:
                 o['pass'] += 1
     snap = '%d-%02d-%02d %s:%s' % (int(m[3]) + 1957, int(m[2]), int(m[1]), m[4], m[5]) if m else None
+    # campaign pass per Owner (Owner sheets): all 4 conditions met = passes the campaign
+    ORS = {r[2]: r for r in cw['Result campaign by Owner'].iter_rows(values_only=True) if isinstance(r[2], (int, float)) and r[4] is not None}
+    OTG = {r[2]: r for r in cw['Target campaign by Owner'].iter_rows(values_only=True) if isinstance(r[2], (int, float)) and r[4] is not None}
+    for code, r in ORS.items():
+        g = OTG.get(code)
+        o = ct.setdefault('TR %g' % r[4], {'dealers': 0})
+        o['owners'] = o.get('owners', 0) + 1
+        if not g:
+            continue
+        # results 10–13 · targets 9–12: registrations vs 95% of THS (to date), Scoopy+Lead125, activities, clips (whole campaign → × time passed)
+        conds = [(n(r[10]), n(g[9]), 1), (n(r[11]), n(g[10]), pace), (n(r[12]), n(g[11]), pace), (n(r[13]), n(g[12]), pace)]
+        if all(a >= b * pc for a, b, pc in conds):
+            o['oPass'] = o.get('oPass', 0) + 1
+        if all(a >= b for a, b, _ in conds):
+            o['oPassFull'] = o.get('oPassFull', 0) + 1
     camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
 
 # keep TR 1–28 + 28.x only (BLK 1–6), drop all-zero arrays, round
