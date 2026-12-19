@@ -1064,7 +1064,7 @@ function kCompute(){
  const {U,L}=kUnits(),P1=ymRange(kFrom,kTo),P0=ymRange(kCFrom,kCTo),demo=!kRealRange(P1),S={},X={},CX={};
  for(const u of L.filter(v=>v.type==='TR')){X[u.key]=kX(u.key,P1,demo);CX[u.key]=kX(u.key,P0,demo&&!kRealRange(P0))}
  const leaves=u=>u.type==='TR'?[u.key]:u.kids.flatMap(k=>leaves(U[k]));
- for(const ty of ['TR','BLK','MCS','OE'])for(const u of L.filter(v=>v.type===ty)){
+ for(const ty of ['TR','BLK'])for(const u of L.filter(v=>v.type===ty)){
   const lv=leaves(u),x=ty==='TR'?X[u.key]:kAgg(lv.map(k=>X[k])),cx=ty==='TR'?CX[u.key]:kAgg(lv.map(k=>CX[k]));
   const k=kCalc(x,cx),mu=kMult(u.pid);let base,bonus={b:0,raw:0,items:[]},team=null;
   if(ty==='TR'){bonus=kBonus(x);base=k.core==null?null:k.core+bonus.b}
@@ -1108,7 +1108,7 @@ function kBoard(C,trs){
  const vals=trs.map(s=>s.total).filter(v=>v!=null),avg=kAvg(vals);
  const top=trs.filter(s=>s.total!=null).sort((a,b)=>b.total-a.total);
  const gc={};for(const s of trs)gc[s.grade]=(gc[s.grade]||0)+1;
- const mgr=C.L.filter(u=>(u.type==='BLK'||u.type==='MCS')&&(!kMcs||u.mcs===kMcs)&&(!kBlk||u.key===kBlk)&&(!kQ||[u.key,kWho(u.pid),P[u.pid]?.name].join(' ').toLowerCase().includes(kQ))).map(u=>C.S[u.key]);
+ const mgr=C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)&&(!kBlk||u.key===kBlk)&&(!kQ||[u.key,kWho(u.pid),P[u.pid]?.name].join(' ').toLowerCase().includes(kQ))).map(u=>C.S[u.key]);
  const list=(kRole==='tr'?trs:mgr).slice().sort((a,b)=>kSort==='name'?a.u.label.localeCompare(b.u.label,'en',{numeric:true}):(b.total??-1)-(a.total??-1));
  const kA=k=>kAvg(trs.map(s=>s.k.res[k].ach).filter(v=>v!=null));
  const t1=top[0];
@@ -1138,9 +1138,8 @@ function kBoard(C,trs){
  </div></section>`}
 function kTeam(C){
  const ms=C.L.filter(u=>u.type==='MCS'&&(!kMcs||u.key===kMcs));
- const oe=C.S.OE;
- return`<section class="kcard koe krow" data-kk="OE" tabindex="0">${kPh(oe.u.pid,'kph big')}<div class="g"><small>OE · whole function (Blocks 1–6)</small><b>${esc(kWho(oe.u.pid))}</b><span>Team ${kF1(oe.team)} · own area ${kF1(oe.k.core)}</span></div>${kRing(oe.total,76)}${kGd(oe.grade)}</section>`+
- ms.map(m=>{const s=C.S[m.key];return`<section class="kmcs"><div class="kmh krow" data-kk="${esc(m.key)}" tabindex="0">${kPh(m.pid,'kph big')}<div class="g"><small>${esc(m.key)} · GM</small><b>${esc(kWho(m.pid))}</b><span>Team ${kF1(s.team)} · own area ${kF1(s.k.core)}${s.mult.m>1?' · ×'+s.mult.m.toFixed(2):''}</span></div>${kRing(s.total,70)}${kGd(s.grade)}</div>
+ return`<p class="kfoot" style="margin:0 0 10px">Scores are for managers (BLK) and salespeople (TR) only.</p>`+
+ ms.map(m=>{return`<section class="kmcs"><div class="kmh">${kPh(m.pid,'kph big')}<div class="g"><small>${esc(m.key)} · GM</small><b>${esc(kWho(m.pid))}</b><span>${m.kids.length} blocks</span></div></div>
  <div class="kbls">${m.kids.filter(b=>!kBlk||b===kBlk).map(b=>{const bs=C.S[b];return`<div class="kcard kbl"><div class="kblh krow" data-kk="${esc(b)}" tabindex="0">${kPh(bs.u.pid)}<div class="g"><b>${esc(b)} · ${esc(kWho(bs.u.pid))}</b><small>Manager · team ${kF1(bs.team)}${bs.mult.m>1?' · ×'+bs.mult.m.toFixed(2):''}</small></div>${kRing(bs.total,52)}</div>
   ${bs.u.kids.filter(k=>kVis(C.U[k])).map(k=>{const t=C.S[k];return`<div class="ktr krow" data-kk="${esc(k)}" tabindex="0"><span class="klb">${esc(k.replace('TR ',''))}</span>${kPh(t.u.pid)}<div class="g"><b>${esc(kWho(t.u.pid))}</b>${kBar(t.total)}</div><span class="ksc s">${kF1(t.total)}</span>${kGd(t.grade)}</div>`}).join('')}</div>`}).join('')}</div></section>`}).join('')}
 
@@ -1225,7 +1224,7 @@ function kTpl(){const C=kCalc0||kCompute(),cols=kCsvCols(),D=KST.data[kPer]?.tr|
  for(const u of C.L.filter(u=>u.type==='TR')){const x=D[u.key]||{};L.push([u.key,kWho(u.pid),...cols.map(c=>kGet(x,c)??'')].map(kCsvQ).join(','))}
  kDL(`KPI_keyin_${kPer}.csv`,L.join('\n'))}
 function kExport(){const C=kCalc0||kCompute();const L=[['period','compare','level','unit','person','employee_id','blk','mcs',...KQ.map(q=>q.k+'_achv_pct'),'kpi_score','bonus','multiplier','score','grade','data'].join(',')];
- for(const u of C.L){const s=C.S[u.key],p=P[u.pid];L.push([rgName(kFrom,kTo),rgName(kCFrom,kCTo),u.type,u.key,kWho(u.pid),p?.emp||'',u.blk||'',u.mcs||'',...KQ.map(q=>s.k.res[q.k].ach==null?'':Math.round(s.k.res[q.k].ach*1000)/10),kF1(s.k.core),s.bonus.b,s.mult.m,kF1(s.total),s.grade,C.demo?'sample':'live'].map(kCsvQ).join(','))}
+ for(const u of C.L.filter(v=>v.type==='TR'||v.type==='BLK')){const s=C.S[u.key],p=P[u.pid];L.push([rgName(kFrom,kTo),rgName(kCFrom,kCTo),u.type,u.key,kWho(u.pid),p?.emp||'',u.blk||'',u.mcs||'',...KQ.map(q=>s.k.res[q.k].ach==null?'':Math.round(s.k.res[q.k].ach*1000)/10),kF1(s.k.core),s.bonus.b,s.mult.m,kF1(s.total),s.grade,C.demo?'sample':'live'].map(kCsvQ).join(','))}
  kDL(`Sale_Chart_KPI_scores_${kPer}.csv`,L.join('\n'));kLog('exported scores '+kPer)}
 function kParse(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function kImport(file){
