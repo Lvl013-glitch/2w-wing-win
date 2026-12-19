@@ -295,7 +295,7 @@ h1{font:800 clamp(20px,2.2vw,28px)/1.05 "AP Honda Loop","Saira",sans-serif;margi
    <div class="mark hm"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 9c6-3 16-3 22 0l-3 3c-5-2-11-2-16 0zM6 14c5-2 11-2 16 0l-3 3c-3-1-7-1-10 0zM10 19c3-1 5-1 8 0l-4 4z" fill="#cc0000"/></svg></div>
    <div><div class="kick">THAI HONDA · MC SALES FUNCTION</div><h1>SALE CHART <span class="amp">&amp;</span> KPI</h1><div class="sub"><b>Shape the team. Score the results.</b> <span class="long">Org effective 01 Sep 2026 · KPI for Blocks 1–6</span></div></div>
   </div>
-  <div style="display:flex;gap:10px;align-items:center"><div class="kpis" id="kpis"></div><button id="who" class="who" hidden title="Signed-in name"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span id="whoN"></span></button><button class="fsb" id="fsAll" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <div style="display:flex;gap:10px;align-items:center"><div class="kpis" id="kpis"></div><button id="who" class="who" hidden title="Signed-in name"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span id="whoN"></span></button><button class="fsb" id="rfAll" title="Refresh the system" aria-label="Refresh the system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button class="fsb" id="fsAll" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
  </div>
 </header>
 
@@ -1359,7 +1359,7 @@ $('#kDw').addEventListener('keydown',e=>{const q=e.target.closest('[data-kq]');i
 $('#kDw').addEventListener('click',e=>{if(e.target.id==='kDw'||e.target.closest('[data-ka=close]')){$('#kDw').hidden=true;return}const q=e.target.closest('[data-kq]');if(q){kQT(q.dataset.kq);return}const row=e.target.closest('[data-kk]');if(row)kDrawer(row.dataset.kk)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#kDw').hidden)$('#kDw').hidden=true});
 
-// ================= Tracking page (System owner) =================
+$('#rfAll').onclick=async()=>{const b=$('#rfAll');if(b.classList.contains('spin'))return;b.classList.add('spin');try{const j=[];try{if(typeof loadShared==='function')j.push(loadShared())}catch(_){}try{j.push(kLoad(true))}catch(_){}try{if(typeof isMob==='function'&&isMob()&&typeof loadAdm==='function')j.push(loadAdm())}catch(_){}await Promise.allSettled(j);draw();try{if(page==='own')ownPaint()}catch(_){}toast('Refreshed · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}finally{b.classList.remove('spin')}};// ================= Tracking page (System owner) =================
 let trkData=null,trkRange='7',trkUser='',trkQ='',trkTab='people';
 const tDur=s=>{s=Math.max(0,Math.round(+s||0));if(s<60)return s+' s';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} m`:`${m} min`};
 const tTime=ms=>ms?new Date(+ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
@@ -1965,6 +1965,8 @@ body.full .hd{display:none}
  .fsx{right:10px;bottom:10px}
 }
 @media (max-width:699px) and (orientation:portrait){.dlg .box{max-width:calc(100vw - 20px)}}
+
+#rfAll.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
 </style>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
