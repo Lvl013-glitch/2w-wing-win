@@ -12,14 +12,20 @@ Output per territory ("TR 1" … "TR 28.8") and month, arrays aligned with "mont
   hMC/mMC (MODERN CLASSIC AT), hPR/mPR (PREMIUM AT + HIGH PREMIUM AT),
   fv.<model> / fs.<model> / fr.<model> (received / sold / registered of a model), tiktok, net
 Market data exists per main TR only; TR 28.x get TR 28's market split by their share of DLS sales.
-Usage: python3 sale_kpi_convert.py "Sale Score KPI.xlsx" out.json [first_month YYYY-MM]
+Also: nat = country totals (all TRs, BLK 7–8 included), trm = market per main TR (country min / max share),
+camp = 2W Wing Win campaign per TR from the Campaign system snap file (--camp).
+Usage: python3 sale_kpi_convert.py "Sale Score KPI.xlsx" out.json [first_month YYYY-MM] [--camp "Target and Result_Snap file ….xlsx"]
 """
 import sys, json, re, time, os
 import openpyxl
 
-SRC = sys.argv[1]
-OUT = sys.argv[2]
-FIRST = sys.argv[3] if len(sys.argv) > 3 else '2024-01'
+ARGS = sys.argv[1:]
+CAMP = None
+if '--camp' in ARGS:
+    i = ARGS.index('--camp'); CAMP = ARGS[i + 1]; del ARGS[i:i + 2]
+SRC = ARGS[0]
+OUT = ARGS[1]
+FIRST = ARGS[2] if len(ARGS) > 2 else '2024-01'
 # exact series name (letters+digits, lower case) -> model key; THS/DLS and Market use slightly different names
 ALIAS = {'scoopyi': 'scoopy', 'scoopy': 'scoopy', 'lead125': 'lead125', 'pcx160': 'pcx160', 'pcx': 'pcx160',
          'adv160': 'adv160', 'adv': 'adv160', 'click160': 'click160', 'click125': 'click125', 'adv350': 'adv350',
@@ -166,6 +172,53 @@ if subs and 'TR 28' in T:
 for tr, n in net.items():
     slot(tr)['net'] = n
 
+# country totals and per-main-TR market (before the BLK 1–6 filter)
+MK = ('hT', 'mT', 'hAT', 'mAT', 'hFM', 'mFM', 'hMC', 'mMC', 'hPR', 'mPR')
+nat, trm = {}, {}
+def addarr(o, k, arr):
+    o[k] = [a + b for a, b in zip(o.get(k, [0] * len(arr)), arr)]
+for tr, f in T.items():
+    if not re.fullmatch(r'TR (\d+)(\.\d+)?', tr):
+        continue
+    sub = '.' in tr
+    for k, v in f.items():
+        if not isinstance(v, list):
+            continue
+        is_mkt = k in MK or k.startswith('fr.')
+        if is_mkt and not sub:
+            addarr(nat, k, v)
+        if (k == 'sales' or k.startswith('fs.')) and not (tr == 'TR 28' and subs):
+            addarr(nat, k, v)
+        if k in MK and not sub:
+            trm.setdefault(tr, {})[k] = [round(x, 1) if x % 1 else int(x) for x in v]
+nat = {k: [round(x, 1) if x % 1 else int(x) for x in v] for k, v in nat.items() if any(v)}
+
+# 2W Wing Win campaign (Campaign system snap): per dealer → per TR
+camp = None
+if CAMP:
+    cw = openpyxl.load_workbook(CAMP, read_only=True, data_only=True)
+    def rows(name):
+        return {r[6]: r for r in cw[name].iter_rows(values_only=True) if isinstance(r[6], (int, float)) and r[4] is not None}
+    RS, TG = rows('Result campaign by Code'), rows('Target campaign by Code')
+    n = lambda v: v if isinstance(v, (int, float)) else 0
+    ct = {}
+    for code, r in RS.items():
+        g = TG.get(code)
+        tr = 'TR %g' % r[4]
+        o = ct.setdefault(tr, {'dealers': 0, 'pass': 0, 'cond': 0, 'clips': 0, 'clipT': 0, 'act': 0, 'actT': 0})
+        o['dealers'] += 1
+        o['clips'] += n(r[13]); o['act'] += n(r[12])
+        if g:
+            o['clipT'] += n(g[13]); o['actT'] += n(g[12])
+            # pass = all four main conditions met: registrations, Scoopy+Lead125 registrations, activities, clips
+            met = sum(n(r[i]) >= n(g[i]) for i in (10, 11, 12, 13))
+            o['cond'] += met
+            if met == 4:
+                o['pass'] += 1
+    m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2})_(\d{2})(\d{2})', os.path.basename(CAMP))
+    snap = '%d-%02d-%02d %s:%s' % (int(m[3]) + 1957, int(m[2]), int(m[1]), m[4], m[5]) if m else None
+    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'from': '2026-11', 'to': '2027-03', 'tr': ct}
+
 # keep TR 1–28 + 28.x only (BLK 1–6), drop all-zero arrays, round
 keep = {}
 for tr, f in T.items():
@@ -189,6 +242,10 @@ last = {k: max((months[i] for t in keep.values() for i, x in enumerate(t.get(k, 
         for k in ('sales', 'recv', 'mT', 'tiktok')}
 data = {'v': 1, 'built': int(time.time() * 1000), 'source': os.path.basename(SRC),
         'sourceTime': int(os.path.getmtime(SRC) * 1000), 'months': months, 'last': last,
-        'models': MODELS, 'tr': keep}
+        'models': MODELS, 'tr': keep, 'nat': nat, 'trm': trm}
+if camp:
+    data['camp'] = camp
 json.dump(data, open(OUT, 'w'), separators=(',', ':'))
-print(json.dumps({'months': [months[0], months[-1]], 'territories': len(keep), 'last': last, 'bytes': os.path.getsize(OUT)}))
+print(json.dumps({'months': [months[0], months[-1]], 'territories': len(keep), 'country_trs': len(trm), 'last': last,
+                  'campaign': camp and {'snap': camp['snap'], 'territories': len(camp['tr']), 'dealers': sum(o['dealers'] for o in camp['tr'].values()), 'pass': sum(o['pass'] for o in camp['tr'].values())},
+                  'bytes': os.path.getsize(OUT)}))
