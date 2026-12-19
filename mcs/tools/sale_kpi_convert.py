@@ -201,12 +201,17 @@ if CAMP:
         return {r[6]: r for r in cw[name].iter_rows(values_only=True) if isinstance(r[6], (int, float)) and r[4] is not None}
     RS, TG = rows('Result campaign by Code'), rows('Target campaign by Code')
     n = lambda v: v if isinstance(v, (int, float)) else 0
+    import datetime as dt
+    m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2})_(\d{2})(\d{2})', os.path.basename(CAMP))
+    sd = dt.datetime(int(m[3]) + 1957, int(m[2]), int(m[1]), int(m[4]), int(m[5])) if m else dt.datetime.fromtimestamp(os.path.getmtime(CAMP))
+    pace = max(0, min(1, (sd - dt.datetime(2026, 11, 1)) / (dt.datetime(2027, 4, 1) - dt.datetime(2026, 11, 1))))
     ct = {}
     for code, r in RS.items():
         g = TG.get(code)
         tr = 'TR %g' % r[4]
         o = ct.setdefault(tr, {'dealers': 0, 'pass': 0, 'cond': 0, 'clips': 0, 'clipT': 0, 'act': 0, 'actT': 0,
-                               'reg': 0, 'regT': 0, 'sl': 0, 'slT': 0, 'tu': {}})
+                               'reg': 0, 'regT': 0, 'sl': 0, 'slT': 0, 'tu': {},
+                               'onp': {'reg': 0, 'sl': 0, 'act': 0, 'clip': 0}})
         o['dealers'] += 1
         o['clips'] += n(r[13]); o['act'] += n(r[12]); o['reg'] += n(r[10]); o['sl'] += n(r[11])
         if g:
@@ -216,13 +221,16 @@ if CAMP:
                 u = o['tu'].setdefault(ym, {'s': 0, 'sMin': 0, 'r': 0, 'rT': 0})
                 u['s'] += n(r[rs]); u['r'] += n(r[rr]); u['sMin'] += n(g[gs]); u['rT'] += n(g[gr])
             # pass = all four main conditions met: registrations, Scoopy+Lead125 registrations, activities, clips
+            # each condition on pace: registrations vs 95% of THS to date; the others vs campaign target × time passed
+            for key, i, pc in (('reg', 10, 1), ('sl', 11, pace), ('act', 12, pace), ('clip', 13, pace)):
+                if n(r[i]) >= n(g[i]) * pc:
+                    o['onp'][key] += 1
             met = sum(n(r[i]) >= n(g[i]) for i in (10, 11, 12, 13))
             o['cond'] += met
             if met == 4:
                 o['pass'] += 1
-    m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2})_(\d{2})(\d{2})', os.path.basename(CAMP))
     snap = '%d-%02d-%02d %s:%s' % (int(m[3]) + 1957, int(m[2]), int(m[1]), m[4], m[5]) if m else None
-    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'from': '2026-11', 'to': '2027-03', 'tr': ct}
+    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
 
 # keep TR 1–28 + 28.x only (BLK 1–6), drop all-zero arrays, round
 keep = {}
