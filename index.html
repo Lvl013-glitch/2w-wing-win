@@ -542,7 +542,7 @@ body.fs .fit:not(.m){min-width:0;width:min(100vw,calc(100vh*16/9));width:min(100
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in"><div class="brand"><h1>แคมเปญ 2W Wing Win</h1><small>ผลแคมเปญสำหรับร้านผู้จำหน่าย · ข้อมูล ณ 19 ธ.ค. 2569 เวลา 19:17 น.</small></div><button class="btn inst" type="button" hidden>⤓ ติดตั้งแอป</button></div></div>
+<div class="top"><div class="top-in"><div class="brand"><h1>แคมเปญ 2W Wing Win</h1><small>ผลแคมเปญสำหรับร้านผู้จำหน่าย · ข้อมูล ณ 20 ธ.ค. 2569 เวลา 00:07 น.</small></div><button class="btn inst" type="button" hidden>⤓ ติดตั้งแอป</button><button class="btn" type="button" id="refresh-btn" title="ล้างข้อมูลที่จำไว้ในเครื่อง แล้วโหลดข้อมูลล่าสุด">⟳ รีเฟรช</button></div></div>
 <main>
   <section class="panel login" id="login">
     <div><h2>เข้าดูผลของร้านคุณ</h2><p class="muted small">กรอกรหัสร้านและ PIN ที่ได้รับจากผู้ดูแลแคมเปญ</p></div>
@@ -687,6 +687,7 @@ $("#copy").onclick = async () => { try { await navigator.clipboard.write([new Cl
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); bip = e; if (!standalone()) show(true); });
   addEventListener("appinstalled", () => { bip = null; show(false); });
   document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest(".inst"); if (!b || !bip) return; bip.prompt(); try { await bip.userChoice; } catch {} bip = null; show(false); });
+  document.getElementById("refresh-btn").addEventListener("click", async (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = "⟳ กำลังรีเฟรช…"; try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => {}))); } } catch {} try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith("dl-")).map(k => caches.delete(k))); } } catch {} const u = new URL(location.href); u.searchParams.set("r", Date.now()); location.replace(u.href); });
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   (()=>{const ping=()=>fetch("sw.js?__ping="+Date.now(),{cache:"no-store"}).then(()=>true,()=>false);let bar=null;const chk=async()=>{const ok=await ping();if(!ok&&!bar){bar=document.createElement("div");bar.id="stale";bar.setAttribute("role","alert");bar.style.cssText="position:fixed;left:0;right:0;top:0;z-index:50;background:#b42318;color:#fff;padding:10px 16px;font:600 14px/1.45 var(--body,system-ui);text-align:center";bar.innerHTML='⚠ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · หน้านี้เป็นข้อมูลเก่าที่บันทึกไว้ในเครื่อง อาจไม่ใช่ข้อมูลล่าสุด · ลองใช้เน็ตมือถือหรือฮอตสปอต แล้ว <button type="button" style="font:inherit;color:#b42318;background:#fff;border:0;border-radius:6px;padding:2px 10px;cursor:pointer">โหลดใหม่</button>';bar.querySelector("button").onclick=()=>location.reload();document.body.appendChild(bar)}else if(ok&&bar){bar.style.background="#027a48";bar.firstChild.textContent="✓ เชื่อมต่อได้แล้ว · กดเพื่อโหลดข้อมูลล่าสุด "}};const go=()=>{chk();setInterval(chk,60000)};document.readyState==="complete"?go():addEventListener("load",go)})();
 })();

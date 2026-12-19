@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"19 ธ.ค. 2569 เวลา 19:17 น.","built":"2026-12-19T12:53:47.121Z","name":"2W Wing Win"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"20 ธ.ค. 2569 เวลา 00:07 น.","built":"2026-12-19T17:16:24.605Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -529,6 +529,7 @@ body.locked .top,body.locked main{display:none}
     <a href="#history" data-v="history">ประวัติและเปรียบเทียบ</a>
     <a href="#data" data-v="data">นำเข้า / ส่งออก</a>
   </nav>
+  <button class="btn mini" type="button" data-act="refresh" id="refresh-btn" title="ล้างข้อมูลที่จำไว้ในเครื่อง แล้วโหลดข้อมูลล่าสุดจากเซิร์ฟเวอร์">⟳ รีเฟรชระบบ</button>
   <div class="s-tools" id="s-tools" hidden><button class="btn mini inst" type="button" hidden>⤓ ติดตั้งแอป</button><button class="btn mini" data-act="exp-dir" id="exp-dir" hidden title="ไฟล์ที่ส่งออกทุกไฟล์จะบันทึกลงโฟลเดอร์นี้">📁 Update Campaign</button><button class="btn mini" data-act="fs" id="fs-btn">เต็มจอ</button><button class="btn mini" data-act="s-out">ออกจากระบบ</button></div>
 </div></div>
 <main>
@@ -1916,6 +1917,13 @@ async function pickExpDir() {
     return h;
   } catch { return null; }
 }
+const hardRefresh = async (b) => {
+  if (b) { b.disabled = true; b.textContent = "⟳ กำลังรีเฟรช…"; }
+  let sw = false;
+  try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); sw = rs.length > 0; await Promise.all(rs.map(r => r.update().catch(() => {}))); } } catch {}
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith("org-")).map(k => caches.delete(k))); } } catch {}
+  if (sw) { const u = new URL(location.href); u.searchParams.set("r", Date.now()); location.replace(u.href); } else location.reload();
+};
 const dirLabel = () => { const b = $("#exp-dir"); if (!b) return; b.hidden = !canDir(); b.textContent = "📁 " + (expDir ? expDir.name : "เลือกโฟลเดอร์ Export"); };
 /* ask for the folder / its permission while the click still counts as a user action, before the slow export work starts */
 const EXP_ACTS = new Set(["bulk-img", "export", "export-pending", "h-export", "k-export", "pin-export", "save-img", "sp-export", "sp-img-all", "sp-img-size", "template"]);
@@ -1965,7 +1973,7 @@ async function saveTable(aoa, base, exact) {
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("คัดลอกแล้ว"); } catch { toast("คัดลอกอัตโนมัติไม่ได้ เลือกข้อความแล้วคัดลอกเอง"); } }
 
-const BUNDLE_VER = "2026-12-19-snap-27";
+const BUNDLE_VER = "2026-12-20-snap-28";
 let bundle = null, syncing = false, syncMsg = "", cfgLive = false, dealersLive = false;
 async function getBundle() {
   if (bundle === null) { try { const r = await fetch("targets.json"); bundle = r.ok ? await r.json() : false; } catch { bundle = false; } }
@@ -2033,6 +2041,7 @@ document.addEventListener("click", async ev => {
   else if (act === "sh-next") shopStep(1);
   else if (act === "shop-view") { S.shopView = b.dataset.v; renderShop(); }
   else if (act === "exp-dir") pickExpDir();
+  else if (act === "refresh") hardRefresh(b);
   else if (act === "fs") { const de = document.documentElement;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (de.requestFullscreen) de.requestFullscreen().catch(() => toast("อุปกรณ์นี้เปิดเต็มจอจากปุ่มไม่ได้ ให้ติดตั้งเป็นแอปบนหน้าจอโฮมแทน"));
