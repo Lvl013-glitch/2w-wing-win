@@ -208,6 +208,9 @@ body.ownon .kptabs.oTabs{display:flex}
 .kgrp{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;margin-bottom:6px}
 .kgk{font:800 13px Inter,sans-serif;color:#fff;background:#e0631a;border-radius:8px;text-align:center;padding:6px 0}
 .kgrp input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--bg);font-size:14px;width:100%;text-align:left!important}
+
+.kacc button{min-height:34px;padding:4px 9px;font-size:13px}
+.kpb.kcly.on{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -366,7 +369,7 @@ body.dragging .view{overflow:hidden;touch-action:none}
  <div class="kpbar">
  
   <div class="kpctl">
-   <div class="kper" role="group" aria-label="Period"><span class="kpl">Period</span><select id="kF" aria-label="Period from"></select><span class="kto">to</span><select id="kT" aria-label="Period to"></select><span class="kpl kvs">vs</span><select id="kCF" aria-label="Compare from"></select><span class="kto">to</span><select id="kCT" aria-label="Compare to"></select><button class="btn kpb" id="kLY" title="Compare with the same months last year">Last year</button><button class="btn kpb" id="kPP" title="Compare with the months just before">Previous</button></div>
+   <div class="kper" role="group" aria-label="Period"><span class="kpl">Accum</span><div class="kseg kacc" id="kAcc" role="group" aria-label="Accumulate months"><button data-acc="1">1M</button><button data-acc="3">3M</button><button data-acc="6">6M</button><button data-acc="12">12M</button><button data-acc="ytd">YTD</button></div><span class="kpl">Period</span><select id="kF" aria-label="Period from"></select><span class="kto">to</span><select id="kT" aria-label="Period to"></select><span class="kpl kvs">vs</span><select id="kCF" aria-label="Compare from"></select><span class="kto">to</span><select id="kCT" aria-label="Compare to"></select><button class="btn kpb kcly" id="kLY" title="CLY · compare with the same months last year">CLY</button><button class="btn kpb" id="kPP" title="Compare with the months just before">Prev</button></div>
    <label class="ksel"><span>Section</span><select id="kMcs"></select></label>
    <label class="ksel"><span>Block</span><select id="kBlk"></select></label>
    <input id="kQ" class="tsel kq" placeholder="Find a person" aria-label="Find a person">
@@ -1093,6 +1096,7 @@ function kDraw(){
  $$('#kOrgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===kOrg));
  const ps=new Set(Object.keys(KST.data));(KAUTO?.months||[]).forEach(m=>ps.add(m));for(let i=-35;i<=1;i++){const d=new Date(kD0.getFullYear(),kD0.getMonth()+i,1);ps.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
  const pl=[...ps].sort().reverse();[['#kF',kFrom],['#kT',kTo],['#kCF',kCFrom],['#kCT',kCTo]].forEach(([id,v])=>{$(id).innerHTML=pl.map(p=>`<option value="${p}"${p===v?' selected':''}>${ymName(p)}${kReal(p)?' ●':''}</option>`).join('')});
+ {const n=ymRange(kFrom,kTo).length,ytd=kFrom===kTo.slice(0,4)+'-01'&&n>1;$$('#kAcc [data-acc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc==='ytd'?ytd:(+b.dataset.acc===n&&!(ytd&&![1,3,6,12].includes(n)))));const cly=kCFrom===ymAdd(kFrom,-12)&&kCTo===ymAdd(kTo,-12);$('#kLY').classList.toggle('on',cly)}
  const kst=$('#kSrc');if(kst)kst.innerHTML=KAUTO?`<b>Honda Control</b> · ${new Date(KAUTO.sourceTime||KAUTO.built).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · NP to ${ymName(KAUTO.last?.mT)} · DLS to ${ymName(KAUTO.last?.sales)}`:'<b>Key-in only</b> · no Honda Control file yet';
  const kb=$('#kBlk');if(kBlk&&!C.L.some(u=>u.type==='BLK'&&u.key===kBlk&&(!kMcs||u.mcs===kMcs)))kBlk='';kb.innerHTML='<option value="">All BLK</option>'+C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)).map(u=>`<option${u.key===kBlk?' selected':''}>${esc(u.key)}</option>`).join('');
  const mc=$('#kMcs');mc.innerHTML='<option value="">All MCS</option>'+C.L.filter(u=>u.type==='MCS').map(u=>`<option${u.key===kMcs?' selected':''}>${esc(u.key)}</option>`).join('');
@@ -1113,7 +1117,7 @@ function kBoard(C,trs){
  const kA=k=>kAvg(trs.map(s=>s.k.res[k].ach).filter(v=>v!=null));
  const t1=top[0];
  const hero=`<section class="khero">
-  <div class="kh kh1">${kRing(avg,104)}<div><small>Team average</small><b>${kF1(avg)}</b><span>${vals.length} territories · ${esc(rgName(kFrom,kTo))} vs ${esc(rgName(kCFrom,kCTo))}</span></div></div>
+  <div class="kh kh1">${kRing(avg,104)}<div><small>Team average</small><b>${kF1(avg)}</b><span>${vals.length} territories · ${esc(rgName(kFrom,kTo))}${ymRange(kFrom,kTo).length>1?' ('+ymRange(kFrom,kTo).length+'M accum)':''} vs ${esc(rgName(kCFrom,kCTo))}</span></div></div>
   <div class="kh"><small>On or above target</small><b>${vals.filter(v=>v>=100).length}<i>/${vals.length}</i></b><span>Score 100 = every KPI on target</span></div>
   <div class="kh kh3">${t1?kPh(t1.u.pid,'kph big'):''}<div><small>${kIco('cup','sm')} Top performer</small><b>${t1?esc(kWho(t1.u.pid)):'—'}</b><span>${t1?esc(t1.u.label+' · '+t1.u.blk)+' · '+kF1(t1.total):''}</span></div></div>
   <div class="kh"><small>Grade mix</small><div class="kgm">${['S','A','B','C','D'].map(g=>gc[g]?`<i style="flex:${gc[g]};background:${kGC[g]}" title="${g}: ${gc[g]}">${g} ${gc[g]}</i>`:'').join('')}</div><span>S ≥ ${KR().grades[0][1]} · A ≥ ${KR().grades[1][1]} · B ≥ ${KR().grades[2][1]} · C ≥ ${KR().grades[3][1]}</span></div>
@@ -1242,6 +1246,7 @@ const kPerSet=()=>{kUserPer=true;if(kFrom>kTo)[kFrom,kTo]=[kTo,kFrom];if(kCFrom>
 $('#kF').onchange=e=>{kFrom=e.target.value;kPerSet()};$('#kT').onchange=e=>{kTo=e.target.value;kPerSet()};
 $('#kCF').onchange=e=>{kCFrom=e.target.value;kPerSet()};$('#kCT').onchange=e=>{kCTo=e.target.value;kPerSet()};
 $('#kLY').onclick=()=>{kCFrom=ymAdd(kFrom,-12);kCTo=ymAdd(kTo,-12);kPerSet()};
+$('#kAcc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b)return;const v=b.dataset.acc;const n=v==='ytd'?+kTo.slice(5):+v;kFrom=ymAdd(kTo,-(n-1));kCFrom=ymAdd(kFrom,-12);kCTo=ymAdd(kTo,-12);kPerSet()};
 $('#kPP').onclick=()=>{const n=ymRange(kFrom,kTo).length;kCTo=ymAdd(kFrom,-1);kCFrom=ymAdd(kFrom,-n);kPerSet()};
 $('#kMcs').onchange=e=>{kMcs=e.target.value;kDraw()};
 $('#kBlk').onchange=e=>{kBlk=e.target.value;kDraw()};
@@ -1860,7 +1865,7 @@ body.full .hd{display:none}
  .kptabs{width:100%}.kptabs button{padding:6px 10px;font-size:14px}
  .kpbar{padding:6px 8px}.kpctl{width:100%;display:flex;flex-wrap:wrap;gap:6px}.kpctl .ksel{flex:1 1 28%}.kpctl .ksel select{width:100%;font-size:14px;padding:4px 6px}.ksel span{display:none}
  .kpctl input.kq{flex:1 1 100%;width:auto}
- .kper{flex:1 1 100%}.kper select{flex:1 1 40%;min-width:0}.kper .kto{display:none}.kper .kpl{flex:0 0 100%}.kper .kpb{flex:1}
+ .kper{flex:1 1 100%}.kper select{flex:1 1 40%;min-width:0}.kper .kto{display:none}.kper .kpl{flex:0 0 100%}.kper .kpb{flex:1 1 40%}.kper .kacc{flex:1 1 100%}.kper .kacc button{flex:1}
  .kpctl .kseg{flex:1 1 100%}.kpctl .kseg button{flex:1}
  .kpctl .zm2{flex:1}.kpctl .zm2 button{flex:1}
  .otool .kseg{flex:1 1 100%;overflow-x:auto}.otool .kseg button{flex:1;white-space:nowrap;font-size:13px;padding:6px 8px}.otool input.tsel{flex:1 1 100%}
