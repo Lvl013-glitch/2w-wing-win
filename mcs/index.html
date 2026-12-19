@@ -266,6 +266,12 @@ body.knodw .krow:hover{background:none}
 .kmain .ktab td{vertical-align:middle}
 .kh small{letter-spacing:.06em}
 .kside .kcard{padding-bottom:10px}
+/* narrower side column, wider Ranking */
+.kgrid{grid-template-columns:minmax(0,1fr) 280px}
+.khc .khr{padding:5px 0;gap:8px}.khc .khr b{font-size:12.5px}.khc .khr small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.khc .ksc.s{font-size:14px}.khc .kbar{height:6px}
+.kside .kch h3{font-size:15px}.kside .kch small{font-size:10.5px}
+@media (max-width:1180px){.kgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 /* ===== Tracking ===== */
