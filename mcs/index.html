@@ -890,17 +890,17 @@ const KQ=[
  {k:'g1rs',grp:'NP vs DLS',ic:'reg',d:'',w:3,g:'g1',t:'rs'},
  {k:'g2rs',grp:'NP vs DLS',ic:'reg',d:'',w:3,g:'g2',t:'rs'},
  {k:'g3rs',grp:'NP vs DLS',ic:'reg',d:'',w:2,g:'g3',t:'rs'},
- {k:'msT',grp:'Market Share',ic:'pie',s:'Total',d:'All segments',w:5},
+ {k:'msT',grp:'Market Share',ic:'pie',s:'Total',d:'All segments',w:4},
  {k:'msA',grp:'Market Share',ic:'pie',s:'A.T.',d:'Automatic segment',w:3},
  {k:'msF',grp:'Market Share',ic:'pie',s:'FM',d:'Family segment',w:2},
  {k:'msM',grp:'Market Share',ic:'pie',s:'Modern Classic',d:'Modern Classic AT segment',w:3},
  {k:'msP',grp:'Market Share',ic:'pie',s:'Premium',d:'Premium AT + High Premium AT',w:3},
- {k:'gT',grp:'Share Growth',ic:'grow',s:'Total',d:'',w:3},
+ {k:'gT',grp:'Share Growth',ic:'grow',s:'Total',d:'',w:2},
  {k:'gA',grp:'Share Growth',ic:'grow',s:'A.T.',d:'',w:2},
  {k:'gF',grp:'Share Growth',ic:'grow',s:'FM',d:'',w:1},
  {k:'gM',grp:'Share Growth',ic:'grow',s:'Modern Classic',d:'',w:1},
  {k:'gP',grp:'Share Growth',ic:'grow',s:'Premium',d:'',w:1},
- {k:'act',grp:'Activity',ic:'act',s:'Activities vs Target',d:'Campaign system · else shops × per shop × months',w:20},
+ {k:'act',grp:'Activity',ic:'act',s:'Activities vs Target',d:'Campaign system · else shops × per shop × months',w:17},
  {k:'cReg',grp:'Campaign',ic:'reg',s:'NP vs THS ≥95%',d:'Registrations ÷ 95% of stock received',w:4},
  {k:'cSL',grp:'Campaign',ic:'tgt',s:'NP Scoopy + Lead125',d:'Registrations ÷ target to date',w:3},
  {k:'cClip',grp:'Campaign',ic:'star',s:'TikTok clips',d:'Clips ÷ target to date',w:3},
@@ -909,11 +909,15 @@ const KQ=[
  {k:'fmS',grp:'Focus Model',ic:'tgt',s:'Sales Mix · DLS',d:'Target = country',w:7},
  {k:'fmR',grp:'Focus Model',ic:'tgt',s:'Registration Mix · NP',d:'Target = country',w:6}
 ];
-const KGRP=[...new Set(KQ.map(q=>q.grp))];
-const KGC={'DLS vs THS':'#cc0000','NP vs DLS':'#e0631a','Market Share':'#18191d','Share Growth':'#6b7280','Activity':'#e8101b','Focus Model':'#9e0000','Campaign':'#2f6fd6'};
+const KQ0=KQ.slice();
+const KGRP=[];
+// bonus items (rules.special) are KPIs of the group "Bonus", each with its own weight
+function kSyncQ(sp){KQ.length=0;KQ.push(...KQ0);for(const s of sp||[])KQ.push({k:'b_'+s.k,grp:'Bonus',ic:'star',s:s.n,d:s.src==='camp'?'Campaign system · conditions met ÷ all, to date':`Key-in · target ${s.tgt||1} per month`,w:s.w||0,sp:s});KGRP.length=0;KGRP.push(...new Set(KQ.map(q=>q.grp)))}
+kSyncQ([{k:'campass',n:'Dealer pass campaign',src:'camp',w:3},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}]);
+const KGC={'DLS vs THS':'#cc0000','NP vs DLS':'#e0631a','Market Share':'#18191d','Share Growth':'#6b7280','Activity':'#e8101b','Focus Model':'#9e0000','Campaign':'#2f6fd6','Bonus':'#b8860b'};
 const KDEF={
  w:Object.fromEntries(KQ.map(q=>[q.k,q.w])),
- ver:4,
+ ver:5,
  t:{sellout:100,regsale:95,gso:100,grs:95,fmS:30,fmR:30},
  groups:[{k:'g1',n:'Scoopy + Lead125',m:['scoopy','lead125']},{k:'g2',n:'PCX160 + ADV160 + CLICK160',m:['pcx160','adv160','click160']},{k:'g3',n:'FORZA350 + ADV350',m:['forza350','adv350']}],
  cap:120,floor:0,actPerShop:1,
@@ -921,8 +925,7 @@ const KDEF={
  gBands:[0,.5,1,2],
  gMx:[[60,75,90,105,120],[65,80,95,110,120],[70,90,100,115,120],[80,95,110,120,120]],
  models:[{k:'scoopy',n:'Scoopy'},{k:'lead125',n:'Lead125'}],
- special:[{k:'campass',n:'Dealer pass campaign',src:'camp',pts:4},{k:'billboard',n:'Billboard',src:'key',pts:1,max:2}],
- bonusCap:10,
+ special:[{k:'campass',n:'Dealer pass campaign',src:'camp',w:3},{k:'billboard',n:'Billboard',src:'key',tgt:1,w:2}],
  mult:{moo:{head:1.07,sales:1.06,co:1.06},mha:{head:1.02,sales:1.01,co:1.01}},
  mgrTeam:70,
  grades:[['S',110],['A',100],['B',90],['C',80],['D',0]]
@@ -961,8 +964,12 @@ const KTEAM={moo:'Look Moo',mha:'Look Mha'};
 const KBLK=new Set(['BLK 1','BLK 2','BLK 3','BLK 4','BLK 5','BLK 6']);
 const KLS='mcsKpi.v1';
 let KST=(()=>{try{const o=JSON.parse(localStorage.getItem(KLS));if(o&&o.rules&&o.data)return o}catch(_){}return{rules:clone(KDEF),data:{}}})();
-function kFix(){const r=KST.rules;let ch=false;if(!r.mult||typeof r.mult.sales==='number'||!r.mult.moo)r.mult=clone(KDEF.mult);if((r.ver||0)<2){r.w=clone(KDEF.w);for(const m of r.models||[])m.k=kMK(m.n)||m.k}
+function kFix(){const r=KST.rules;kSyncQ(r.special);let ch=false;if(!r.mult||typeof r.mult.sales==='number'||!r.mult.moo)r.mult=clone(KDEF.mult);if((r.ver||0)<2){r.w=clone(KDEF.w);for(const m of r.models||[])m.k=kMK(m.n)||m.k}
  if((r.ver||0)<3){r.ver=3;r.mult=clone(KDEF.mult);r.special=clone(KDEF.special);for(const k of ['msLadder','gBands','gMx'])r[k]=clone(KDEF[k]);delete r.growthPerPt;ch=true}if((r.ver||0)<4){r.ver=4;const cq=KQ.filter(q=>q.grp==='Campaign'),old=KQ.filter(q=>q.grp!=='Campaign').map(q=>q.k);const ct=cq.reduce((s,q)=>s+q.w,0);const OLD={sellout:8,g1so:4,g2so:3,g3so:2,regsale:6,g1rs:4,g2rs:3,g3rs:2,msT:6,msA:3,msF:3,msM:3,msP:3,gT:3,gA:2,gF:1,gM:2,gP:2,act:25,fmS:8,fmR:7};if(old.every(k=>kNz(r.w[k])===OLD[k]))r.w=clone(KDEF.w);else kSpread(old,100-ct,r.w);for(const q of cq)r.w[q.k]=q.w;r.special=(r.special||[]).filter(s=>s.k!=='tiktok');ch=true}
+ if((r.ver||0)<5){r.ver=5;const V4={sellout:7,g1so:3,g2so:3,g3so:2,regsale:5,g1rs:3,g2rs:3,g3rs:2,msT:5,msA:3,msF:2,msM:3,msP:3,gT:3,gA:2,gF:1,gM:1,gP:1,act:20,fmS:7,fmR:6,cReg:4,cSL:3,cClip:3,tuS:3,tuR:2};const base=KQ0.map(q=>q.k);
+  r.special=(r.special||[]).map(s=>({k:s.k,n:s.n,src:s.src||'key',tgt:s.tgt||s.max||1,w:s.k==='campass'?3:s.k==='billboard'?2:1}));delete r.bonusCap;
+  if(base.every(k=>kNz(r.w[k])===V4[k]))for(const q of KQ0)r.w[q.k]=q.w;else{const bt=r.special.reduce((a,s)=>a+s.w,0);kSpread(base,100-bt,r.w)}for(const s of r.special)r.w['b_'+s.k]=s.w;ch=true}
+ kSyncQ(r.special);
  for(const k in KDEF)if(r[k]===undefined)r[k]=clone(KDEF[k]);for(const q of KQ)if(r.w[q.k]===undefined)r.w[q.k]=q.w;for(const k in KDEF.t)if(r.t[k]===undefined)r.t[k]=KDEF.t[k];for(const k in KDEF.mult)if(r.mult[k]===undefined)r.mult[k]=clone(KDEF.mult[k]);return ch}
 kFix();
 const KR=()=>KST.rules;
@@ -1074,7 +1081,7 @@ function kSumInto(o,x){
  for(const f of ['tMS','tAT','tFM'])if(kHas(x[f]))o[f]=x[f]}
 const kBlank=()=>({recv:'',sales:'',hT:'',mT:'',hAT:'',mAT:'',hFM:'',mFM:'',hMC:'',mMC:'',hPR:'',mPR:'',act:'',net:'',mv:{},ms:{},mr:{},sp:{}});
 function kX(tr,months,demo){const o=kBlank();o.n=months.length;for(const ym of months)kSumInto(o,kMonth(ym,tr,demo));return o}
-function kAgg(xs){const o=kBlank();let net=0;for(const x of xs){const n=x.net;x.net='';kSumInto(o,x);x.net=n;net+=kNz(n)}o.net=net||'';o.n=xs[0]?.n||1;
+function kAgg(xs){const o=kBlank();let net=0;for(const x of xs){const n=x.net;x.net='';kSumInto(o,x);x.net=n;net+=kNz(n)}o.net=net||'';o.n=xs[0]?.n||1;o.nTR=xs.length;
  const cs=xs.map(x=>x.camp).filter(Boolean);if(cs.length){const c={tu:{}};for(const z of cs){for(const [k,v] of Object.entries(z))if(typeof v==='number')c[k]=(c[k]||0)+v;for(const [ym,u] of Object.entries(z.tu||{})){const d=c.tu[ym]=c.tu[ym]||{};for(const [k,v] of Object.entries(u))d[k]=(d[k]||0)+v}}o.camp=c}return o}
 
 // ---------- scoring ----------
@@ -1121,6 +1128,9 @@ function kCalc(x,c){
  const tS=N.fmS??r.t.fmS/100,tR=N.fmR??r.t.fmR/100;
  res.fmS={a:fS,t:tS,ach:ach(fS,tS),f:'%',raw:`${ml}: ${kN(fs)} of ${kN(x.sales)} DLS`};
  res.fmR={a:fR,t:tR,ach:ach(fR,tR),f:'%',raw:`${ml}: ${kN(fr)} of ${kN(x.hT)} NP`};
+ for(const q of KQ){if(q.grp!=='Bonus')continue;const s=q.sp;
+  if(s.src==='camp'){const c=cp;if(!c||!c.dealers){res[q.k]={a:null,ach:null,f:'%',raw:'No campaign data'};continue}const all=c.dealers*4,f=c.cond/all,tg=pace;res[q.k]={a:f,t:tg,ach:tg>0?Math.max(fl,Math.min(cap,f/tg)):null,f:'%',raw:`${c.pass} of ${c.dealers} dealers passed · ${c.cond}/${all} conditions met · target to date ${Math.round(pace*100)}%`}}
+  else{const n=x.sp?.[s.k],tg=kNz(s.tgt||1)*(x.n||1)*(x.nTR||1);res[q.k]=kHas(n)?{a:kNz(n),t:tg,ach:Math.max(fl,Math.min(cap,kNz(n)/tg)),f:'n',raw:`${kN(n)} done / target ${kN(tg)}`}:{a:null,ach:null,f:'n',raw:'Nothing keyed in'}}}
  let wS=0,pts=0;for(const q of KQ){const o=res[q.k];const w=kOn(q)?kNz(r.w[q.k]):0;o.w=w;o.off=!kOn(q);if(o.ach!=null&&w>0){wS+=w;pts+=w*o.ach}}
  for(const q of KQ){const o=res[q.k];o.pts=o.ach!=null&&wS?o.w*o.ach*100/wS:null}
  return{res,core:wS?pts/wS*100:null,cover:wS}}
@@ -1145,6 +1155,9 @@ function kNatStats(P1,X,demo){const o={},seg=['T','AT','FM','MC','PR'];
 // share of the campaign passed by the snap date (targets for the whole campaign → target to date)
 function kCampPace(){const c=KAUTO?.camp;if(!c)return 1;const d0=new Date(c.from+'-01'),e=c.to.split('-'),d1=new Date(+e[0],+e[1],1),sn=c.snap?new Date(c.snap.replace(' ','T')):new Date();return Math.max(0,Math.min(1,(sn-d0)/(d1-d0)))}
 const kCampOn=()=>{const c=KAUTO?.camp;return!!c&&kFrom<=c.to&&kTo>=c.from};
+// keep the total at 100: the weights in `fixed` stay, every other KPI that is on is scaled to fill the rest
+function kRebal(fixed){const r=KR(),on=KQ.filter(kOn).map(q=>q.k),fx=on.filter(k=>fixed.includes(k)),ot=on.filter(k=>!fixed.includes(k));const used=fx.reduce((s,k)=>s+kNz(r.w[k]),0);
+ if(used>100){kSpread(fx,100,r.w);for(const k of ot)r.w[k]=0;return}if(ot.length)kSpread(ot,100-used,r.w);else if(fx.length)kSpread(fx,100,r.w)}
 function kBonus(x,key){let b=0;const items=[],c=kCampOn()?KAUTO.camp.tr?.[key]:null;
  for(const s of KR().special){let p=0,lab='';
   if(s.src==='camp'){if(!c)continue;
@@ -1166,7 +1179,7 @@ function kCompute(){
  for(const ty of ['TR','BLK'])for(const u of L.filter(v=>v.type===ty)){
   const lv=leaves(u),x=ty==='TR'?X[u.key]:kAgg(lv.map(k=>X[k])),cx=ty==='TR'?CX[u.key]:kAgg(lv.map(k=>CX[k]));
   const k=kCalc(x,cx),mu=kMult(u.pid);let base,bonus={b:0,raw:0,items:[]},team=null;
-  if(ty==='TR'){bonus=kBonus(x,u.key);base=k.core==null?null:k.core+bonus.b}
+  if(ty==='TR'){base=k.core}
   else{const ks=u.kids.map(c=>S[c]?.total).filter(v=>v!=null);team=kAvg(ks);const tw=KR().mgrTeam/100;base=team==null?k.core:k.core==null?team:tw*team+(1-tw)*k.core}
   const total=base==null?null:base*mu.m;S[u.key]={u,x,cx,k,bonus,team,mult:mu,base,total,grade:kGrade(total)}}
  return kCalc0={U,L,S,demo,P1,P0,nat:kNAT}}
@@ -1181,7 +1194,7 @@ const kPh=(pid,c='kph')=>pid&&PH[pid]?`<img class="${c}" alt="" src="data:image/
 const kTags=pid=>kLooks(pid).map(l=>`<span class="ktag ${l.team}">${KTEAM[l.team]} · ${KROLEN[l.role]}</span>`).join('');
 function kMini(s){return`<div class="kmini">${KGON().map(g=>{const a=kAvg(KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>s.k.res[q.k].ach).filter(v=>v!=null));return`<i title="${esc(g)} ${a==null?'—':Math.round(a*100)+'%'}" style="--c:${KGC[g]}"><b style="height:${a==null?0:Math.min(100,a/1.2*100)}%"></b><em class="${a==null?'na':''}">${a==null?'–':Math.round(a*100)}</em></i>`}).join('')}</div>`}
 const kFmt=o=>o.a==null?'—':o.f==='%'?kP(o.a):o.f==='pt'?(o.a>=0?'+':'')+o.a.toFixed(1)+' pt':kN(o.a);
-const kFmtT=o=>o.f==='pt'?'Matrix':o.t==null?'—':o.f==='%'?kP(o.t):kN(o.t);
+const kFmtT=o=>o.f==='pt'?'Matrix':o.t!=null&&o.f==='%'&&o.raw&&o.raw.includes('conditions met')?kP(o.t)+' pace':o.t==null?'—':o.f==='%'?kP(o.t):kN(o.t);
 
 // ---------- draw ----------
 function kDraw(){
@@ -1229,7 +1242,7 @@ function kBoard(C,trs){
  const look=['moo','mha'].map(t=>{const ids=new Set(lookSlots(tree(t,kOrg)).map(x=>x.slot.pid).filter(Boolean));const v=trs.filter(s=>ids.has(s.u.pid)).map(s=>s.total).filter(x=>x!=null);return{t,n:ids.size,a:kAvg(v),c:v.length}});
  return hero+`<section class="kgrid">
  <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Salespeople</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
-  <div class="ktw"><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGON().map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM','Campaign':'CP'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs target</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
+  <div class="ktw"><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGON().map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM','Campaign':'CP','Bonus':'BN'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs target</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
   <p class="kfoot">${KGON().map(g=>`<span><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</span>`).join('')}</p></div>
  <div class="kside">
   <div class="kcard"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg achievement</small></div>${KGON().map(g=>`<div class="kgh3"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</div>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const a=kA(q.k);return`<div class="kkh">${kIco(q.ic)}<div class="g"><b>${esc(kSub(q))}</b><small>weight ${KR().w[q.k]}</small>${kBar(a==null?null:a*100)}</div><span class="ksc s">${a==null?'—':Math.round(a*100)+'%'}</span></div>`}).join('')).join('')}</div>
@@ -1248,7 +1261,7 @@ const KF=[
  ['NP · Honda',[['hAT','A.T.'],['hFM','FM']]],
  ['NP · Market',[['mAT','A.T.'],['mFM','FM']]]
 ];
-const kCols=()=>[...KF,['Focus models · sold / registered',KR().models.flatMap(m=>[[`fm.${m.k}.s`,m.n,'sold'],[`fm.${m.k}.r`,m.n,'reg.']])],['Special activities (count)',KR().special.filter(s=>s.src!=='camp').map(s=>[`sp.${s.k}`,s.n])]];
+const kCols=()=>[...KF,['Focus models · sold / registered',KR().models.flatMap(m=>[[`fm.${m.k}.s`,m.n,'sold'],[`fm.${m.k}.r`,m.n,'reg.']])],['Bonus items (count)',KR().special.filter(s=>s.src!=='camp').map(s=>[`sp.${s.k}`,s.n])]];
 const kGet=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 function kAutoVal(tr,ym,p){const A=KAUTO?.tr?.[tr],i=KAUTO?KAUTO.months.indexOf(ym):-1;if(!A||i<0)return'';if(p==='net')return A.net??'';
  const f=p.startsWith('fm.')?(p.endsWith('.s')?'fs.':'fr.')+p.split('.')[1]:p;const a=A[f];return Array.isArray(a)&&a[i]?a[i]:''}
@@ -1271,7 +1284,7 @@ function kRules(){
  <div class="kcard"><div class="kch"><h3>${kIco('rule')} Weights</h3><span class="kwt ${Math.abs(tw-100)<.05?'ok':'bad'}">Total ${Math.round(tw*10)/10} / 100</span>${ed&&Math.abs(tw-100)>=.05?'<button class="btn" data-ka="bal">Balance to 100</button>':''}</div>
   ${KGRP.map(g=>{const qs=KQ.filter(q=>q.grp===g),gon=!(r.offG&&r.offG[g]),sw=sw0(qs);return`<div class="kwg${gon?'':' koff'}"><div class="kwgh">${tg(`data-kong="${esc(g)}"`,gon,'Use '+g)}<i class="kdot" style="--c:${KGC[g]}"></i><b>${esc(g)}</b>${ed?`<label class="kgw">group ${num('g.'+g,sw,.5,72).replace('data-kr2=','data-kgw=')}</label>`:`<span>${sw}</span>`}</div>${qs.map(q=>`<div class="kwr${kOn(q)?'':' koff'}">${tg(`data-kon="${q.k}"`,!(r.off&&r.off[q.k]),'Use '+kQN(q))}${kIco(q.ic)}<span class="g"><b>${esc(kSub(q))}</b><small>${esc(kSubD(q))}</small></span>${num('w.'+q.k,r.w[q.k],.5,72)}</div>`).join('')}</div>`}).join('')}
   <div class="kwbar">${KGRP.map(g=>{const sw=sw0(KQ.filter(q=>q.grp===g));return sw?`<i style="flex:${sw};background:${KGC[g]}" title="${esc(g)} ${sw}">${sw}</i>`:''}).join('')}</div>
-  <p class="kfoot">Score = (KPI + bonus) × Look multiplier · 100 = on target</p>
+  <p class="kfoot">Change one weight and the others that are on adjust to keep 100. Score = KPI × Look multiplier.</p>
   ${ed?'<button class="btn" data-ka="reset">Reset to the proposal</button>':''}</div>
  <div class="kcol">
  <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Targets &amp; criteria</h3></div>
@@ -1288,8 +1301,8 @@ function kRules(){
  <div class="kcard"><div class="kch"><h3>${kIco('tgt')} Focus models</h3><small>target = country mix · DLS ${kP(N.fmS)} · NP ${kP(N.fmR)}</small></div>
   <div class="kchips">${r.models.map((m,i)=>`<span class="kchip">${esc(m.n)}${ed&&r.models.length>1?`<button data-ka="delm" data-i="${i}" aria-label="Remove ${esc(m.n)}">×</button>`:''}</span>`).join('')}</div>
   ${ed?`<div class="kadd"><input id="kNewM" placeholder="Add a model, e.g. Click160" maxlength="30"><button class="btn pri" data-ka="addm">Add model</button></div>`:''}</div>
- <div class="kcard"><div class="kch"><h3>${kIco('star')} Bonus</h3><small>cap ${num('bonusCap',r.bonusCap,1,64)} pts</small></div>
-  <table class="ktab ksp"><thead><tr><th>Item</th><th>Source</th><th>Points</th><th>Max count</th><th></th></tr></thead><tbody>${r.special.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td><small>${s.src==='camp'?(s.k==='tiktok'?'Campaign · clips ÷ clip target':'Campaign · conditions met ÷ all'):'Key-in · per count'}</small></td><td>${num(`special.${i}.pts`,s.pts,.5,64)}</td><td>${s.src==='camp'?'—':num(`special.${i}.max`,s.max,1,64)}</td><td>${ed&&s.src!=='camp'?`<button class="kdel" data-ka="dels" data-i="${i}" aria-label="Remove ${esc(s.n)}">×</button>`:''}</td></tr>`).join('')}</tbody></table>
+ <div class="kcard"><div class="kch"><h3>${kIco('star')} Bonus items</h3><small>weights in the Bonus group</small></div>
+  <table class="ktab ksp"><thead><tr><th>Item</th><th>Source</th><th>Target / month</th><th></th></tr></thead><tbody>${r.special.map((s,i)=>`<tr><td><b>${esc(s.n)}</b></td><td><small>${s.src==='camp'?'Campaign system':'Key-in'}</small></td><td>${s.src==='camp'?'<small>to date</small>':num(`special.${i}.tgt`,s.tgt||1,1,64)}</td><td>${ed&&s.src!=='camp'?`<button class="kdel" data-ka="dels" data-i="${i}" aria-label="Remove ${esc(s.n)}">×</button>`:''}</td></tr>`).join('')}</tbody></table>
   ${ed?`<div class="kadd"><input id="kNewS" placeholder="Add an item, e.g. Road show" maxlength="40"><button class="btn pri" data-ka="adds">Add</button></div>`:''}</div>
  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look team multiplier</h3><small>for extra work</small></div>
   <table class="ktab kmt"><thead><tr><th></th><th>Head (MGR)</th><th>Sales</th><th>Co-ordinate</th></tr></thead><tbody>${['moo','mha'].map(tm=>`<tr><td><span class="ktag ${tm}">${KTEAM[tm]}</span></td>${['head','sales','co'].map(k=>`<td>×${num(`mult.${tm}.${k}`,r.mult[tm]?.[k]??1,.01,76)}</td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -1301,7 +1314,7 @@ function kRules(){
 // how one KPI is worked out (opens under its row in the breakdown)
 function kExplain(q,o,s){const r=KR(),N=kNAT||{},pc=v=>v==null?'—':Math.round(v*100)+'%',L=[];
  const seg={msT:'T',msA:'AT',msF:'FM',msM:'MC',msP:'PR',gT:'T',gA:'AT',gF:'FM',gM:'MC',gP:'PR'}[q.k];
- const def={sellout:'Dealer sales (DLS) ÷ stock received from Honda (THS), all models.',regsale:'Honda registrations (NP) ÷ dealer sales (DLS), all models.',act:'Activities done ÷ target. From the Campaign system during 2W Wing Win (target prorated to the snap date); otherwise key-in vs shops × activities per shop × months.',fmS:'Focus models\' share of dealer sales (DLS).',fmR:'Focus models\' share of Honda registrations (NP).',cReg:'2W Wing Win: registrations ÷ 95% of stock received to date (Campaign system).',cSL:'2W Wing Win: Scoopy + Lead125 registrations ÷ campaign target, prorated to the snap date.',cClip:'2W Wing Win: TikTok clips sent ÷ campaign clip target, prorated to the snap date.',tuS:'Top-Up (monthly): dealer sales ÷ minimum sales (110% of the month target).',tuR:'Top-Up (monthly): registrations ÷ 95% of dealer sales.'}[q.k]
+ const def=q.grp==='Bonus'?(q.sp.src==='camp'?'Dealers passing the 2W Wing Win conditions: conditions met ÷ all conditions (4 per dealer), against the share of the campaign passed so far.':`${q.sp.n}: count keyed in ÷ target (${q.sp.tgt||1} per month per territory).`):{sellout:'Dealer sales (DLS) ÷ stock received from Honda (THS), all models.',regsale:'Honda registrations (NP) ÷ dealer sales (DLS), all models.',act:'Activities done ÷ target. From the Campaign system during 2W Wing Win (target prorated to the snap date); otherwise key-in vs shops × activities per shop × months.',fmS:'Focus models\' share of dealer sales (DLS).',fmR:'Focus models\' share of Honda registrations (NP).',cReg:'2W Wing Win: registrations ÷ 95% of stock received to date (Campaign system).',cSL:'2W Wing Win: Scoopy + Lead125 registrations ÷ campaign target, prorated to the snap date.',cClip:'2W Wing Win: TikTok clips sent ÷ campaign clip target, prorated to the snap date.',tuS:'Top-Up (monthly): dealer sales ÷ minimum sales (110% of the month target).',tuR:'Top-Up (monthly): registrations ÷ 95% of dealer sales.'}[q.k]
   ||(q.g?`${kGN(q.g)}: `+(q.t==='so'?'dealer sales (DLS) ÷ stock received (THS).':'registrations (NP) ÷ dealer sales (DLS).'):'')
   ||(q.k.startsWith('ms')?'Honda registrations ÷ market registrations in this segment, scored by step against the country.':'Change in share (pt) from the compare period, scored by the growth matrix.');
  L.push(`<p><b>What it measures</b> · ${esc(def)}</p>`);
@@ -1317,13 +1330,13 @@ function kDrawer(key){
  if(!kCanKey())return; // score breakdown: Admin and System owner only
  const C=kCalc0||kCompute(),s=C.S[key];if(!s)return;const isT=s.u.type==='TR';
  const rows=KGON().map(g=>`<tr class="kgh2"><td colspan="6"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</td></tr>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const o=s.k.res[q.k];return`<tr class="kqr" data-kq="${q.k}" tabindex="0" title="Tap for how it is worked out"><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kSub(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':Math.round(o.ach*100)+'%'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr><tr class="kexp" data-kqx="${q.k}" hidden><td colspan="6">${kExplain(q,o,s)}</td></tr>`}).join('')).join('');
- const formula=isT?`KPI ${kF1(s.k.core)} + bonus ${s.bonus.b.toFixed(1)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`:`${KR().mgrTeam}% team ${kF1(s.team)} + ${100-KR().mgrTeam}% own area ${kF1(s.k.core)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
+ const formula=isT?`KPI ${kF1(s.k.core)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`:`${KR().mgrTeam}% team ${kF1(s.team)} + ${100-KR().mgrTeam}% own area ${kF1(s.k.core)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
  const p=P[s.u.pid];
  $('#kDw').innerHTML=`<div class="kdwb" role="dialog" aria-modal="true" aria-label="Score breakdown"><button class="kclose" data-ka="close" aria-label="Close">×</button>
  <div class="kdh">${kPh(s.u.pid,'kph xl')}<div class="g"><small>${esc(s.u.label)}${s.u.blk&&isT?' · '+esc(s.u.blk):''} · ${esc(s.u.mcs||'All')} · ${esc(rgName(kFrom,kTo))} vs ${esc(rgName(kCFrom,kCTo))}${C.demo?' · sample':''}</small><b>${esc(kWho(s.u.pid))}</b><span>${p?esc(p.name)+' · '+esc(p.emp)+(p.phone?' · '+esc(p.phone):''):'Vacant position'}</span><div>${kTags(s.u.pid)}</div></div>${kRing(s.total,96)}${kGd(s.grade)}</div>
  <div class="kform">${formula}${s.mult.why?`<small>Multiplier from ${esc(s.mult.why)}</small>`:''}</div>
  <div class="ktw"><table class="ktab kbd"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th>Achieved</th><th>Weight</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
- ${isT?`<div class="kcard kin2"><div class="kch"><h3>${kIco('star')} Bonus</h3><small>${s.bonus.b.toFixed(1)} pts${s.bonus.raw>s.bonus.b?` (capped from ${s.bonus.raw.toFixed(1)})`:''}</small></div>${s.bonus.items.length?s.bonus.items.map(b=>`<div class="klk"><span class="g"><b>${esc(b.n)}</b> · ${esc(b.lab)}</span><b>+${b.p.toFixed(1)}</b></div>`).join(''):'<p class="kfoot">No bonus in this period.</p>'}</div>`:
+ ${isT?'':
  `<div class="kcard kin2"><div class="kch"><h3>${kIco('team')} Team</h3></div>${s.u.kids.map(k=>{const c=C.S[k];return`<div class="ktr krow" data-kk="${esc(k)}" tabindex="0"><span class="klb">${esc(k.replace('TR ',''))}</span>${kPh(c.u.pid)}<div class="g"><b>${esc(kWho(c.u.pid))}</b>${kBar(c.total)}</div><span class="ksc s">${kF1(c.total)}</span>${kGd(c.grade)}</div>`}).join('')}</div>`}
  </div>`;
  $('#kDw').hidden=false;$('#kDw .kclose').focus();
@@ -1373,11 +1386,11 @@ function kOnClick(e){
   if(k==='tpl')kTpl();else if(k==='imp')$('#kFile').click();
   else if(k==='clr')modal('Clear '+kPerName(kPer)+'?','Every keyed-in figure for this month is emptied for everyone.',[{t:'Clear month',k:'pri',f:()=>{const d=KST.data[kPer]?.tr||{};for(const t in d){d[t]={};kDirty.add(`d-${kPer}|${t}`)}kSave(null);kLog('cleared '+kPer);kRefresh()}},{t:'Cancel'}]);
   else if(k==='bal'){const ks=KQ.filter(kOn).map(q=>q.k);kSpread(ks,100);kSave('rules');kLog('weights balanced to 100');kRefresh()}
-  else if(k==='reset')modal('Reset the scoring rules?','Weights, targets, focus models, special activities, multipliers and grades go back to the proposal.',[{t:'Reset',k:'pri',f:()=>{KST.rules=clone(KDEF);kSave('rules');kLog('rules reset to proposal');kRefresh()}},{t:'Cancel'}]);
+  else if(k==='reset')modal('Reset the scoring rules?','Weights, targets, focus models, special activities, multipliers and grades go back to the proposal.',[{t:'Reset',k:'pri',f:()=>{KST.rules=clone(KDEF);kSyncQ(KST.rules.special);kSave('rules');kLog('rules reset to proposal');kRefresh()}},{t:'Cancel'}]);
   else if(k==='addm'){const n=$('#kNewM').value.trim();if(n){R.models.push({k:kMK(n),n});kSave('rules');kLog('focus model added: '+n);kRefresh()}}
   else if(k==='delm'){const m=R.models[+a.dataset.i];R.models.splice(+a.dataset.i,1);kSave('rules');kLog('focus model removed: '+m.n);kRefresh()}
-  else if(k==='adds'){const n=$('#kNewS').value.trim();if(n){R.special.push({k:'s'+Date.now().toString(36),n,src:'key',pts:1,max:5});kSave('rules');kLog('special activity added: '+n);kRefresh()}}
-  else if(k==='dels'){const s=R.special[+a.dataset.i];R.special.splice(+a.dataset.i,1);kSave('rules');kLog('special activity removed: '+s.n);kRefresh()}
+  else if(k==='adds'){const n=$('#kNewS').value.trim();if(n){const nk='s'+Date.now().toString(36);R.special.push({k:nk,n,src:'key',tgt:1});kSyncQ(R.special);R.w['b_'+nk]=2;kRebal(['b_'+nk]);kSave('rules');kLog('special activity added: '+n);kRefresh()}}
+  else if(k==='dels'){const s=R.special[+a.dataset.i];R.special.splice(+a.dataset.i,1);delete R.w['b_'+s.k];kSyncQ(R.special);kRebal([]);kSave('rules');kLog('special activity removed: '+s.n);kRefresh()}
   return}
  const row=e.target.closest('[data-kk]');if(row&&!e.target.closest('input,button'))kDrawer(row.dataset.kk);
 }
@@ -1386,12 +1399,15 @@ function kOnInput(e){
  const i=e.target;
  if(i.dataset.kt&&kCanKey()){const d=KST.data[kPer]=KST.data[kPer]||{tr:{}};const x=d.tr[i.dataset.kt]=d.tr[i.dataset.kt]||{};kSet(x,i.dataset.kp,i.value===''?'':Number(i.value));kSave(`d-${kPer}|${i.dataset.kt}`);const kn=$('#kBody .knote');if(kn&&kReal(kPer))kn.remove();
   const C=kCompute();$$('#kBody [data-ks2]').forEach(c=>{c.textContent=kF1(C.S[c.dataset.ks2]?.total)});clearTimeout(kRuleT);kRuleT=setTimeout(()=>kLog(`key-in ${kPer} · ${i.dataset.kt} ${i.dataset.kp}=${i.value}`),2500);return}
- if((i.dataset.kon||i.dataset.kong)&&kCanRules()){const R2=KR(),f=i.dataset.kon?'off':'offG',k=i.dataset.kon||i.dataset.kong;R2[f]=R2[f]||{};if(i.checked)delete R2[f][k];else R2[f][k]=true;kSave('rules');kLog((i.checked?'turned on ':'turned off ')+k);kRefresh();return}
- if(i.dataset.kgw&&kCanRules()){const g=i.dataset.kgw.slice(2),T=Math.max(0,kNz(i.value));kSpread(KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>q.k),T);kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('group weight '+g+'='+T);kRefresh()},900);return}
+ if((i.dataset.kon||i.dataset.kong)&&kCanRules()){const R2=KR(),f=i.dataset.kon?'off':'offG',k=i.dataset.kon||i.dataset.kong;R2[f]=R2[f]||{};if(i.checked)delete R2[f][k];else R2[f][k]=true;kRebal([]);kSave('rules');kLog((i.checked?'turned on ':'turned off ')+k);kRefresh();return}
+ if(i.dataset.kgw||(i.dataset.kr2||'').startsWith('w.'))return; // weights apply on change
  if(i.dataset.kg&&kCanRules()){const [gi,f]=i.dataset.kg.split('.');const g=KR().groups[+gi];if(g){g[f]=f==='m'?i.value.split(/[,+\s]+/).map(kMK).filter(Boolean):i.value;kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('model group '+g.k+' changed');},900)}return}
- if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kRefresh()},900)}
+ if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));if(i.dataset.kr2.startsWith('special.'))kSyncQ(KR().special);kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kRefresh()},900)}
 }
-function kBind(el){if(!el)return;el.addEventListener('click',kOnClick);el.addEventListener('keydown',kOnKey);el.addEventListener('input',kOnInput)}
+function kOnChange(e){const i=e.target;if(!kCanRules())return;const r=KR();
+ if(i.dataset.kgw){const g=i.dataset.kgw.slice(2),T=Math.min(100,Math.max(0,kNz(i.value))),ks=KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>q.k);kSpread(ks,T,r.w);kRebal(ks);kSave('rules');kLog('group weight '+g+'='+T);kRefresh();return}
+ if((i.dataset.kr2||'').startsWith('w.')){const k=i.dataset.kr2.slice(2);r.w[k]=Math.min(100,Math.max(0,kNz(i.value)));kRebal([k]);const sp=r.special.find(s=>'b_'+s.k===k);if(sp)sp.w=r.w[k];kSave('rules');kLog('weight '+k+'='+r.w[k]);kRefresh()}}
+function kBind(el){if(!el)return;el.addEventListener('click',kOnClick);el.addEventListener('keydown',kOnKey);el.addEventListener('input',kOnInput);el.addEventListener('change',kOnChange)}
 kBind($('#kBody'));
 kTabIcons();
 const kQT=k=>{const x=$(`#kDw [data-kqx="${k}"]`),h=$(`#kDw [data-kq="${k}"]`);if(x){x.hidden=!x.hidden;h.classList.toggle('open',!x.hidden)}};
@@ -1452,7 +1468,7 @@ function ownDraw(){$$('.pages button').forEach(b=>b.setAttribute('aria-selected'
 function ownPaint(){if(page!=='own')return;const B=$('#oBody');if(!B)return;const ae=document.activeElement,fid=ae&&ae.id&&B.contains(ae)?ae.id:'',fpos=fid&&ae.selectionStart!=null?ae.selectionStart:null;
  $$('#oTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ot===ownTab));
  const st=B.scrollTop;let h='';
- if(ownTab==='rules'){h=kRules();$('#kpis').innerHTML=[[KQ.reduce((s,q)=>s+kNz(KR().w[q.k]),0),'Weight total'],[KR().models.length,'Focus models'],[KR().special.length,'Special activities']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}
+ if(ownTab==='rules'){h=kRules();$('#kpis').innerHTML=[[KQ.reduce((s,q)=>s+kNz(KR().w[q.k]),0),'Weight total'],[KR().models.length,'Focus models'],[KR().special.length,'Bonus items']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}
  else if(!admData||admData.loading)h='<p class="kempty">Loading…</p>';
  else if(admData.err)h=`<p class="kempty">${esc(admData.err)}</p>`;
  else if(ownTab==='users'){h=usersSec();const us=admData.users||[];$('#kpis').innerHTML=[[us.length,'Users'],[us.filter(u=>u.role==='owner').length,'Owner'],[us.filter(u=>u.role==='admin').length,'Admin'],[us.filter(u=>u.role==='member').length,'Member']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('')}
