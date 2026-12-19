@@ -255,6 +255,17 @@ body.knodw .krow:hover{background:none}
 .kdt td.kd3{background:#e8f6ee;color:#0f7a3a;font-weight:700}.kdt td.kd2{background:#fff6e0;color:#9a6a00;font-weight:700}.kdt td.kd1{background:#fdeaea;color:#b00;font-weight:700}.kdt td.kd0{color:var(--mute)}
 .kdt .kgsum{background:#f1f2f4;font-weight:800}
 .kstepv td,.kstepv th{text-align:center!important}.kstepv tr.knat td{background:#fff0f0}
+
+/* compact KPI health */
+.khc .khr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.khc .khr:last-child{border-bottom:0}
+.khc .khr .g{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.khc .khr b{font-size:13px}.khc .khr small{font-size:11px;color:var(--mute)}
+.khc .ksc.s{font-size:16px;white-space:nowrap}.khc .ksc small{font-size:11px;color:var(--mute);font-weight:600}
+/* polish */
+.kgm i{min-width:44px;white-space:nowrap;padding:0 4px}
+.kmini em.na{opacity:.6}
+.kmain .ktab td{vertical-align:middle}
+.kh small{letter-spacing:.06em}
+.kside .kcard{padding-bottom:10px}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -411,8 +422,9 @@ body.dragging .view{overflow:hidden;touch-action:none}
 </style>
 <section id="kpiRoot" class="kp" aria-label="KPI">
  <div class="kpbar">
+  <button class="kft" id="kFt" type="button" aria-expanded="false" aria-controls="kCtl"><span id="kFtT">Period &amp; filters</span><b>▾</b></button>
  
-  <div class="kpctl">
+  <div class="kpctl" id="kCtl">
    <div class="kper" role="group" aria-label="Period"><span class="kpl">Accum</span><div class="kseg kacc" id="kAcc" role="group" aria-label="Accumulate months"><button data-acc="1">1M</button><button data-acc="3">3M</button><button data-acc="6">6M</button><button data-acc="12">12M</button><button data-acc="ytd">YTD</button></div><span class="kpl">Period</span><select id="kF" aria-label="Period from"></select><span class="kto">to</span><select id="kT" aria-label="Period to"></select><span class="kpl kvs">vs</span><select id="kCF" aria-label="Compare from"></select><span class="kto">to</span><select id="kCT" aria-label="Compare to"></select><button class="btn kpb kcly" id="kLY" title="CLY · compare with the same months last year">CLY</button><button class="btn kpb" id="kPP" title="Compare with the months just before">Prev</button></div>
    <label class="ksel"><span>Section</span><select id="kMcs"></select></label>
    <label class="ksel"><span>Block</span><select id="kBlk"></select></label>
@@ -1259,12 +1271,13 @@ function kDraw(){
  const ps=new Set(Object.keys(KST.data));(KAUTO?.months||[]).forEach(m=>ps.add(m));for(let i=-35;i<=1;i++){const d=new Date(kD0.getFullYear(),kD0.getMonth()+i,1);ps.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
  const pl=[...ps].sort().reverse();[['#kF',kFrom],['#kT',kTo],['#kCF',kCFrom],['#kCT',kCTo]].forEach(([id,v])=>{$(id).innerHTML=pl.map(p=>`<option value="${p}"${p===v?' selected':''}>${ymName(p)}${kReal(p)?' ●':''}</option>`).join('')});
  {const n=ymRange(kFrom,kTo).length,ytd=kFrom===kTo.slice(0,4)+'-01'&&n>1;$$('#kAcc [data-acc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc==='ytd'?ytd:(+b.dataset.acc===n&&!(ytd&&![1,3,6,12].includes(n)))));const cly=kCFrom===ymAdd(kFrom,-12)&&kCTo===ymAdd(kTo,-12);$('#kLY').classList.toggle('on',cly)}
+ {const ft=$('#kFtT');if(ft)ft.textContent=`${rgName(kFrom,kTo)} vs ${rgName(kCFrom,kCTo)}${kMcs?' · '+kMcs:''}${kBlk?' · '+kBlk:''}${kQ?' · “'+kQ+'”':''}`}
  const kst=$('#kSrc');if(kst)kst.innerHTML=KAUTO?`<b>Honda Control</b> · ${new Date(KAUTO.sourceTime||KAUTO.built).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · NP to ${ymName(KAUTO.last?.mT)} · DLS to ${ymName(KAUTO.last?.sales)}${KAUTO.camp?` · <b>Campaign</b> ${esc(KAUTO.camp.snap||'')}`:''}`:'<b>Key-in only</b> · no Honda Control file yet';
  const kb=$('#kBlk');if(kBlk&&!C.L.some(u=>u.type==='BLK'&&u.key===kBlk&&(!kMcs||u.mcs===kMcs)))kBlk='';kb.innerHTML='<option value="">All BLK</option>'+C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)).map(u=>`<option${u.key===kBlk?' selected':''}>${esc(u.key)}</option>`).join('');
  const mc=$('#kMcs');mc.innerHTML='<option value="">All MCS</option>'+C.L.filter(u=>u.type==='MCS').map(u=>`<option${u.key===kMcs?' selected':''}>${esc(u.key)}</option>`).join('');
  const trs=C.L.filter(u=>u.type==='TR'&&kVis(u)).map(u=>C.S[u.key]);
  const vals=trs.map(s=>s.total).filter(v=>v!=null);
- $('#kpis').innerHTML=[[kF1(kAvg(vals)),'Avg score'],[vals.filter(v=>v>=100).length,'On target'],[trs.length,'Territories'],[C.demo?'Sample':'Live','Data']].map(([n,l],i)=>`<div class="kpi${i===3&&C.demo?' warn':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+ $('#kpis').innerHTML=''; // the hero cards below already show these
  const B=$('#kBody');const st=B.scrollTop;
  B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>Sample figures · ${esc(rgName(kFrom,kTo))}</b> · no Honda Control data or key-in for this period · pick a period with ● or open <button class="klink" data-kv="key">Key-in</button></div></div>`:'')+
   (kView==='board'?kBoard(C,trs):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
@@ -1273,7 +1286,7 @@ function kDraw(){
 // detail board: points per KPI for every person
 function kDetail(list){const G=KGON(),Q=g=>KQ.filter(q=>q.grp===g&&kOn(q));
  const cell=o=>{if(o.pts==null)return'<td class="kd0">—</td>';const a=o.ach,c=a>=1?'kd3':a>=.9?'kd2':'kd1';return`<td class="${c}" title="${Math.round(a*100)}% achieved">${o.pts.toFixed(1)}</td>`};
- return`<div class="ktw kdet"><table class="ktab kdt"><thead><tr><th rowspan="2" class="kst">#</th><th rowspan="2" class="kst2">Person</th>${G.map(g=>`<th colspan="${Q(g).length+1}" class="kgh" style="--c:${KGC[g]}">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th><th rowspan="2">Grade</th></tr>
+ return`<div class="ktw kdet"><table class="ktab kdt"><thead><tr><th rowspan="2" class="kst">#</th><th rowspan="2" class="kst2">Person</th>${G.map(g=>`<th colspan="${Q(g).length+1}" class="kgh" style="--c:${KGC[g]}">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th><th rowspan="2">Group</th></tr>
  <tr>${G.map(g=>Q(g).map(q=>`<th class="ksub">${esc(kSub(q))}<small>w ${Math.round(kNz(KR().w[q.k])*10)/10}</small></th>`).join('')+'<th class="ksub kgsum">Σ</th>').join('')}</tr></thead>
  <tbody>${list.map((s,i)=>`<tr class="krow" data-kk="${esc(s.u.key)}" tabindex="0"><td class="kst">${i+1}</td><td class="kst2"><div class="kwho">${kPh(s.u.pid)}<div><b>${esc(kWho(s.u.pid))}</b><small>${esc(s.u.label)}</small></div></div></td>${G.map(g=>Q(g).map(q=>cell(s.k.res[q.k])).join('')+`<td class="kgsum"><b>${(Q(g).reduce((a,q)=>a+(s.k.res[q.k].pts||0),0)).toFixed(1)}</b></td>`).join('')}<td class="ksc">${kF1(s.total)}</td><td>${kGd(s.grade)}</td></tr>`).join('')}</tbody></table></div>
  <p class="kfoot">Points per KPI (weight × achievement) · green = on target · amber = 90–99% · red = below 90% · Σ = group total · Score includes the Look multiplier.</p>`}
@@ -1301,13 +1314,14 @@ function kBoard(C,trs){
  const blks=C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)&&(!kBlk||u.key===kBlk)).map(u=>C.S[u.key]).sort((a,b)=>(b.total??-1)-(a.total??-1));
  const look=['moo','mha'].map(t=>{const ids=new Set(lookSlots(tree(t,kOrg)).map(x=>x.slot.pid).filter(Boolean));const v=trs.filter(s=>ids.has(s.u.pid)).map(s=>s.total).filter(x=>x!=null);return{t,n:ids.size,a:kAvg(v),c:v.length}});
  return hero+`<section class="kgrid">
- <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="View"><button data-kbv="sum" aria-pressed="${kBoardV==='sum'}">Summary</button><button data-kbv="det" aria-pressed="${kBoardV==='det'}">Detail</button></div><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Salespeople</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
-  ${kBoardV==='det'?kDetail(list):''}<div class="ktw"${kBoardV==='det'?' hidden':''}><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGON().map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM','Campaign':'CP','Dealer Pass':'DP'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs target</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
+ <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="View"><button data-kbv="sum" aria-pressed="${kBoardV==='sum'}">Summary</button><button data-kbv="det" aria-pressed="${kBoardV==='det'}">Detail</button></div><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Sale</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
+  ${kBoardV==='det'?kDetail(list):''}<div class="ktw"${kBoardV==='det'?' hidden':''}><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGON().map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM','Campaign':'CP','Dealer Pass':'DP'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs target</th><th>Score</th><th>Group</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
   <p class="kfoot">${KGON().map(g=>`<span><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</span>`).join('')}</p></div>
  <div class="kside">
-  <div class="kcard"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg points / weight</small></div>${KGON().map(g=>`<div class="kgh3"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</div>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const a=kA(q.k),pa=kAvg(trs.map(s=>s.k.res[q.k].pts).filter(v=>v!=null));return`<div class="kkh">${kIco(q.ic)}<div class="g"><b>${esc(kSub(q))}</b><small>weight ${KR().w[q.k]}</small>${kBar(a==null?null:a*100)}</div><span class="ksc s">${pa==null?'—':pa.toFixed(1)}<small>/${KR().w[q.k]}</small></span></div>`}).join('')).join('')}</div>
+  <div class="kcard khc"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg points / weight</small></div>${KGON().map(g=>{const qs=KQ.filter(q=>q.grp===g&&kOn(q)),pa=q=>kAvg(trs.map(s=>s.k.res[q.k].pts).filter(v=>v!=null)),ws=qs.reduce((x,q)=>x+kNz(KR().w[q.k]),0),ps=qs.map(q=>({q,p:pa(q),w:kNz(KR().w[q.k])})).filter(z=>z.p!=null),gp=ps.reduce((x,z)=>x+z.p,0),r=ps.length&&ws?gp/ws:null,lo=ps.filter(z=>z.w>0).sort((a,b)=>a.p/a.w-b.p/b.w)[0];
+   return`<div class="khr" title="${esc(qs.map(q=>{const p=pa(q);return kSub(q)+': '+(p==null?'—':p.toFixed(1))+'/'+KR().w[q.k]}).join(' · '))}"><i class="kdot" style="--c:${KGC[g]}"></i><div class="g"><b>${esc(g)}</b>${lo&&qs.length>1&&lo.p/lo.w<.95?`<small>lowest · ${esc(kSub(lo.q))} ${lo.p.toFixed(1)}/${lo.w}</small>`:''}${kBar(r==null?null:r*100)}</div><span class="ksc s">${r==null?'—':gp.toFixed(1)}<small>/${Math.round(ws*10)/10}</small></span></div>`}).join('')}</div>
   <div class="kcard"><div class="kch"><h3>${kIco('team')} Blocks</h3><small>team score</small></div>${blks.map((s,i)=>`<div class="kbk krow" data-kk="${esc(s.u.key)}" tabindex="0"><span class="krk ${i<3?'m'+(i+1):''}">${i+1}</span>${kPh(s.u.pid)}<div class="g"><b>${esc(s.u.label)} · ${esc(kWho(s.u.pid))}</b>${kBar(s.total)}</div><span class="ksc s">${kF1(s.total)}</span>${kGd(s.grade)}</div>`).join('')}</div>
-  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>salespeople avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}</div>
+  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>Sale avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}</div>
  </div></section>`}
 function kTeam(C){
  const ms=C.L.filter(u=>u.type==='MCS'&&(!kMcs||u.key===kMcs));
@@ -1376,7 +1390,7 @@ function kRules(){
  <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look team multiplier</h3><small>for extra work</small></div>
   <table class="ktab kmt"><thead><tr><th></th><th>Head (MGR)</th><th>Sales</th><th>Co-ordinate</th></tr></thead><tbody>${['moo','mha'].map(tm=>`<tr><td><span class="ktag ${tm}">${KTEAM[tm]}</span></td>${['head','sales','co'].map(k=>`<td>×${num(`mult.${tm}.${k}`,r.mult[tm]?.[k]??1,.01,76)}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p class="kfoot">In more than one role or team: the highest counts.</p></div>
- <div class="kcard"><div class="kch"><h3>${kIco('cup')} Group ranking</h3><small>by position in the ranking · salespeople and managers separately</small></div>
+ <div class="kcard"><div class="kch"><h3>${kIco('cup')} Group ranking</h3><small>by position in the ranking · Sale and managers separately</small></div>
   <table class="ktab ksp"><thead><tr><th>Group</th><th>Positions</th><th>Up to position</th><th></th></tr></thead><tbody>${(r.rankG||KDEF.rankG).map((g,i,a)=>`<tr><td>${ed?`<input class="kgn" data-krg="${i}" value="${esc(g[0])}" maxlength="8" style="width:80px" aria-label="Group name">`:kGd(g[0])}</td><td>${i?kNz(a[i-1][1])+1:1}–${g[1]}</td><td>${num(`rankG.${i}.1`,g[1],1,70)}</td><td>${ed?`<button class="kdel" data-ka="delrg" data-i="${i}" aria-label="Remove ${esc(g[0])}">×</button>`:''}</td></tr>`).join('')}</tbody></table>
   ${ed?'<div class="kadd"><button class="btn pri" data-ka="addrg">Add group</button></div>':''}<p class="kfoot">Equal scores share a position. Positions after the last group show —.</p></div>
  </div></section>
@@ -1435,6 +1449,7 @@ async function kImport(file){
  catch(e){toast('That CSV could not be read. Use the template columns.')}}
 
 // ---------- events ----------
+$('#kFt').onclick=()=>{const o=document.body.classList.toggle('kfo');$('#kFt').setAttribute('aria-expanded',o)};
 $('#kTabs').onclick=e=>{const b=e.target.closest('[data-kv]');if(!b)return;kView=b.dataset.kv;$('#kBody').scrollTop=0;kDraw()};
 $('#kOrgSeg').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;kOrg=b.dataset.o;kDraw()};
 const kPerSet=()=>{kUserPer=true;if(kFrom>kTo)[kFrom,kTo]=[kTo,kFrom];if(kCFrom>kCTo)[kCFrom,kCTo]=[kCTo,kCFrom];kPer=kTo;kDraw()};
@@ -2127,6 +2142,17 @@ body.full .hd{display:none}
 #instAll{width:auto;padding:0 12px;gap:6px;display:inline-flex;align-items:center;font-weight:800;font-size:13px}#instAll[hidden]{display:none}#instAll svg{width:18px;height:18px}
 @media (max-width:600px){#instAll span{display:none}#instAll{padding:0}}
 @media (max-width:600px){#instAll:not([hidden])~#fsAll{display:none}}
+
+.kft{display:none}
+@media (max-width:700px){
+ .kft{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font:700 14px "AP Honda Loop",Inter,sans-serif;color:var(--ink);margin-bottom:6px}
+ .kft b{transition:transform .15s}body.kfo .kft b{transform:rotate(180deg)}
+ body:not(.kfo) #kCtl{display:none!important}
+}
+@media (max-width:700px){
+ .kmain>.kch{flex-wrap:wrap;gap:8px}.kmain>.kch h3{width:100%}
+ .kmain>.kch .kseg{flex:1 1 100%;min-width:0}.kmain>.kch .kseg button{flex:1;white-space:nowrap;padding:0 8px;font-size:12.5px}
+}
 </style>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
