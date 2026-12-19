@@ -94,8 +94,8 @@ td.krk.m3,span.krk.m3{background:radial-gradient(circle,#8a909a 13px,transparent
 .kcol-bar{width:22%}
 .ksc{font:800 18px "AP Honda Loop","Saira",sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.ksc.s{font-size:16px}
 .kgd{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;font:800 15px "AP Honda Loop","Saira",sans-serif}
-.kmini{display:flex;gap:3px;align-items:flex-end;height:26px}
-.kmini i{width:8px;height:100%;background:light-dark(#eceef1,#262a31);border-radius:3px;position:relative;overflow:hidden}
+.kmini{display:flex;gap:3px;align-items:flex-end;height:34px}
+.kmini i{width:25px;height:100%;background:light-dark(#eceef1,#262a31);border-radius:3px;position:relative;overflow:hidden}
 .kmini b{position:absolute;left:0;right:0;bottom:0;background:var(--c);border-radius:3px}
 .kdot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:4px}
 .kempty{text-align:center;color:var(--mute);padding:20px}
@@ -231,6 +231,11 @@ body.knodw .krow:hover{background:none}
 .kbd .kgh2 .kdot,.kgh3 .kdot{margin-right:7px}
 .kbd .kqr td:first-child{padding-left:22px}
 .kgh3{font-weight:800;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 4px;color:var(--ink)}
+
+.kmini em{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.kmini em.na{color:var(--mute)}
+
+.kminih{display:flex;gap:3px}.kminih span{width:25px;text-align:center;font-size:9.5px;font-weight:800;color:var(--c);letter-spacing:0}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1142,7 +1147,7 @@ const kBar=(v,max=120)=>`<div class="kbar"><i style="width:${v==null?0:Math.max(
 const kGd=g=>`<span class="kgd" style="--g:${kGC[g]||'#999'}">${g}</span>`;
 const kPh=(pid,c='kph')=>pid&&PH[pid]?`<img class="${c}" alt="" src="data:image/jpeg;base64,${PH[pid]}">`:`<span class="${c} kph0">${pid?esc((P[pid]?.nk||'?')[0]):'–'}</span>`;
 const kTags=pid=>kLooks(pid).map(l=>`<span class="ktag ${l.team}">${KTEAM[l.team]} · ${KROLEN[l.role]}</span>`).join('');
-function kMini(s){return`<div class="kmini">${KGRP.map(g=>{const a=kAvg(KQ.filter(q=>q.grp===g).map(q=>s.k.res[q.k].ach).filter(v=>v!=null));return`<i title="${esc(g)} ${a==null?'—':Math.round(a*100)+'%'}" style="--c:${KGC[g]}"><b style="height:${a==null?0:Math.min(100,a/1.2*100)}%"></b></i>`}).join('')}</div>`}
+function kMini(s){return`<div class="kmini">${KGRP.map(g=>{const a=kAvg(KQ.filter(q=>q.grp===g).map(q=>s.k.res[q.k].ach).filter(v=>v!=null));return`<i title="${esc(g)} ${a==null?'—':Math.round(a*100)+'%'}" style="--c:${KGC[g]}"><b style="height:${a==null?0:Math.min(100,a/1.2*100)}%"></b><em class="${a==null?'na':''}">${a==null?'–':Math.round(a*100)}</em></i>`}).join('')}</div>`}
 const kFmt=o=>o.a==null?'—':o.f==='%'?kP(o.a):o.f==='pt'?(o.a>=0?'+':'')+o.a.toFixed(1)+' pt':kN(o.a);
 const kFmtT=o=>o.f==='pt'?'Matrix':o.t==null?'—':o.f==='%'?kP(o.t):kN(o.t);
 
@@ -1192,7 +1197,7 @@ function kBoard(C,trs){
  const look=['moo','mha'].map(t=>{const ids=new Set(lookSlots(tree(t,kOrg)).map(x=>x.slot.pid).filter(Boolean));const v=trs.filter(s=>ids.has(s.u.pid)).map(s=>s.total).filter(x=>x!=null);return{t,n:ids.size,a:kAvg(v),c:v.length}});
  return hero+`<section class="kgrid">
  <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Salespeople</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
-  <div class="ktw"><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th>${KGRP.map(g=>`<i class="kdot" style="--c:${KGC[g]}" title="${esc(g)}"></i>`).join('')}</th><th class="kcol-bar">vs target</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
+  <div class="ktw"><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGRP.map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs target</th><th>Score</th><th>Grade</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
   <p class="kfoot">${KGRP.map(g=>`<span><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</span>`).join('')}</p></div>
  <div class="kside">
   <div class="kcard"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg achievement</small></div>${KGRP.map(g=>`<div class="kgh3"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</div>`+KQ.filter(q=>q.grp===g).map(q=>{const a=kA(q.k);return`<div class="kkh">${kIco(q.ic)}<div class="g"><b>${esc(kSub(q))}</b><small>weight ${KR().w[q.k]}</small>${kBar(a==null?null:a*100)}</div><span class="ksc s">${a==null?'—':Math.round(a*100)+'%'}</span></div>`}).join('')).join('')}</div>
