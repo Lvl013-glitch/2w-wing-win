@@ -287,6 +287,22 @@ body.knodw .krow:hover{background:none}
 .khow{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
 .kgw{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:700px){.kstp button{width:40px;min-height:40px}.kstp input{min-height:40px}}
+.kmini em.lo{color:var(--ink)}
+.kbk .g b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.kbk .g b small{font-weight:600;color:var(--mute);font-size:11.5px;margin-left:4px}
+.kbd td.num,.kbd th{white-space:nowrap}
+.kbd td:nth-child(4){font-weight:700}
+.ksub small{display:block;white-space:nowrap}
+.kgrid.kgfull{grid-template-columns:minmax(0,1fr)!important}
+.kgrid.kgfull>.kside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.kdt th.ksub,.kdt td{min-width:58px}
+.ktrd td:first-child,.ktrd th:first-child{position:sticky;left:0;z-index:2;background:var(--panel)}
+.ktrd tr.krow:hover td:first-child{background:inherit}
+.kfl select{min-height:38px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-family:inherit;font-size:14px;font-weight:600;background:var(--panel);color:var(--ink)}
+button[data-adm=rpin]{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:36px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+button[data-adm=rpin]:hover{border-color:#c8102e;color:#c8102e}
+select[data-role]{min-height:36px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font-family:inherit;font-size:13.5px;font-weight:600;background:var(--panel);color:var(--ink)}
+.pages button[data-page=own]{display:inline-flex;gap:6px;align-items:center}
+#admQ{min-width:280px}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1097,7 +1113,7 @@ let KAUTO=null;           // {months:[..], tr:{'TR 1':{recv:[..],sales:[..],hT:[
 const KSUM=['recv','sales','hT','mT','hAT','mAT','hFM','mFM','hMC','mMC','hPR','mPR','act'];
 const ymAdd=(ym,n)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
 const ymRange=(a,b)=>{if(!a||!b)return[];if(a>b)[a,b]=[b,a];const o=[];for(let x=a;x<=b&&o.length<120;x=ymAdd(x,1))o.push(x);return o};
-const ymName=ym=>{if(!ym)return'—';const [y,m]=ym.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'})};
+const kDT=d=>{d=new Date(d);const p=n=>String(n).padStart(2,'0');return p(d.getDate())+' '+KMON[d.getMonth()]+', '+p(d.getHours())+':'+p(d.getMinutes())};const KMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const ymName=ym=>{if(!ym)return'—';const [y,m]=ym.split('-');return KMON[+m-1]+' '+y};
 const rgName=(a,b)=>a===b?ymName(a):`${ymName(a)} – ${ymName(b)}`;
 let kFrom='',kTo='',kCFrom='',kCTo='',kUserPer=false;
 function kPerDefault(){const l=KAUTO?.last?.mT||KAUTO?.last?.sales||kPer;kFrom=kTo=l;kCFrom=kCTo=ymAdd(l,-12);kPer=kTo}
@@ -1247,7 +1263,7 @@ const kAr=(B,i)=>i===0?`below ${(B[0].hi*100).toFixed(1)}%`:i===B.length-1?`${(B
 const kPr=(a,b)=>`${(a*100).toFixed(1)}–${(b*100).toFixed(1)}%`;
 // 2W Wing Win campaign (Campaign system), counted while the period overlaps the campaign
 // share of the campaign passed by the snap date (targets for the whole campaign → target to date)
-const kCampTo=()=>{const s=KAUTO?.camp?.snap;if(!s)return'snap';const d=new Date(s.replace(' ','T'));return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const kCampTo=()=>{const s=KAUTO?.camp?.snap;if(!s)return'snap';const d=new Date(s.replace(' ','T'));return d.getDate()+' '+KMON[d.getMonth()]};
 function kCampPace(){const c=KAUTO?.camp;if(!c)return 1;const d0=new Date(c.from+'-01'),e=c.to.split('-'),d1=new Date(+e[0],+e[1],1),sn=c.snap?new Date(c.snap.replace(' ','T')):new Date();return Math.max(0,Math.min(1,(sn-d0)/(d1-d0)))}
 const kCampOn=()=>{const c=KAUTO?.camp;return!!c&&kFrom<=c.to&&kTo>=c.from};
 // keep the total at 100: the weights in `fixed` stay, every other KPI that is on is scaled to fill the rest
@@ -1286,13 +1302,13 @@ const kGC={S:'#cc0000',A:'#18191d',B:'#2f6fd6',C:'#e08a00',D:'#8a909a','—':'#b
 const KRGC=['#cc0000','#18191d','#2f6fd6','#e08a00','#6b7280','#0f7a3a','#9e0000','#b8860b'];
 const kRC=g=>{const i=(KR().rankG||KDEF.rankG).findIndex(x=>x[0]===g);return i<0?'#b5bac2':KRGC[i%KRGC.length]};
 function kRing(v,sz=64,g){const r=sz/2-5,c=2*Math.PI*r,mx=(kCalc0&&kCalc0.max)||kMaxPts()||100,f=v==null?0:Math.min(1,v/mx),col=g?kRC(g):'#cc0000';
- return`<svg class="kring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/><line x1="${sz/2+Math.cos(2*Math.PI*(100/120)-Math.PI/2)*(r-5)}" y1="${sz/2+Math.sin(2*Math.PI*(100/120)-Math.PI/2)*(r-5)}" x2="${sz/2+Math.cos(2*Math.PI*(100/120)-Math.PI/2)*(r+5)}" y2="${sz/2+Math.sin(2*Math.PI*(100/120)-Math.PI/2)*(r+5)}" stroke="var(--ink)" stroke-width="1.6" opacity=".55"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${sz*.27}" font-weight="800" fill="currentColor">${v==null?'—':Math.floor(v)}</text></svg>`}
+ return`<svg class="kring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${sz*.27}" font-weight="800" fill="currentColor">${v==null?'—':Math.round(f*100)+'%'}</text></svg>`}
 const kBarT=v=>kBar(v==null?null:v/((kCalc0&&kCalc0.max)||kMaxPts()||100)*100,100);
 const kBar=(v,max=120)=>`<div class="kbar"><i style="width:${v==null?0:Math.max(0,Math.min(100,v/max*100))}%"></i><em style="left:${100/max*100}%"></em></div>`;
 const kGd=g=>`<span class="kgd" style="--g:${kRC(g)}">${esc(g)}</span>`;
 const kPh=(pid,c='kph')=>pid&&PH[pid]?`<img class="${c}" alt="" src="data:image/jpeg;base64,${PH[pid]}">`:`<span class="${c} kph0">${pid?esc((P[pid]?.nk||'?')[0]):'–'}</span>`;
 const kTags=pid=>kLooks(pid).map(l=>`<span class="ktag ${l.team}">${KTEAM[l.team]} · ${KROLEN[l.role]}</span>`).join('');
-function kMini(s){return`<div class="kmini">${KGON().map(g=>{const qs=KQ.filter(q=>q.grp===g&&kOn(q)),gw=qs.reduce((x,q)=>x+kNz(KR().w[q.k]),0),hp=qs.some(q=>s.k.res[q.k].pts!=null),gp=qs.reduce((x,q)=>x+(s.k.res[q.k].pts||0),0),a=hp&&gw?gp/gw:null;return`<i title="${esc(g)} ${a==null?'—':gp.toFixed(1)+' of '+gw+' pts'}" style="--c:${KGC[g]}"><b style="height:${a==null?0:Math.min(100,a/1.2*100)}%"></b><em class="${a==null?'na':''}">${a==null?'–':gp.toFixed(gp>=10?0:1)}</em></i>`}).join('')}</div>`}
+function kMini(s){return`<div class="kmini">${KGON().map(g=>{const qs=KQ.filter(q=>q.grp===g&&kOn(q)),gw=qs.reduce((x,q)=>x+kNz(KR().w[q.k]),0),hp=qs.some(q=>s.k.res[q.k].pts!=null),gp=qs.reduce((x,q)=>x+(s.k.res[q.k].pts||0),0),a=hp&&gw?gp/gw:null;const hh=a==null?0:Math.min(100,a*100);return`<i title="${esc(g)} ${a==null?'—':gp.toFixed(1)+' of '+gw+' pts'}" style="--c:${KGC[g]}"><b style="height:${hh}%"></b><em class="${a==null?'na':hh<46?'lo':''}"${a!=null&&hh<46?` style="bottom:calc(${hh}% + 2px)"`:''}>${a==null?'–':gp.toFixed(gp>=10?0:1)}</em></i>`}).join('')}</div>`}
 const kFmt=o=>o.a==null?'—':o.f==='%'?kP(o.a):o.f==='idx'?o.a.toFixed(1)+'%':o.f==='pt'?(o.a>=0?'+':'')+o.a.toFixed(1)+' pt':kN(o.a);
 const kFmtT=o=>o.f==='pt'||o.f==='idx'?'Matrix':o.t==null?'—':o.f==='%'?kP(o.t):kN(o.t);
 
@@ -1307,7 +1323,7 @@ function kDraw(){
  const pl=[...ps].sort().reverse();[['#kF',kFrom],['#kT',kTo],['#kCF',kCFrom],['#kCT',kCTo]].forEach(([id,v])=>{$(id).innerHTML=pl.map(p=>`<option value="${p}"${p===v?' selected':''}>${ymName(p)}${kReal(p)?' ●':''}</option>`).join('')});
  {const n=ymRange(kFrom,kTo).length,ytd=kFrom===kTo.slice(0,4)+'-01'&&n>1;$$('#kAcc [data-acc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc==='ytd'?ytd:(+b.dataset.acc===n&&!(ytd&&![1,3,6,12].includes(n)))));const cly=kCFrom===ymAdd(kFrom,-12)&&kCTo===ymAdd(kTo,-12);$('#kLY').classList.toggle('on',cly)}
  {const ft=$('#kFtT');if(ft)ft.textContent=`${rgName(kFrom,kTo)} vs ${rgName(kCFrom,kCTo)}${kMcs?' · '+kMcs:''}${kBlk?' · '+kBlk:''}${kQ?' · “'+kQ+'”':''}`}
- const kst=$('#kSrc');if(kst)kst.innerHTML=KAUTO?`<b>Honda Control</b> · ${new Date(KAUTO.sourceTime||KAUTO.built).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · NP to ${ymName(KAUTO.last?.mT)} · DLS to ${ymName(KAUTO.last?.sales)}${KAUTO.camp?` · <b>Campaign</b> ${esc(KAUTO.camp.snap||'')}${KAUTO.camp.errors?` · <span style="color:#b00" title="Excel error cells (#N/A) in the Campaign file are counted as 0">⚠ ${KAUTO.camp.errors} #N/A cells</span>`:''}`:''}`:'<b>Key-in only</b> · no Honda Control file yet';
+ const kst=$('#kSrc');if(kst)kst.innerHTML=KAUTO?`<b>Honda Control</b> · ${kDT(KAUTO.sourceTime||KAUTO.built)} · NP to ${ymName(KAUTO.last?.mT)} · DLS to ${ymName(KAUTO.last?.sales)}${KAUTO.camp?` · <b>Campaign</b> ${esc(KAUTO.camp.snap||'')}${KAUTO.camp.errors?` · <span style="color:#b00" title="Excel error cells (#N/A) in the Campaign file are counted as 0">⚠ ${KAUTO.camp.errors} #N/A cells</span>`:''}`:''}`:'<b>Key-in only</b> · no Honda Control file yet';
  const kb=$('#kBlk');if(kBlk&&!C.L.some(u=>u.type==='BLK'&&u.key===kBlk&&(!kMcs||u.mcs===kMcs)))kBlk='';kb.innerHTML='<option value="">All BLK</option>'+C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)).map(u=>`<option${u.key===kBlk?' selected':''}>${esc(u.key)}</option>`).join('');
  const mc=$('#kMcs');mc.innerHTML='<option value="">All MCS</option>'+C.L.filter(u=>u.type==='MCS').map(u=>`<option${u.key===kMcs?' selected':''}>${esc(u.key)}</option>`).join('');
  const trs=C.L.filter(u=>u.type==='TR'&&kVis(u)).map(u=>C.S[u.key]);
@@ -1322,7 +1338,7 @@ function kDraw(){
 function kDetail(list){const G=KGON(),Q=g=>KQ.filter(q=>q.grp===g&&kOn(q));
  const cell=o=>{if(o.pts==null)return'<td class="kd0">—</td>';const a=o.ach??0,c=a>=.85?'kd3':a>=.55?'kd2':'kd1';return`<td class="${c}" title="${Math.round(a*100)}% of max">${o.pts.toFixed(1)}</td>`};
  return`<div class="ktw kdet"><table class="ktab kdt"><thead><tr><th rowspan="2" class="kst">#</th><th rowspan="2" class="kst2">Person</th>${G.map(g=>`<th colspan="${Q(g).length+1}" class="kgh" style="--c:${KGC[g]}">${esc(g)}</th>`).join('')}<th rowspan="2">Score</th><th rowspan="2">Group</th></tr>
- <tr>${G.map(g=>Q(g).map(q=>`<th class="ksub">${esc(kSub(q))}<small>max ${Math.round(kNz(KR().w[q.k])*10)/10}</small></th>`).join('')+'<th class="ksub kgsum">Σ</th>').join('')}</tr></thead>
+ <tr>${G.map(g=>Q(g).map(q=>`<th class="ksub">${esc(kSub(q)).replace(/ \+ /g,'\u00a0+ ')}<small>max ${Math.round(kNz(KR().w[q.k])*10)/10}</small></th>`).join('')+'<th class="ksub kgsum">Σ</th>').join('')}</tr></thead>
  <tbody>${list.map((s,i)=>`<tr class="krow" data-kk="${esc(s.u.key)}" tabindex="0"><td class="kst">${i+1}</td><td class="kst2"><div class="kwho">${kPh(s.u.pid)}<div><b>${esc(kWho(s.u.pid))}</b><small>${esc(s.u.label)}</small></div></div></td>${G.map(g=>Q(g).map(q=>cell(s.k.res[q.k])).join('')+`<td class="kgsum"><b>${(Q(g).reduce((a,q)=>a+(s.k.res[q.k].pts||0),0)).toFixed(1)}</b></td>`).join('')}<td class="ksc">${kF1(s.total)}</td><td>${kGd(s.grade)}</td></tr>`).join('')}</tbody></table></div>
  <p class="kfoot">Points per KPI (max in the header) · green = 85%+ of max · amber = 55–84% · red = below 55% · Σ = group total · Score includes the Look multiplier.</p>`}
 // ---- trend: one month at a time (vs the same month last year) for the last n months up to the period end ----
@@ -1369,14 +1385,14 @@ function kBoard(C,trs){
   <td class="ksc">${kF1(s.total)}</td><td>${kGd(s.grade)}</td></tr>`}).join('');
  const blks=C.L.filter(u=>u.type==='BLK'&&(!kMcs||u.mcs===kMcs)&&(!kBlk||u.key===kBlk)).map(u=>C.S[u.key]).sort((a,b)=>(b.total??-1)-(a.total??-1));
  const look=['moo','mha'].map(t=>{const ids=new Set(lookSlots(tree(t,kOrg)).map(x=>x.slot.pid).filter(Boolean));const v=trs.filter(s=>ids.has(s.u.pid)).map(s=>s.total).filter(x=>x!=null);return{t,n:ids.size,a:kAvg(v),c:v.length}});
- return hero+`<section class="kgrid">
+ return hero+`<section class="kgrid${kBoardV==='det'?' kgfull':''}">
  <div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Ranking</h3><div class="kseg" role="group" aria-label="View"><button data-kbv="sum" aria-pressed="${kBoardV==='sum'}">Summary</button><button data-kbv="det" aria-pressed="${kBoardV==='det'}">Detail</button></div><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole==='tr'}">Sale</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Sort"><button data-ks="score" aria-pressed="${kSort==='score'}">By score</button><button data-ks="name" aria-pressed="${kSort==='name'}">By territory</button></div></div>
   ${kBoardV==='det'?kDetail(list):''}<div class="ktw"${kBoardV==='det'?' hidden':''}><table class="ktab"><thead><tr><th>#</th><th>Person</th><th class="kcol-tag">Look team</th><th><div class="kminih">${KGON().map(g=>`<span style="--c:${KGC[g]}" title="${esc(g)}">${{'DLS vs THS':'DLS','NP vs DLS':'NP','Market Share':'MS','Share Growth':'GR','Activity':'ACT','Focus Model':'FM','Campaign':'CP','Dealer Pass':'DP'}[g]||g.slice(0,3)}</span>`).join('')}</div></th><th class="kcol-bar">vs max points</th><th>Score</th><th>Group</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="kempty">No territories.</td></tr>'}</tbody></table></div>
   <p class="kfoot">${KGON().map(g=>`<span><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</span>`).join('')}</p></div>
  <div class="kside">
   <div class="kcard khc"><div class="kch"><h3>${kIco('rule')} KPI health</h3><small>avg points / weight</small></div>${KGON().map(g=>{const qs=KQ.filter(q=>q.grp===g&&kOn(q)),pa=q=>kAvg(trs.map(s=>s.k.res[q.k].pts).filter(v=>v!=null)),ws=qs.reduce((x,q)=>x+kNz(KR().w[q.k]),0),ps=qs.map(q=>({q,p:pa(q),w:kNz(KR().w[q.k])})).filter(z=>z.p!=null),gp=ps.reduce((x,z)=>x+z.p,0),r=ps.length&&ws?gp/ws:null,lo=ps.filter(z=>z.w>0).sort((a,b)=>a.p/a.w-b.p/b.w)[0];
    return`<div class="khr" title="${esc(qs.map(q=>{const p=pa(q);return kSub(q)+': '+(p==null?'—':p.toFixed(1))+'/'+KR().w[q.k]}).join(' · '))}"><i class="kdot" style="--c:${KGC[g]}"></i><div class="g"><b>${esc(g)}</b>${lo&&qs.length>1&&lo.p/lo.w<.95?`<small>lowest · ${esc(kSub(lo.q))} ${lo.p.toFixed(1)}/${lo.w}</small>`:''}${kBar(r==null?null:r*100)}</div><span class="ksc s">${r==null?'—':gp.toFixed(1)}<small>/${Math.round(ws*10)/10}</small></span></div>`}).join('')}</div>
-  <div class="kcard"><div class="kch"><h3>${kIco('team')} Blocks</h3><small>team score</small></div>${blks.map((s,i)=>`<div class="kbk krow" data-kk="${esc(s.u.key)}" tabindex="0"><span class="krk ${i<3?'m'+(i+1):''}">${i+1}</span>${kPh(s.u.pid)}<div class="g"><b>${esc(s.u.label)} · ${esc(kWho(s.u.pid))}</b>${kBarT(s.total)}</div><span class="ksc s">${kF1(s.total)}</span>${kGd(s.grade)}</div>`).join('')}</div>
+  <div class="kcard"><div class="kch"><h3>${kIco('team')} Blocks</h3><small>team score</small></div>${blks.map((s,i)=>`<div class="kbk krow" data-kk="${esc(s.u.key)}" tabindex="0"><span class="krk ${i<3?'m'+(i+1):''}">${i+1}</span>${kPh(s.u.pid)}<div class="g"><b>${esc(kWho(s.u.pid))} <small>${esc(s.u.label)}</small></b>${kBarT(s.total)}</div><span class="ksc s">${kF1(s.total)}</span>${kGd(s.grade)}</div>`).join('')}</div>
   <div class="kcard"><div class="kch"><h3>${kIco('mult')} Look teams</h3><small>Sale avg</small></div>${look.map(l=>`<div class="klk"><span class="ktag ${l.t}">${KTEAM[l.t]}</span><span class="g">${l.n} members · ${l.c} scored</span><b class="ksc s">${kF1(l.a)}</b></div>`).join('')}</div>
  </div></section>`}
 function kTeam(C){
@@ -1423,7 +1439,7 @@ function kRules(){
   <div class="kfl"><label class="kchk"><span>Activities &amp; TikTok target</span><select data-kcf${dis}><option value="full"${r.campAct!=='date'?' selected':''}>Whole campaign</option><option value="date"${r.campAct==='date'?' selected':''}>To date (× time passed)</option></select></label></div></div>
  <div class="kcard kmsc"><div class="kch"><h3>${kIco('board')} Score steps</h3><small>${esc(rgName(kFrom,kTo))} · Sale level</small></div>
   <div class="kfl"><label>Steps per KPI${num('steps',r.steps,1,64)}</label><label>Market share matrix (share × growth)${num('mxN',r.mxN,1,64)}</label><label>First step starts at lowest ×%${num('loF',r.loF,1,64)}</label><label>Last step starts at highest ×%${num('hiF',r.hiF,1,64)}</label></div>
-  <p class="kfoot khow">How it works: the range from <b>lowest result × ${r.loF}%</b> up to <b>highest result × ${r.hiF}%</b> is cut into equal parts. A result at or above highest × ${r.hiF}% gets the top step; a result below the first cut gets step 1. Raise "highest ×%" → the top step is harder to reach. Lower "lowest ×%" → the steps get wider. Tap − or + to change a number.</p>
+  <p class="kfoot khow">How it works: the range from lowest result × ${r.loF}% up to highest result × ${r.hiF}% is cut into equal parts. A result at or above highest × ${r.hiF}% gets the top step; a result below the first cut gets step 1. Raise "highest ×%" → the top step is harder to reach. Lower "lowest ×%" → the steps get wider. Tap − or + to change a number.</p>
   <div class="kfl"><label class="kchk"><span>Show the steps of</span><select data-kstq>${KQ.filter(kOn).map(q=>`<option value="${q.k}"${q.k===kStepQ?' selected':''}>${esc(kQN(q))}</option>`).join('')}</select></label></div>
   ${(()=>{const C=kC0,q=KQ.find(z=>z.k===kStepQ)||KQ.find(kOn),L=C.lads?.TR?.[q.k],W=kWn(q.k),pv=v=>q.k.startsWith('sh')?kP(v):(v*100).toFixed(1)+'%';
    if(!L||(!L.b&&!(L.sh&&L.gr)))return'<p class="kfoot">No data for this KPI in this period.</p>';
@@ -1464,13 +1480,13 @@ function kExplain(q,o,s){const r=KR(),N=kNAT||{},pc=v=>v==null?'—':Math.round(
 function kDrawer(key){
  if(!kCanKey())return; // score breakdown: Admin and System owner only
  const C=kCalc0||kCompute(),s=C.S[key];if(!s)return;const isT=s.u.type==='TR';
- const rows=KGON().map(g=>`<tr class="kgh2"><td colspan="6"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</td></tr>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const o=s.k.res[q.k];return`<tr class="kqr" data-kq="${q.k}" tabindex="0" title="Tap for how it is worked out"><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kSub(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':o.mx?`${(o.ri??0)+1}·${(o.ci??0)+1}`:o.step!=null&&o.lad?`${o.step+1} / ${o.lad.b.length}`:'—'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr><tr class="kexp" data-kqx="${q.k}" hidden><td colspan="6">${kExplain(q,o,s)}</td></tr>`}).join('')).join('');
+ const rows=KGON().map(g=>`<tr class="kgh2"><td colspan="6"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</td></tr>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const o=s.k.res[q.k];return`<tr class="kqr" data-kq="${q.k}" tabindex="0" title="Tap for how it is worked out"><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kSub(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':o.mx?`S${(o.ri??0)+1} · G${(o.ci??0)+1}`:o.step!=null&&o.lad?`${o.step+1} / ${o.lad.b.length}`:'—'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr><tr class="kexp" data-kqx="${q.k}" hidden><td colspan="6">${kExplain(q,o,s)}</td></tr>`}).join('')).join('');
  const formula=`${isT?'':'Block totals · '}Points ${kF1(s.k.core)} of ${kF1(C.max)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
  const p=P[s.u.pid];
  $('#kDw').innerHTML=`<div class="kdwb" role="dialog" aria-modal="true" aria-label="Score breakdown"><button class="kclose" data-ka="close" aria-label="Close">×</button>
  <div class="kdh">${kPh(s.u.pid,'kph xl')}<div class="g"><small>${esc(s.u.label)}${s.u.blk&&isT?' · '+esc(s.u.blk):''} · ${esc(s.u.mcs||'All')} · ${esc(rgName(kFrom,kTo))} vs ${esc(rgName(kCFrom,kCTo))}${C.demo?' · sample':''}</small><b>${esc(kWho(s.u.pid))}</b><span>${p?esc(p.name)+' · '+esc(p.emp)+(p.phone?' · '+esc(p.phone):''):'Vacant position'}</span><div>${kTags(s.u.pid)}</div></div>${kRing(s.total,96)}${kGd(s.grade)}</div>
  <div class="kform">${formula}${s.mult.why?`<small>Multiplier from ${esc(s.mult.why)}</small>`:''}</div>
- <div class="ktw"><table class="ktab kbd"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th title="Which step the result falls in (Market share: share row · growth column)">Step</th><th>Max</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="ktw"><table class="ktab kbd"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th title="Which step the result falls in. Market share: S = share step, G = growth step">Step</th><th>Max</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
  ${isT?'':
  `<div class="kcard kin2"><div class="kch"><h3>${kIco('team')} Team</h3></div>${s.u.kids.map(k=>{const c=C.S[k];return`<div class="ktr krow" data-kk="${esc(k)}" tabindex="0"><span class="klb">${esc(k.replace('TR ',''))}</span>${kPh(c.u.pid)}<div class="g"><b>${esc(kWho(c.u.pid))}</b>${kBarT(c.total)}</div><span class="ksc s">${kF1(c.total)}</span>${kGd(c.grade)}</div>`}).join('')}</div>`}
  </div>`;
@@ -1583,6 +1599,7 @@ $('#rfAll').onclick=()=>{const b=$('#rfAll');b.classList.add('spin');try{session
   say('Install SALE CHART & KPI','In Chrome: menu ⋮ → "Cast, save and share" → "Install page as app…" (or the install icon at the right end of the address bar). In Edge: menu … → Apps → "Install this site as an app".');
  };
 })();
+;(function(){var q=document.getElementById('q');if(q){q.title=q.placeholder;q.placeholder='Find a person · name or ID'}})();
 // ================= Tracking page (System owner) =================
 let trkData=null,trkRange='7',trkUser='',trkQ='',trkTab='people';
 const tDur=s=>{s=Math.max(0,Math.round(+s||0));if(s<60)return s+' s';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} m`:`${m} min`};
@@ -2079,10 +2096,10 @@ function renderAdm(part){
  if(admData.loading)return '<div class="cp"><p class="ce">Loading sign-ins…</p></div>';
  if(admData.err)return `<div class="cp"><p class="ce">${esc(admData.err)}</p></div>`;
  const {log,snaps}=admData;const people=new Set(log.map(l=>String(l.name).toLowerCase())).size;
- return `<div class="cp adm"><div class="ctabs" style="justify-content:space-between;align-items:center"><div class="csn">${log.length} sign-ins · ${people} people · ${snaps.length} change snapshots</div><div style="display:flex;gap:6px"><button data-adm="reload" aria-pressed="false">Reload</button><button data-adm="csv" aria-pressed="false">Sign-in log (CSV)</button><button data-adm="csva" aria-pressed="false">Activity (CSV)</button></div></div>
+ return `<div class="cp adm"><div class="ctabs" style="justify-content:space-between;align-items:center"><div class="csn">${log.length} sign-ins · ${people} people · ${snaps.length} change snapshots</div><div style="display:flex;gap:6px">${typeof page!=='undefined'&&page==='own'?'':'<button data-adm="reload" aria-pressed="false">Reload</button>'}<button data-adm="csv" aria-pressed="false">Sign-in log (CSV)</button><button data-adm="csva" aria-pressed="false">Activity (CSV)</button></div></div>
  ${part==='log'?`<div class="otool"><input class="tsel" id="admQ" placeholder="Filter by name, page, action, IP" value="${esc(admQ)}" aria-label="Filter the change log"></div>`:usersSec()}
  <section class="cs"><div class="csh"><span class="pill red">Latest change by each person</span></div>${snaps.filter(s=>admHit(s.name,s.ip,s.page,s.device,s.os)).length?`<div class="sg">${snaps.filter(s=>admHit(s.name,s.ip,s.page,s.device,s.os)).map(s=>`<div class="sc"><img alt="Snapshot by ${esc(s.name)}" src="${esc(safeImg(s.img))}" data-adm="view" data-id="${esc(s.key)}"><div class="st"><b>${esc(s.name)}</b><span>IP ${esc(s.ip||'—')} · ${fmtT(s.at)}</span><span>${esc(s.page||'')} · ${esc(s.device||'')} ${esc(s.os||'')}</span><span>Changes: Sale ${+s.sum?.sale||0} · Moo ${+s.sum?.moo||0} · Mha ${+s.sum?.mha||0} · Jobs ${+s.sum?.jobs||0} · Positions ${+s.sum?.pos||0}</span></div><div class="sb2"><button data-adm="view" data-id="${esc(s.key)}">View</button><button data-adm="load" data-id="${esc(s.key)}">Load into New</button></div></div>`).join('')}</div>`:'<p class="ce">No changes saved yet. A snapshot is taken a few seconds after someone edits New.</p>'}</section>
- <section class="cs"><div class="csh"><span class="pill red">Activity · every change</span><span class="csn">${(admData.acts||[]).length} actions</span></div>${(admData.acts||[]).length?`<div class="lt"><div class="lh la"><span>Time</span><span>Name</span><span>Page</span><span>Action</span><span>IP address</span></div>${admData.acts.filter(a=>admHit(a.name,a.page,a.msg,a.ip)).slice(0,300).map(a=>`<div class="lr la"><span>${fmtT(a.at)}</span><b>${esc(a.name)}</b><span>${esc(a.page||'')}</span><span>${esc(a.msg||'')}</span><span>${esc(a.ip||'—')}</span></div>`).join('')}</div>`:'<p class="ce">No actions yet. Every move, add, delete, undo and save is listed here from now on.</p>'}</section>
+ <section class="cs"><div class="csh"><span class="pill red">Activity · every change</span><span class="csn">${(admData.acts||[]).length} action${(admData.acts||[]).length===1?'':'s'}</span></div>${(admData.acts||[]).length?`<div class="lt"><div class="lh la"><span>Time</span><span>Name</span><span>Page</span><span>Action</span><span>IP address</span></div>${admData.acts.filter(a=>admHit(a.name,a.page,a.msg,a.ip)).slice(0,300).map(a=>`<div class="lr la"><span>${fmtT(a.at)}</span><b>${esc(a.name)}</b><span>${esc(a.page||'')}</span><span>${esc(a.msg||'')}</span><span>${esc(a.ip||'—')}</span></div>`).join('')}</div>`:'<p class="ce">No actions yet. Every move, add, delete, undo and save is listed here from now on.</p>'}</section>
  <section class="cs"><div class="csh"><span class="pill red">Sign-in log</span></div><div class="lt"><div class="lh"><span>Name</span><span>IP address</span><span>Signed in</span><span>Last active</span><span>Device</span><span>Screen</span><span>Edits</span><span>Last page</span></div>${log.filter(l=>admHit(l.name,l.user,l.ip,l.device,l.os,l.browser,l.lastPage)).map(l=>`<div class="lr"><b>${esc(l.name)}</b><span>${esc(l.ip||'—')}</span><span>${fmtT(l.at)}</span><span>${fmtT(l.lastAt)}</span><span>${esc(l.device||'')} · ${esc(l.os||'')} · ${esc(l.browser||'')}</span><span>${esc(l.screen||'')}</span><span>${+l.edits||0}</span><span>${esc(l.lastPage||'')}</span></div>`).join('')||'<p class="ce">No sign-ins yet.</p>'}</div></section></div>`;
 }
 async function admChange(e){const s=e.target.closest('[data-role]');if(!s||(page!=='adm'&&page!=='own'))return;const u=s.dataset.role,r=s.value;
@@ -2206,6 +2223,28 @@ body.full .hd{display:none}
  .kmain>.kch{flex-wrap:wrap;gap:8px}.kmain>.kch h3{width:100%}
  .kmain>.kch .kseg{flex:1 1 100%;min-width:0}.kmain>.kch .kseg button{flex:1;white-space:nowrap;padding:0 8px;font-size:12.5px}
 }
+/* V28.3 phone: nav stacks cleanly (no second column, no stretched tabs) */
+@media (max-width:699px){
+ .nav{flex-wrap:nowrap!important;height:auto!important;max-height:none!important}
+ .nav>*{flex:none!important;max-width:100%}
+ .nav .pages,.nav .kptabs{width:100%;height:auto}
+ .pages button{min-height:40px!important;height:auto}
+}
+@media (max-width:699px){
+ h1{white-space:nowrap;font-size:17px!important}
+ .acts .btn{flex:1 1 0!important;min-width:0!important;padding:6px 4px!important}
+}
+@media (max-width:699px){
+ h1{font-size:15px!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .kpctl .zm2{flex:0 0 auto!important;margin-left:auto}.kpctl .zm2 button{min-width:44px}
+ .kwr .kimg,.kwr>img,.kwr>.kic{display:none!important}
+ .kstp button{width:32px!important;min-height:36px!important;font-size:20px}
+ .kstp input{width:46px!important;min-height:36px!important;font-size:14px!important}
+ .kwr .g b{font-size:13.5px}.kwr .g small{font-size:11.5px}
+ .kwgh b{white-space:nowrap}.kwgh .kgw{font-size:0}.kwgh .kgw .kstp{font-size:14px}
+ .ohead{flex-wrap:wrap;gap:6px}.ohead b{white-space:nowrap}
+}
+@media (max-width:699px){.kbd .kimg,.kbd .kic{display:none!important}.kdh small{white-space:normal}}
 </style>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
