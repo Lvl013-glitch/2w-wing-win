@@ -1198,7 +1198,7 @@ function kCalc(x,c){
  res.fmS={a:fS,t:tS,ach:ach(fS,tS),f:'%',raw:`${ml}: ${kN(fs)} of ${kN(x.sales)} DLS`};
  res.fmR={a:fR,t:tR,ach:ach(fR,tR),f:'%',raw:`${ml}: ${kN(fr)} of ${kN(x.hT)} NP`};
  for(const q of KQ){if(!q.sp)continue;const s=q.sp;
-  if(s.src==='camp'){const c=cp;if(!c||!c.owners){res[q.k]={a:null,ach:null,f:'%',raw:'No campaign data'};continue}const v=c.oPass||0,f=v/c.owners;res[q.k]={a:f,t:1,ach:Math.max(fl,Math.min(cap,f)),f:'%',raw:`${v} of ${c.owners} owners pass all 4 conditions · ${c.oPassFull||0} on the full campaign targets`}}
+  if(s.src==='camp'){const c=cp;if(!c||!c.owners){res[q.k]={a:null,ach:null,f:'%',raw:'No campaign data'};continue}const v=c.oPassFull||0,f=v/c.owners;res[q.k]={a:f,t:1,ach:Math.max(fl,Math.min(cap,f)),f:'%',zero:v===0,raw:`${v} of ${c.owners} owners pass all 4 conditions (full campaign targets, same as the Campaign system)${v===0?' · none pass = 0 points':''}`}}
   else{const n=x.sp?.[s.k],tg=kNz(s.tgt||1)*(x.n||1)*(x.nTR||1);res[q.k]=kHas(n)?{a:kNz(n),t:tg,ach:Math.max(fl,Math.min(cap,kNz(n)/tg)),f:'n',raw:`${kN(n)} done / target ${kN(tg)}`}:{a:null,ach:null,f:'n',raw:'Nothing keyed in'}}}
  // ladder value: actual ÷ target for ratio KPIs (share KPIs use share and growth)
  for(const q of KQ){const o=res[q.k];if(!o||o.mx)continue;o.v=o.a!=null&&o.t>0?o.a/o.t:o.a!=null&&o.t==null?o.a:null}
@@ -1219,7 +1219,7 @@ function kScore(list){const r=KR(),N=Math.max(1,Math.round(kNz(r.steps)||5)),M=M
   if(q.k.startsWith('sh'))LAD[q.k]={sh:kLad(os.map(o=>o.sv),M),gr:kLad(os.map(o=>o.gv),M)};else LAD[q.k]=kLad(os.map(o=>o.v),N)}
  for(const s of list){let core=0;for(const q of KQ){const o=s.k.res[q.k],W=kOn(q)?kNz(r.w[q.k]):0;o.w=W;o.off=!kOn(q);const L=LAD[q.k];o.lad=L;
    let f=null;if(o.mx){if(o.sv!=null&&o.gv!=null&&L.sh&&L.gr){o.ri=L.sh.flat?L.sh.b.length-1:kLadIdx(L.sh,o.sv);o.ci=L.gr.flat?L.gr.b.length-1:kLadIdx(L.gr,o.gv);f=kMxF(o.ri,L.sh.b.length,o.ci,L.gr.b.length)}}
-   else if(o.v!=null&&L){if(L.flat){o.step=L.mx>0?L.b.length-1:0;f=L.mx>0?1:0}else{o.step=kLadIdx(L,o.v);f=kPat(o.step,L.b.length)}}
+   else if(o.v!=null&&L){if(L.flat){o.step=L.mx>0?L.b.length-1:0;f=L.mx>0?1:0}else{o.step=kLadIdx(L,o.v);f=kPat(o.step,L.b.length)}if(o.zero){f=0}}
    o.ach=f;o.pts=W?(f==null?0:Math.round(W*f*100)/100):null;if(o.pts)core+=o.pts}
   s.k.core=Math.round(core*100)/100}
  return LAD}
@@ -1480,7 +1480,7 @@ function kExplain(q,o,s){const r=KR(),N=kNAT||{},pc=v=>v==null?'—':Math.round(
 function kDrawer(key){
  if(!kCanKey())return; // score breakdown: Admin and System owner only
  const C=kCalc0||kCompute(),s=C.S[key];if(!s)return;const isT=s.u.type==='TR';
- const rows=KGON().map(g=>`<tr class="kgh2"><td colspan="6"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</td></tr>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const o=s.k.res[q.k];return`<tr class="kqr" data-kq="${q.k}" tabindex="0" title="Tap for how it is worked out"><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kSub(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null?'—':o.mx?`S${(o.ri??0)+1} · G${(o.ci??0)+1}`:o.step!=null&&o.lad?`${o.step+1} / ${o.lad.b.length}`:'—'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr><tr class="kexp" data-kqx="${q.k}" hidden><td colspan="6">${kExplain(q,o,s)}</td></tr>`}).join('')).join('');
+ const rows=KGON().map(g=>`<tr class="kgh2"><td colspan="6"><i class="kdot" style="--c:${KGC[g]}"></i>${esc(g)}</td></tr>`+KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>{const o=s.k.res[q.k];return`<tr class="kqr" data-kq="${q.k}" tabindex="0" title="Tap for how it is worked out"><td><div class="kwho">${kIco(q.ic)}<div><b>${esc(kSub(q))}</b><small>${esc(o.raw||'')}</small></div></div></td><td class="num">${kFmt(o)}</td><td class="num kmu">${kFmtT(o)}</td><td class="num">${o.ach==null||o.zero?'—':o.mx?`S${(o.ri??0)+1} · G${(o.ci??0)+1}`:o.step!=null&&o.lad?`${o.step+1} / ${o.lad.b.length}`:'—'}</td><td class="num kmu">${o.w}</td><td class="num"><b>${o.pts==null?'—':o.pts.toFixed(1)}</b></td></tr><tr class="kexp" data-kqx="${q.k}" hidden><td colspan="6">${kExplain(q,o,s)}</td></tr>`}).join('')).join('');
  const formula=`${isT?'':'Block totals · '}Points ${kF1(s.k.core)} of ${kF1(C.max)}${s.mult.m>1?` × ${s.mult.m.toFixed(2)}`:''} = <b>${kF1(s.total)}</b>`;
  const p=P[s.u.pid];
  $('#kDw').innerHTML=`<div class="kdwb" role="dialog" aria-modal="true" aria-label="Score breakdown"><button class="kclose" data-ka="close" aria-label="Close">×</button>
