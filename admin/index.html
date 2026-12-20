@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;document.querySelectorAll(".inst").forEach(function(b){b.hidden=false})});</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"20 ธ.ค. 2569 เวลา 11:14 น.","built":"2026-12-20T04:48:08.064Z","name":"2W Wing Win"}</script>
+<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;document.querySelectorAll(".inst").forEach(function(b){b.hidden=false})});</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2W Wing Win"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="robots" content="noindex"><script>window.STATIC={"salt":"2w-wing-win|organizer","iter":1500000,"date":"20 ธ.ค. 2569 เวลา 11:14 น.","built":"2026-12-20T05:07:19.397Z","name":"2W Wing Win"}</script>
 <title>ระบบแจ้งแคมเปญดีลเลอร์</title>
 <link rel="preload" href="fonts/aphl-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/aphl-700.woff" as="font" type="font/woff" crossorigin>
@@ -489,7 +489,7 @@ tr.rk-wait td{background:#fbf6e9}
 .seg button{border:0;background:none;padding:8px 16px;font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer;min-height:38px}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 /* ---- organizer site outside Claude: PIN gate, tools, phone layout ---- */
-.s-tools{display:flex;gap:6px;align-items:center}
+.s-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;max-width:100%}
 .s-tools[hidden]{display:none}
 #gate{position:fixed;inset:0;z-index:30;background:var(--paper);display:grid;place-items:center;padding:20px;overflow:auto}
 #gate[hidden]{display:none}
@@ -526,6 +526,7 @@ body.locked .top,body.locked main{display:none}
     <a href="#special" data-v="special">Ranking Top-Up รายเดือน</a>
     <a href="#index" data-v="index">Index และ PIN</a>
     <a href="#kpi" data-v="kpi">KPI by TR / Block</a>
+    <a href="#follow" data-v="follow">ติดตาม & คาดการณ์</a>
     <a href="#history" data-v="history">ประวัติและเปรียบเทียบ</a>
     <a href="#data" data-v="data">นำเข้า / ส่งออก</a>
   </nav>
@@ -771,6 +772,7 @@ function skeleton() {
   const v = $("#view");
   if (S.view === "dashboard") v.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px">
+      <div id="fresh-dash"></div>
       <div class="tiles" id="tiles"></div>
       <details class="panel fold" data-fold="main"${foldOpen("main")}><summary><h2>สรุปเป้ารวมแคมเปญ</h2><span class="fold-sum" id="sum-main"></span><span class="fold-btn"></span></summary><div class="scroll"><table style="min-width:640px"><thead><tr><th>เงื่อนไข</th><th class="n">Target</th><th class="n">Result</th><th class="n">Diff</th><th class="n">% ของ Target</th><th style="width:28%">ความคืบหน้า</th></tr></thead><tbody id="totals" style="cursor:default"></tbody></table></div></details>
       ${MONTHS.map(m => `<details class="panel fold" data-fold="${m.k}"${foldOpen(m.k)}><summary><h2>สรุปแคมเปญ Top-Up เดือน${esc(m.label)}</h2><span class="fold-sum" id="sum-${m.k}"></span><span class="fold-btn"></span></summary><div id="tu-${m.k}"></div></details>`).join("")}
@@ -816,6 +818,27 @@ function skeleton() {
       </form>
       <p class="small muted">ยังไม่มี PIN หรือลืม PIN ติดต่อผู้ดูแลแคมเปญ</p>
     </section>`;
+  else if (S.view === "follow") v.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div id="fresh-follow"></div>
+      <section class="panel">
+        <h2>ติดตาม & คาดการณ์สิ้นเดือน</h2>
+        <p class="small muted" style="margin-bottom:10px">คาดการณ์จากอัตราขายเฉลี่ยตั้งแต่ต้นเดือนถึงเวลาของ Snap ล่าสุด (ยอดขาย ÷ สัดส่วนวันที่ผ่านไป) ใช้ Block, TR และจังหวัดของ Main Code เหมือนหน้า KPI</p>
+        <div class="bar">
+          <label>BLOCK<select id="k-zone"></select></label>
+          <label>TR<select id="k-tr"></select></label>
+          <label>PROVINCE<select id="k-prov"></select></label>
+          <label>MONTH<select id="k-month">${MONTHS.map(m => `<option value="${m.k}">${esc(m.label)}</option>`).join("")}</select></label>
+        </div>
+        <div class="tiles" id="f-tiles" style="margin-top:10px"></div>
+      </section>
+      <section class="panel"><div class="rowx" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Owner ที่ใกล้ถึงเป้าขายขั้นต่ำ Top-Up</h2><button class="btn mini" data-act="f-export" data-k="near">⤓ Excel</button></div>
+        <p class="small muted" id="f-near-note" style="margin-bottom:6px"></p><div class="scroll" id="f-near"></div></section>
+      <section class="panel"><div class="rowx" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Owner ที่ยังไม่ทำกิจกรรม</h2><button class="btn mini" data-act="f-export" data-k="act">⤓ Excel</button></div>
+        <p class="small muted" id="f-act-note" style="margin-bottom:6px"></p><div class="scroll" id="f-act"></div></section>
+      <section class="panel"><div class="rowx" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Owner ที่จด Scoopy+Lead125 ต่ำ</h2><span class="rowx" style="align-items:center;gap:8px"><label class="small">ต่ำกว่า<select id="f-mrate">${[10, 20, 30, 50].map(v => `<option value="${v}"${v === (S.fMr || 20) ? " selected" : ""}>${v}% ของเป้า</option>`).join("")}</select></label><button class="btn mini" data-act="f-export" data-k="model">⤓ Excel</button></span></div>
+        <p class="small muted" id="f-model-note" style="margin-bottom:6px"></p><div class="scroll" id="f-model"></div></section>
+    </div>`;
   else if (S.view === "kpi") v.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px">
       <section class="panel">
@@ -1007,10 +1030,12 @@ function renderData() {
   else if (S.view === "index") renderIndex();
   else if (S.view === "history") renderHistory();
   else if (S.view === "kpi") renderKpi();
+  else if (S.view === "follow") renderFollow();
   else if (S.view === "login" || S.view === "boot") return;
   else fillCfg();
 }
 function renderDash() {
+  renderFresh("#fresh-dash");
   const byOwner = S.level === "owner", unit = byOwner ? "Owner" : "ร้าน";
   const all = (byOwner ? owners() : list()).map(d => ({ d, s: score(d) })), n = all.length;
   $("#list-title").textContent = byOwner ? "ราย Owner" : "ราย Dealer Code";
@@ -1428,6 +1453,70 @@ function kDetail(G, tp, ti) {
         <td class="n gl">${nf(x.tg)}</td><td class="n">${nf(x.rs)}</td><td class="n ${dcl(x.rs - x.tg)}">${sgn(x.rs - x.tg)}</td><td class="n ${p >= 100 ? "dpos" : ""}">${kP(p)}</td><td class="n gl">${nf(x.ok)}</td><td class="n">${nf(r.n - x.ok)}</td><td class="n">${kP(r.n ? x.ok / r.n * 100 : 0)}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
 function kAll() { const T = kTopics(), os = kOwners(); return { T, os, Z: kGroup(os, T, "zone"), R: kGroup(os, T, "tr") }; }
+let FRESH = null;
+(async () => { try { const r = await fetch("fresh.json", { cache: "no-store" }); if (r.ok) { FRESH = await r.json(); if (S.ready) renderData(); } } catch {} })();
+const FRESH_L = { registered: "ยอดจดทะเบียน", modelReg: "จด Scoopy+Lead125", actDone: "กิจกรรม", clips: "คลิป TikTok", points: "สะสมแต้ม", m11Sales: "ขาย พ.ย.", m11Reg: "จดทะเบียน พ.ย.", m12Sales: "ขาย ธ.ค.", m12Reg: "จดทะเบียน ธ.ค.", regTarget: "รับรถ (เป้าจด 95%)" };
+const thDT = s => { const d = new Date(s); return d.toLocaleDateString("th-TH", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" }) + " " + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Bangkok" }); };
+function staleList() {
+  if (!FRESH || !FRESH.fields) return [];
+  const at = new Date(FRESH.asOf).getTime();
+  return Object.entries(FRESH.fields).filter(([k, f]) => FRESH_L[k] && f.rounds >= 3 && at - new Date(f.since).getTime() >= 2 * 864e5 && !(k === "m11Sales" || k === "m11Reg")).map(([k, f]) => ({ k, l: FRESH_L[k], since: f.since, rounds: f.rounds, days: Math.floor((at - new Date(f.since).getTime()) / 864e5) }));
+}
+function renderFresh(sel) {
+  const el = $(sel); if (!el) return;
+  const L = staleList();
+  if (!L.length) { el.innerHTML = ""; return; }
+  const groups = new Map(); L.forEach(x => { const g = x.since; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); });
+  el.innerHTML = `<div class="panel" style="border-left:5px solid #d97706;background:#fffbeb"><div style="font-weight:700;margin-bottom:4px">⚠️ ข้อมูลบางช่องในไฟล์ Snap ไม่อัปเดต</div>
+    ${[...groups].map(([since, xs]) => `<div class="small" style="margin:2px 0"><b>${xs.map(x => esc(x.l)).join(", ")}</b> — ตัวเลขไม่ขยับตั้งแต่ Snap ${esc(thDT(since))} (${nf(xs[0].rounds)} รอบ, ${nf(xs[0].days)} วัน)</div>`).join("")}
+    <div class="small muted" style="margin-top:4px">ผลที่เกี่ยวข้องอาจต่ำกว่าความจริง เช่น จำนวน Owner ที่ผ่าน Top-Up เดือนนี้ ควรตรวจสอบกับผู้จัดทำไฟล์ต้นทาง</div></div>`;
+}
+const mDays = k => k === "m11" ? 30 : 31;
+function mElapsed(k) {
+  const ts = (S.snaps || []).map(x => x.at).filter(Boolean).sort(), at = new Date(ts.length ? ts[ts.length - 1] : Date.now());
+  const start = new Date(k === "m11" ? "2026-11-01T00:00:00+07:00" : "2026-12-01T00:00:00+07:00").getTime(), len = mDays(k) * 864e5;
+  return Math.min(1, Math.max(0.01, (at.getTime() - start) / len));
+}
+function fData() {
+  const os = kOwners(), m = S.spM, f = mElapsed(m), left = Math.max(0, mDays(m) * (1 - f)), mo = MONTHS.find(x => x.k === m) || MONTHS[0];
+  const R = os.map(o => { const x = spScore(o, m), proj = f >= 1 ? x.sl : Math.round(x.sl / f); return { o, x, proj, gap: Math.max(0, x.min - x.sl), perDay: left > 0 ? Math.max(0, x.min - x.sl) / left : 0 }; });
+  const geo = r => [blk(r.o.zone), r.o.tr || "", r.o.code, r.o.name, sizeOf(r.o)];
+  const near = R.filter(r => r.x.t > 0 && !r.x.ok1 && r.proj >= r.x.min * 0.9).map(r => ({ ...r, st: r.proj >= r.x.min ? "คาดว่าผ่าน" : "ต้องเร่ง" })).sort((a, b) => (a.st === b.st ? 0 : a.st === "คาดว่าผ่าน" ? -1 : 1) || a.gap - b.gap);
+  const act = R.filter(r => (r.o.actTarget || 0) > 0 && !(r.o.actDone > 0)).sort((a, b) => cmpGeo(a.o, b.o));
+  const mr = S.fMr || 20, model = R.filter(r => (r.o.modelTarget || 0) > 0 && (r.o.modelReg || 0) / r.o.modelTarget * 100 < mr).sort((a, b) => (a.o.modelReg / a.o.modelTarget) - (b.o.modelReg / b.o.modelTarget));
+  const H = ["Block", "TR", "Main Code", "ชื่อร้าน", "ไซส์"];
+  return { os, R, f, left, mo, mr,
+    near: { rows: near, head: [...H, "เป้าขายขั้นต่ำ", "ขายแล้ว", "คาดการณ์สิ้นเดือน", "ยังขาด", "ต้องขายต่อวัน", "เป้าจด (95% ของขาย)", "จดแล้ว", "สถานะ"], row: r => [...geo(r), r.x.min, r.x.sl, r.proj, r.gap, Math.ceil(r.perDay), r.x.tn, r.x.rg, r.st] },
+    act: { rows: act, head: [...H, "เป้ากิจกรรม", "ทำแล้ว", "เป้าคลิป", "คลิปที่ส่ง"], row: r => [...geo(r), r.o.actTarget, r.o.actDone || 0, clipT(r.o), r.o.clips || 0] },
+    model: { rows: model, head: [...H, "เป้า Scoopy+Lead125", "จดแล้ว", "% ของเป้า", "ยังขาด"], row: r => [...geo(r), r.o.modelTarget, r.o.modelReg || 0, +((r.o.modelReg || 0) / r.o.modelTarget * 100).toFixed(1), Math.max(0, r.o.modelTarget - (r.o.modelReg || 0))] } };
+}
+function fTable(x, numFrom, fmt) {
+  if (!x.rows.length) return `<div class="empty">ไม่มีรายการตามตัวกรองนี้</div>`;
+  return `<table class="tight fitt"><thead><tr>${x.head.map((h, i) => `<th${i >= numFrom ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody style="cursor:default">${x.rows.map(r => `<tr>${x.row(r).map((v, i) => `<td${i >= numFrom ? ' class="n"' : ""}>${fmt ? fmt(v, i, r) : esc(typeof v === "number" ? nf(v) : v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function renderFollow() {
+  if (!$("#f-near")) return;
+  renderFresh("#fresh-follow");
+  $("#k-month").value = S.spM;
+  const d = fData(), stale = staleList(), regStale = stale.some(x => x.k === S.spM + "Reg");
+  const sl = d.R.reduce((a, r) => a + r.x.sl, 0), mn = d.R.reduce((a, r) => a + r.x.min, 0), pj = d.R.reduce((a, r) => a + r.proj, 0);
+  const okNow = d.R.filter(r => r.x.ok1).length, okProj = d.R.filter(r => r.x.t > 0 && r.proj >= r.x.min).length, both = d.R.filter(r => r.x.ok).length;
+  const pc = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "-";
+  const tile = (h, big, sub) => `<div class="tile"><span>${h}</span><b>${big}</b><em>${sub}</em></div>`;
+  $("#f-tiles").innerHTML = [
+    tile(`เวลาที่ผ่านไปของเดือน${esc(d.mo.short)}`, (d.f * 100).toFixed(1) + "%", d.f >= 1 ? "จบเดือนแล้ว" : `เหลืออีกประมาณ ${d.left.toFixed(1)} วัน`),
+    tile(`ขายแล้ว เทียบเป้าขายขั้นต่ำ`, pc(sl, mn), `${nf(sl)} / ${nf(mn)} คัน`),
+    tile(`คาดการณ์ขายสิ้นเดือน`, pc(pj, mn), `${nf(pj)} คัน ${pj >= mn ? "ถึงเป้าขั้นต่ำรวม" : "ยังไม่ถึงเป้าขั้นต่ำรวม"}`),
+    tile(`Owner ถึงเป้าขายขั้นต่ำ`, `${nf(okNow)} → ${nf(okProj)}`, `ตอนนี้ → คาดการณ์สิ้นเดือน (จาก ${nf(d.R.length)} Owner)`),
+    tile(`ผ่าน Top-Up ครบ 2 ข้อ ตอนนี้`, nf(both), regStale ? "⚠️ ยอดจดในไฟล์ไม่อัปเดต ตัวเลขนี้อาจต่ำกว่าจริง" : "ขาย ≥ ขั้นต่ำ และจด ≥ 95% ของขาย")].join("");
+  const stF = (v, i, r) => i === d.near.head.length - 1 ? `<span style="font-weight:600;color:${v === "คาดว่าผ่าน" ? "#047857" : "#b45309"}">${esc(v)}</span>` : esc(typeof v === "number" ? nf(v) : v);
+  $("#f-near-note").textContent = d.f >= 1 ? `เดือน${d.mo.short}จบแล้ว แสดง Owner ที่ขายได้ 90–99% ของเป้าขั้นต่ำ` : `Owner ที่ยังไม่ถึงเป้าขายขั้นต่ำ แต่คาดการณ์สิ้นเดือนได้ ≥ 90% ของเป้า · "คาดว่าผ่าน" = ถ้าขายต่อด้วยอัตราเดิมจะถึงเป้า · "ต้องเร่ง" = ต้องขายเพิ่มจากอัตราเดิม · ${nf(d.near.rows.length)} Owner` + (regStale ? " · ยอดจดในไฟล์ไม่อัปเดต" : "");
+  $("#f-near").innerHTML = fTable(d.near, 5, stF);
+  $("#f-act-note").textContent = `Owner ที่มีเป้ากิจกรรมแต่ยังไม่ได้ทำเลย ${nf(d.act.rows.length)} Owner` + (stale.some(x => x.k === "actDone") ? " · ⚠️ ข้อมูลกิจกรรมในไฟล์ไม่อัปเดต" : "");
+  $("#f-act").innerHTML = fTable(d.act, 5);
+  $("#f-model-note").textContent = `Owner ที่จด Scoopy+Lead125 ต่ำกว่า ${d.mr}% ของเป้า ${nf(d.model.rows.length)} Owner เรียงจาก % น้อยไปมาก` + (stale.some(x => x.k === "modelReg") ? " · ⚠️ ข้อมูลนี้ในไฟล์ไม่อัปเดต" : "");
+  $("#f-model").innerHTML = fTable(d.model, 5);
+}
 function renderKpi() {
   if (!$("#k-over-z")) return;
   const { T, os, Z, R } = kAll(), mo = MONTHS.find(x => x.k === S.spM) || MONTHS[0];
@@ -1765,7 +1854,7 @@ function route() {
   if (!S.ready) v = "boot";
   else if (!orgMode()) { v = S.session ? "shop" : "login"; if (S.session) S.shop = S.session; }
   else { const m = /^shop(?:-(\d{5}))?$/.exec(h);
-    if (m) { v = "shop"; if (m[1]) S.shop = m[1]; } else if (h === "data") v = "data"; else if (h === "special") v = "special"; else if (h === "index") v = "index"; else if (h === "history") v = "history"; else if (h === "kpi") v = "kpi"; }
+    if (m) { v = "shop"; if (m[1]) S.shop = m[1]; } else if (h === "data") v = "data"; else if (h === "special") v = "special"; else if (h === "index") v = "index"; else if (h === "history") v = "history"; else if (h === "kpi") v = "kpi"; else if (h === "follow") v = "follow"; }
   const key = v + (v === "shop" ? (orgMode() ? ":o" : ":d") : "");
   if (key !== S.vkey) { S.vkey = key; S.view = v; skeleton(); }
   else if (v === "shop" && $("#shop-code") && document.activeElement !== $("#shop-code")) $("#shop-code").value = S.shop;
@@ -1942,7 +2031,7 @@ const hardRefresh = async (b) => {
 };
 const dirLabel = () => { const b = $("#exp-dir"); if (!b) return; b.hidden = !canDir(); b.textContent = "📁 " + (expDir ? expDir.name : "เลือกโฟลเดอร์ Export"); };
 /* ask for the folder / its permission while the click still counts as a user action, before the slow export work starts */
-const EXP_ACTS = new Set(["bulk-img", "export", "export-pending", "h-export", "k-export", "pin-export", "save-img", "sp-export", "sp-img-all", "sp-img-size", "template"]);
+const EXP_ACTS = new Set(["bulk-img", "export", "export-pending", "h-export", "k-export", "f-export", "pin-export", "save-img", "sp-export", "sp-img-all", "sp-img-size", "template"]);
 let dirReady = null;
 async function prepDir() {
   if (!expDir) expDir = await dirGet();
@@ -2102,6 +2191,7 @@ document.addEventListener("click", async ev => {
   else if (act === "sp-img-all") rkSaveAll(b);
   else if (act === "imp-go") doImport();
   else if (act === "h-pick") { S.hTouched = true; S[b.dataset.as === "a" ? "hA" : "hB"] = b.dataset.id; renderHistory(); }
+  else if (act === "f-export") { const k = b.dataset.k, d = fData(); const x = d[k]; if (!x || !x.rows.length) return toast("ไม่มีรายการให้ส่งออก"); saveTable([x.head, ...x.rows.map(x.row)], ({ near: "ใกล้ถึงเป้าขาย Top-Up " + (MONTHS.find(m => m.k === S.spM) || MONTHS[0]).short, act: "ยังไม่ทำกิจกรรม", model: "Scoopy+Lead125 ต่ำกว่า " + d.mr + "%" })[k] + "-Update " + fileStamp(), true); }
   else if (act === "k-export") { const d = kAll(); if (!d.os.length) return toast("ยังไม่มีข้อมูลให้ส่งออก"); saveTable(kExport(d.T, d.Z, d.R), "kpi-tr-block"); }
   else if (act === "h-swap") { S.hTouched = true; [S.hA, S.hB] = [S.hB, S.hA]; renderHistory(); }
   else if (act === "h-export") { const d = S.hRes && hDiff(); if (!d || !d.changed.length) return toast("ยังไม่มีรายการที่ต่างกันให้ส่งออก"); saveTable(hTable(d, true), "compare"); }
@@ -2141,10 +2231,11 @@ document.addEventListener("change", async ev => {
   else if (t.id === "sh-st") { S.shSt = t.value; S.shopFirst = true; renderShop(); }
   else if (t.id === "sh-level") { S.shLevel = t.value; S.shopFirst = true; renderShop(); }
   else if (t.id === "sh-pick") { if (t.value) { S.shop = t.value; location.hash = "shop-" + S.shop; renderShop(); } }
-  else if (t.id === "k-zone") { S.kZone = t.value; S.kTr = ""; S.kProv = ""; renderKpi(); }
-  else if (t.id === "k-tr") { S.kTr = t.value; S.kProv = ""; renderKpi(); }
-  else if (t.id === "k-prov") { S.kProv = t.value; renderKpi(); }
-  else if (t.id === "k-month") { S.spM = t.value; renderKpi(); }
+  else if (t.id === "k-zone") { S.kZone = t.value; S.kTr = ""; S.kProv = ""; (S.view === "follow" ? renderFollow : renderKpi)(); }
+  else if (t.id === "k-tr") { S.kTr = t.value; S.kProv = ""; (S.view === "follow" ? renderFollow : renderKpi)(); }
+  else if (t.id === "k-prov") { S.kProv = t.value; (S.view === "follow" ? renderFollow : renderKpi)(); }
+  else if (t.id === "k-month") { S.spM = t.value; (S.view === "follow" ? renderFollow : renderKpi)(); }
+  else if (t.id === "f-mrate") { S.fMr = +t.value; renderFollow(); }
   else if (t.id === "k-topic") { S.kTopic = t.value; renderKpi(); }
   else if (t.id === "h-level") { S.hLevel = t.value; renderHistory(); }
   else if (t.id === "h-zone") { S.hZone = t.value; S.hTr = ""; S.hProv = ""; renderHistory(); }

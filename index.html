@@ -491,7 +491,7 @@ tr.rk-wait td{background:#fbf6e9}
 .seg button{border:0;background:none;padding:8px 16px;font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer;min-height:38px}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 /* ---- organizer site outside Claude: PIN gate, tools, phone layout ---- */
-.s-tools{display:flex;gap:6px;align-items:center}
+.s-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;max-width:100%}
 .s-tools[hidden]{display:none}
 #gate{position:fixed;inset:0;z-index:30;background:var(--paper);display:grid;place-items:center;padding:20px;overflow:auto}
 #gate[hidden]{display:none}
