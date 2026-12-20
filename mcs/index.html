@@ -277,6 +277,16 @@ body.knodw .krow:hover{background:none}
 .ktrd th,.ktrd td{text-align:center;white-space:nowrap}.ktrd td:first-child,.ktrd th:first-child{text-align:left}
 .ktrk{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:7px;background:var(--g);color:#fff;font-weight:800;font-size:12px}.ktrd td small{display:block;font-size:10.5px;color:var(--mute)}
 .kmv{font-weight:800}.kmv.up{color:#0f7a3a}.kmv.dn{color:#c00}.kspk{width:120px;height:36px}
+.kstp{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex:none}
+.kstp input{width:54px!important;border:0!important;border-radius:0!important;text-align:center!important;font-family:inherit;font-size:15px!important;font-weight:700;padding:0 2px;min-height:34px;-moz-appearance:textfield;background:transparent}
+.kstp input::-webkit-outer-spin-button,.kstp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.kstp button{width:34px;min-height:34px;border:0;background:#f3f4f6;font-family:inherit;font-size:22px;font-weight:700;line-height:1;color:#c8102e;padding:0;cursor:pointer;touch-action:manipulation;user-select:none}
+.kstp button:hover{background:#fde8eb}.kstp button:active{background:#f9c9d0}
+.kstp.ro{border-color:transparent;background:transparent}
+.kstp input.kflash{animation:kfl .5s}@keyframes kfl{from{background:#fff3c4}to{background:transparent}}
+.khow{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.kgw{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:700px){.kstp button{width:40px;min-height:40px}.kstp input{min-height:40px}}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1397,8 +1407,8 @@ function kRules(){
  const r=KR(),ed=kCanRules(),dis=ed?'':' disabled';const tw=KQ.filter(kOn).reduce((s,q)=>s+kNz(r.w[q.k]),0);
  const sw0=a=>Math.round(a.filter(kOn).reduce((s,q)=>s+kNz(r.w[q.k]),0)*10)/10;
  const tg=(attr,on,lab)=>`<label class="ktg" title="${lab}"><input type="checkbox" ${attr}${on?' checked':''}${dis} aria-label="${esc(lab)}"><i></i></label>`;
- const N=(kCalc0||kCompute()).nat||{};
- const num=(path,v,step=1,w)=>`<input type="number" step="${step}" data-kr2="${path}" value="${esc(v)}"${dis}${w?` style="width:${w}px"`:''}>`;
+ const kC0=kCompute(),N=kC0.nat||{};
+ const num=(path,v,step=1,w)=>{const [mn,mx]=kLim(path);const inp=`<input type="number" inputmode="decimal" step="${step}" min="${mn}" max="${mx}" data-kr2="${path}" value="${esc(v)}"${dis}>`;return ed?`<span class="kstp"><button type="button" data-kstp="-1" aria-label="Decrease">−</button>${inp}<button type="button" data-kstp="1" aria-label="Increase">+</button></span>`:`<span class="kstp ro">${inp}</span>`};
  return`${ed?'':`<div class="knote">${kIco('rule')}<div><b>View only.</b> Only the System owner changes the scoring rules.</div></div>`}
  <section class="kgrid2">
  <div class="kcard"><div class="kch"><h3>${kIco('rule')} Max points</h3><span class="kwt ok">Total ${Math.round(tw*10)/10} points</span></div>
@@ -1413,8 +1423,9 @@ function kRules(){
   <div class="kfl"><label class="kchk"><span>Activities &amp; TikTok target</span><select data-kcf${dis}><option value="full"${r.campAct!=='date'?' selected':''}>Whole campaign</option><option value="date"${r.campAct==='date'?' selected':''}>To date (× time passed)</option></select></label></div></div>
  <div class="kcard kmsc"><div class="kch"><h3>${kIco('board')} Score steps</h3><small>${esc(rgName(kFrom,kTo))} · Sale level</small></div>
   <div class="kfl"><label>Steps per KPI${num('steps',r.steps,1,64)}</label><label>Market share matrix (share × growth)${num('mxN',r.mxN,1,64)}</label><label>First step starts at lowest ×%${num('loF',r.loF,1,64)}</label><label>Last step starts at highest ×%${num('hiF',r.hiF,1,64)}</label></div>
+  <p class="kfoot khow">How it works: the lowest result × ${r.loF}% is where step 2 begins (below it = step 1). The highest result × ${r.hiF}% is where the top step begins. The steps in between are equal widths. Raise "lowest ×%" → harder to leave step 1. Lower "highest ×%" → easier to reach the top step. Tap − or + to change any number.</p>
   <div class="kfl"><label class="kchk"><span>Show the steps of</span><select data-kstq>${KQ.filter(kOn).map(q=>`<option value="${q.k}"${q.k===kStepQ?' selected':''}>${esc(kQN(q))}</option>`).join('')}</select></label></div>
-  ${(()=>{const C=kCalc0||kCompute(),q=KQ.find(z=>z.k===kStepQ)||KQ.find(kOn),L=C.lads?.TR?.[q.k],W=kWn(q.k),pv=v=>q.k.startsWith('sh')?kP(v):(v*100).toFixed(1)+'%';
+  ${(()=>{const C=kC0,q=KQ.find(z=>z.k===kStepQ)||KQ.find(kOn),L=C.lads?.TR?.[q.k],W=kWn(q.k),pv=v=>q.k.startsWith('sh')?kP(v):(v*100).toFixed(1)+'%';
    if(!L||(!L.b&&!(L.sh&&L.gr)))return'<p class="kfoot">No data for this KPI in this period.</p>';
    if(q.k.startsWith('sh')){const S=L.sh.b,G=L.gr.b;return`<div class="ktw"><table class="ktab kmt kstep"><thead><tr><th>Share ↓ · Growth →</th>${G.map((g,j)=>`<th>${j===0?'below '+(G[1]!=null?(G[1]*100).toFixed(1)+'%':''):j===G.length-1?(g*100).toFixed(1)+'% +':(g*100).toFixed(1)+'–'+(G[j+1]*100).toFixed(1)+'%'}</th>`).join('')}</tr></thead><tbody>${S.map((s,i)=>`<tr><td>${i===0?'below '+kP(S[1]):i===S.length-1?kP(s)+' +':kP(s)+'–'+kP(S[i+1])}</td>${G.map((g,j)=>`<td><b>${(W*kMxF(i,S.length,j,G.length)).toFixed(1)}</b></td>`).join('')}</tr>`).join('').split('').join('')}</tbody></table></div><p class="kfoot">Points out of ${W}. Share range this period ${kP(L.sh.mn)}–${kP(L.sh.mx)} · growth ${(L.gr.mn*100).toFixed(1)}–${(L.gr.mx*100).toFixed(1)}% (share now ÷ before).</p>`}
    const B=L.b;return`<div class="ktw"><table class="ktab kmt kstep kstepv"><thead><tr><th>Step</th><th>Actual ÷ target</th><th>Points (max ${W})</th></tr></thead><tbody>${B.map((b,i)=>`<tr><td>${i+1}</td><td>${i===0?'below '+pv(B[1]??b):i===B.length-1?pv(b)+' and above':pv(b)+'–'+pv(B[i+1])}</td><td><b>${(W*kPat(i,B.length)).toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div><p class="kfoot">This period: lowest ${pv(L.mn)} · highest ${pv(L.mx)}. The steps move with the data every period, like the 102KI campaign file.</p>`})()}
@@ -1503,7 +1514,9 @@ $('#kExp').onclick=kExport;$('#kRpt').onclick=kReport;
 $('#kRe').onclick=()=>{kLoad(true)};
 $('#kFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)kImport(f)};
 let kRuleT=null;
-function kOnClick(e){
+function kLim(p){if(p==='steps')return[2,8];if(p==='mxN')return[2,7];if(p==='loF')return[50,100];if(p==='hiF')return[80,120];if(p.startsWith('w.'))return[0,30];if(p.startsWith('g.'))return[0,60];if(p.startsWith('t.'))return[50,150];if(p==='actPerShop')return[0,20];return[0,9999]}
+function kStepBtn(b){const i=b.parentNode.querySelector('input');if(!i||i.disabled)return;const st=+i.step||1,mn=+i.min,mx=+i.max,d=+b.dataset.kstp;let v=Math.round(((+i.value||0)+d*st)/st)*st;v=Math.min(mx,Math.max(mn,+v.toFixed(2)));if(v===+i.value)return;i.value=v;i.classList.remove('kflash');void i.offsetWidth;i.classList.add('kflash');i.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(i._kc);i._kc=setTimeout(()=>i.isConnected&&i.dispatchEvent(new Event('change',{bubbles:true})),450)}
+function kOnClick(e){const sb=e.target.closest('[data-kstp]');if(sb){kStepBtn(sb);return}
  const v=e.target.closest('[data-kv]');if(v){kView=v.dataset.kv;kRefresh();return}
  const r=e.target.closest('[data-kr]');if(r){kRole=r.dataset.kr;kRefresh();return}
  const so=e.target.closest('[data-ks]');if(so){kSort=so.dataset.ks;kRefresh();return}
@@ -1535,7 +1548,7 @@ function kOnInput(e){
  if(i.dataset.krg!==undefined&&kCanRules()){KR().rankG[+i.dataset.krg][0]=i.value.trim()||'?';kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('group name '+i.value);kRefresh()},900);return}
  if(i.dataset.kgw||(i.dataset.kr2||'').startsWith('w.'))return; // weights apply on change
  if(i.dataset.kg&&kCanRules()){const [gi,f]=i.dataset.kg.split('.');const g=KR().groups[+gi];if(g){g[f]=f==='m'?i.value.split(/[,+\s]+/).map(kMK).filter(Boolean):i.value;kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('model group '+g.k+' changed');},900)}return}
- if(i.dataset.kr2&&kCanRules()){kSet(KR(),i.dataset.kr2,i.value===''?0:Number(i.value));if(i.dataset.kr2.startsWith('special.'))kSyncQ(KR().special);kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kRefresh()},900)}
+ if(i.dataset.kr2&&kCanRules()){let v=i.value===''?0:Number(i.value);if(i.max!==''&&v>+i.max)v=+i.max;if(i.min!==''&&v<+i.min&&i.value!=='')v=Math.max(+i.min,v);kSet(KR(),i.dataset.kr2,v);if(i.dataset.kr2.startsWith('special.'))kSyncQ(KR().special);kSave('rules');clearTimeout(kRuleT);kRuleT=setTimeout(()=>{kLog('rules changed: '+i.dataset.kr2+'='+i.value);kRefresh()},900)}
 }
 function kOnChange(e){const i=e.target;if(!kCanRules())return;const r=KR();
  if(i.dataset.kgw){const g=i.dataset.kgw.slice(2),T=Math.min(100,Math.max(0,kHalf(i.value))),ks=KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>q.k);kSpread(ks,T,r.w);kSave('rules');kLog('group weight '+g+'='+T);kRefresh();return}
