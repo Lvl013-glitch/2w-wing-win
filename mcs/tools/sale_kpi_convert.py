@@ -200,6 +200,15 @@ if CAMP:
     def rows(name):
         return {r[6]: r for r in cw[name].iter_rows(values_only=True) if isinstance(r[6], (int, float)) and r[4] is not None}
     RS, TG = rows('Result campaign by Code'), rows('Target campaign by Code')
+    # closed dealers (closed_dealers.txt next to this script): all their campaign figures count as 0
+    CLOSED = set()
+    cf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'closed_dealers.txt')
+    if os.path.exists(cf):
+        CLOSED = {int(l.split('#')[0]) for l in open(cf, encoding='utf-8') if l.split('#')[0].strip().isdigit()}
+    def zero(row, keep):
+        return tuple(v if i in keep else (0 if isinstance(v, (int, float)) or (isinstance(v, str) and v.startswith('#')) else v) for i, v in enumerate(row))
+    RS = {k: (zero(r, {2, 3, 4, 5, 6}) if k in CLOSED or r[2] in CLOSED else r) for k, r in RS.items()}
+    TG = {k: (zero(r, {2, 3, 4, 5, 6}) if k in CLOSED or r[2] in CLOSED else r) for k, r in TG.items()}
     # Excel error cells (#N/A, #VALUE! …) can arrive as large negative codes such as -2146826246 → treated as missing
     BAD = []
     def n(v):
@@ -220,7 +229,7 @@ if CAMP:
     for code, r in RS.items():
         g = TG.get(code)
         o = ct.setdefault('TR %g' % r[4], Z())
-        o['dealers'] += 1
+        o['dealers'] += 0 if (code in CLOSED or r[2] in CLOSED) else 1
         o['reg'] += n(r[10]); o['sl'] += n(r[11]); o['act'] += n(r[12]); o['clips'] += n(r[13])
         if g:
             o['regT'] += n(g[10]); o['slT'] += n(g[11]); o['actT'] += n(g[12]); o['clipT'] += n(g[13])
@@ -231,6 +240,7 @@ if CAMP:
     snap = '%d-%02d-%02d %s:%s' % (int(m[3]) + 1957, int(m[2]), int(m[1]), m[4], m[5]) if m else None
     # campaign pass per Owner (Owner sheets): all 4 conditions met = passes the campaign
     ORS = {r[2]: r for r in cw['Result campaign by Owner'].iter_rows(values_only=True) if isinstance(r[2], (int, float)) and r[4] is not None}
+    ORS = {k: r for k, r in ORS.items() if k not in CLOSED}  # closed owners are not counted
     OTG = {r[2]: r for r in cw['Target campaign by Owner'].iter_rows(values_only=True) if isinstance(r[2], (int, float)) and r[4] is not None}
     # campaign pass per Owner (Owner sheet): all 4 conditions met = passes the campaign
     for code, r in ORS.items():
@@ -247,7 +257,7 @@ if CAMP:
             o['oPass'] += 1
         if all(a >= b for a, b, _ in conds):
             o['oPassFull'] += 1
-    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'errors': len(BAD), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
+    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'errors': len(BAD), 'closed': sorted(CLOSED), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
 
 # keep TR 1–28 + 28.x only (BLK 1–6), drop all-zero arrays, round
 keep = {}

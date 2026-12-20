@@ -1,0 +1,3 @@
+# Dealer codes that are closed: every campaign figure is counted as 0 (one code per line, # = comment)
+31126
+58117
