@@ -317,6 +317,14 @@ select[data-role]{min-height:36px;border-radius:10px;border:1px solid var(--line
 .kstall summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .kstall tr.on td{background:#fff5f6}.kstall td{white-space:nowrap}.kstall .kown{color:#c8102e;font-weight:800}
 .btn.sm{min-height:28px;padding:2px 10px;font-size:12px}
+.kst3w{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin:8px 0}
+.kst3h{align-self:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--mute)}
+.kst3{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel);min-width:0}
+.kst3 small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kst3 b{font-size:18px;font-variant-numeric:tabular-nums}
+.kst3.th{background:#fff5f6;border-color:#f5c2c9}.kst3.th b{color:#c8102e}
+@media(max-width:699px){.kst3w{grid-template-columns:repeat(3,minmax(0,1fr))}.kst3h{grid-column:1/-1}.kst3 b{font-size:15px}}
+.kst3 em{display:block;font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -1310,7 +1318,8 @@ function kCompute(){
   LADS[ty]=kScore(us.map(u=>S[u.key]));
   for(const u of us){const s=S[u.key];s.base=s.k.core;s.total=s.base==null?null:Math.round(s.base*s.mult.m*100)/100}}
  kRankGroups(S,L);
- return kCalc0={U,L,S,demo,P1,P0,nat:kNAT,lads:LADS,max:kMaxPts()}}
+ let ALL=null;try{const trs=L.filter(v=>v.type==='TR').map(u=>u.key);ALL=kCalc(kAgg(trs.map(k=>X[k])),kAgg(trs.map(k=>CX[k])))}catch(_){}
+ return kCalc0={U,L,S,demo,P1,P0,nat:kNAT,lads:LADS,all:ALL,max:kMaxPts()}}
 
 // ---------- visual helpers ----------
 const kGC={S:'#cc0000',A:'#18191d',B:'#2f6fd6',C:'#e08a00',D:'#8a909a','—':'#b5bac2'};
@@ -1456,6 +1465,12 @@ function kRules(){
   ${(()=>{const sq=KQ.find(z=>z.k===kStepQ&&kOn(z))||KQ.find(kOn);if(!sq)return'';kStepQ=sq.k;const S=kSt(sq.k),sh=sq.k.startsWith('sh'),P='stepK.'+sq.k+'.';
    return`<div class="kfl"><label class="kchk"><span>KPI</span><select data-kstq>${KGON().map(g=>`<optgroup label="${esc(g)}">${KQ.filter(q=>q.grp===g&&kOn(q)).map(q=>`<option value="${q.k}"${q.k===sq.k?' selected':''}>${esc(kQN(q))}${kSt(q.k).own?' ●':''}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
    <div class="kstown"><span class="kpill ${S.own?'on':''}">${S.own?'Own steps for this KPI':'Uses the default steps'}</span>${S.own&&ed?`<button class="btn sm" data-ka="stepdef" data-k="${sq.k}">Use the default</button>`:''}</div>
+   ${(()=>{const L=kC0.lads?.TR?.[sq.k],A=kC0.all?.res?.[sq.k],pv=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1)+'%',tile=(l,v,c,w)=>`<div class="kst3 ${c||''}"><small>${l}</small><b>${v}</b>${w?`<em>${w}</em>`:''}</div>`;
+    if(!L)return'<p class="kfoot">No data for this KPI in this period.</p>';
+    const who=(f,hi)=>{const xs=Object.values(kC0.S).filter(s=>s.u.type==='TR');let best=null;for(const s of xs){const o=s.k.res[sq.k];const v=o?f(o):null;if(v==null)continue;if(!best||(hi?v>best.v:v<best.v))best={v,s}}return best?`${esc(best.s.u.key)} · ${esc(kWho(best.s.u.pid))}`:''};
+    if(sh)return`<div class="kst3w"><span class="kst3h">Share</span>${tile('Min',pv(L.sh?.mn),'',who(o=>o.sv,0))}${tile('Max',pv(L.sh?.mx),'',who(o=>o.sv,1))}${tile('All Thailand',pv(kC0.nat?.[{shT:'T',shA:'AT',shF:'FM',shM:'MC',shP:'PR'}[sq.k]]?.nat??A?.sv),'th')}</div><div class="kst3w"><span class="kst3h">Growth</span>${tile('Min',pv(L.gr?.mn),'',who(o=>o.gv,0))}${tile('Max',pv(L.gr?.mx),'',who(o=>o.gv,1))}${tile('All Thailand',pv(A?.gv),'th')}</div>`;
+    const af=A&&A.a!=null?(A.f==='n'?kN(A.a)+(A.t?' of '+kN(A.t):''):A.t!=null&&A.t!==1?pv(A.a)+' vs '+pv(A.t):''):'';
+    return`<div class="kst3w"><span class="kst3h">Actual ÷ target</span>${tile('Min',pv(L.mn),'',who(o=>o.v,0))}${tile('Max',pv(L.mx),'',who(o=>o.v,1))}${tile('All Thailand',pv(A?.v),'th',af)}</div>`})()}
    <div class="kfl"><label>${sh?'Matrix size (share × growth)':'Steps'}${num(P+'n',S.n,1,64)}</label><label>First step starts at lowest ×%${num(P+'lo',S.lo,1,64)}</label><label>Last step starts at highest ×%${num(P+'hi',S.hi,1,64)}</label></div>
    <p class="kfoot khow">How it works: the range from lowest result × ${S.lo}% up to highest result × ${S.hi}% is cut into ${S.n} equal steps. A result at or above highest × ${S.hi}% gets the top step; a result below the first cut gets step 1. Changes here apply to this KPI only.</p>`})()}
   ${(()=>{const C=kC0,q=KQ.find(z=>z.k===kStepQ)||KQ.find(kOn),L=C.lads?.TR?.[q.k],W=kWn(q.k),pv=v=>q.k.startsWith('sh')?kP(v):(v*100).toFixed(1)+'%';
