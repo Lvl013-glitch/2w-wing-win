@@ -200,7 +200,14 @@ if CAMP:
     def rows(name):
         return {r[6]: r for r in cw[name].iter_rows(values_only=True) if isinstance(r[6], (int, float)) and r[4] is not None}
     RS, TG = rows('Result campaign by Code'), rows('Target campaign by Code')
-    n = lambda v: v if isinstance(v, (int, float)) else 0
+    # Excel error cells (#N/A, #VALUE! …) can arrive as large negative codes such as -2146826246 → treated as missing
+    BAD = []
+    def n(v):
+        if isinstance(v, (int, float)) and v >= 0:
+            return v
+        if isinstance(v, (int, float)) or (isinstance(v, str) and v.startswith('#')):
+            BAD.append(v)
+        return 0
     import datetime as dt
     m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2})_(\d{2})(\d{2})', os.path.basename(CAMP))
     sd = dt.datetime(int(m[3]) + 1957, int(m[2]), int(m[1]), int(m[4]), int(m[5])) if m else dt.datetime.fromtimestamp(os.path.getmtime(CAMP))
@@ -240,7 +247,7 @@ if CAMP:
             o['oPass'] += 1
         if all(a >= b for a, b, _ in conds):
             o['oPassFull'] += 1
-    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
+    camp = {'file': os.path.basename(CAMP), 'snap': snap, 'pace': round(pace, 4), 'errors': len(BAD), 'from': '2026-11', 'to': '2027-03', 'tr': ct}
 
 # keep TR 1–28 + 28.x only (BLK 1–6), drop all-zero arrays, round
 keep = {}
