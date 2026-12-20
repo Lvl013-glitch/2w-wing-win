@@ -273,6 +273,10 @@ body.knodw .krow:hover{background:none}
 .kside .kch h3{font-size:15px}.kside .kch small{font-size:10.5px}
 @media (max-width:1180px){.kgrid{grid-template-columns:minmax(0,1fr)}}
 .kmsc .kchk{grid-column:1/-1;display:flex!important;flex-direction:row!important;gap:10px;align-items:center}.kmsc .kchk span{white-space:nowrap}.kmsc .kchk select{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:600 13.5px inherit}
+
+.ktrd th,.ktrd td{text-align:center;white-space:nowrap}.ktrd td:first-child,.ktrd th:first-child{text-align:left}
+.ktrk{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:7px;background:var(--g);color:#fff;font-weight:800;font-size:12px}.ktrd td small{display:block;font-size:10.5px;color:var(--mute)}
+.kmv{font-weight:800}.kmv.up{color:#0f7a3a}.kmv.dn{color:#c00}.kspk{width:120px;height:36px}
 </style>
 <style>
 /* ===== Tracking ===== */
@@ -380,6 +384,7 @@ h1{font:800 clamp(20px,2.2vw,28px)/1.05 "AP Honda Loop","Saira",sans-serif;margi
  </div>
 <div class="kptabs" id="kTabs" role="tablist" aria-label="KPI views">
    <button role="tab" data-kv="board" aria-selected="true"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/><path class="a" d="M3 20h18"/></svg>Scoreboard</button>
+   <button role="tab" data-kv="trend" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path class="a" d="M15 7h6v6"/></svg>Trend</button>
    <button role="tab" data-kv="team" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle class="a" cx="17" cy="9" r="2.6"/><path class="a" d="M16 14c3 0 5 2 5 5"/></svg>Team</button>
    <button role="tab" data-kv="key" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/><path class="a" d="M5.5 6.5h3"/></svg>Key-in</button>
    <button role="tab" hidden data-kv="rules" aria-selected="false"><svg class="kic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V14M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path class="a" d="M1 14h6M9 8h6M17 16h6"/></svg>Scoring rules</button>
@@ -440,6 +445,7 @@ body.dragging .view{overflow:hidden;touch-action:none}
    <span id="kSync" class="ksync"></span>
    <div class="zm2" data-zt="k" role="group" aria-label="Zoom"><button data-z="-" aria-label="Zoom out">−</button><button data-z="0" class="zv">100%</button><button data-z="+" aria-label="Zoom in">+</button></div>
    <button class="btn" id="kRe" title="Reload the shared KPI data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tx">Reload</span></button>
+   <button class="btn" id="kRpt" title="Printable report — choose Save as PDF"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M9.5 13h6M9.5 16.5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tx">Report PDF</span></button>
    <button class="btn dark" id="kExp"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tx">Scores CSV</span></button>
    <input type="file" id="kFile" accept=".csv,text/csv" hidden>
   </div>
@@ -987,7 +993,7 @@ const kQN=q=>q.grp+' · '+kSub(q);
 const kSubD=q=>q.g?'':q.d;
 const kIco=(k,c='')=>KIMG[k]?`<img class="kic kimg ${c}" alt="" src="data:image/webp;base64,${KIMG[k]}">`:`<svg class="kic ${c}" viewBox="0 0 24 24" aria-hidden="true">${KIC[k]||''}</svg>`;
 function kTabIcons(){const set=(sel,map)=>$$(sel).forEach(b=>{const k=map[b.dataset.kv||b.dataset.ot];const s=b.querySelector('svg.kic');if(k&&s&&KIMG[k])s.outerHTML=`<img class="kic kimg" alt="" src="data:image/webp;base64,${KIMG[k]}">`});
- set('#kTabs [data-kv]',{board:'board',team:'team',key:'key',rules:'rule'});set('#oTabs [data-ot]',{users:'team',track:'lead',rules:'rule',log:'backlog'})}
+ set('#kTabs [data-kv]',{board:'board',trend:'lead',team:'team',key:'key',rules:'rule'});set('#oTabs [data-ot]',{users:'team',track:'lead',rules:'rule',log:'backlog'})}
 const KROLE={'Exec. advisor':'adv','GM':'gm','Head':'head','Sales':'sales','Co-ordinate':'co'};
 const KROLEN={adv:'Exec Advisor',gm:'GM',head:'Head',sales:'Sales',co:'Co-ordinate'};
 const KTEAM={moo:'Look Moo',mha:'Look Mha'};
@@ -1016,7 +1022,7 @@ const KR=()=>KST.rules;
 const kD0=new Date();
 let kPer=`${kD0.getFullYear()}-${String(kD0.getMonth()+1).padStart(2,'0')}`,kView='board',kRole='tr',kMcs='',kOrg='cur',kLoaded=false,kLoading=false,kSync='This device',kT=null,kCalc0=null,kSort='score';
 const kDirty=new Set();
-let kBlk='',kQ='',kSegV='T',kBoardV='sum',kStepQ='sellout';
+let kBlk='',kQ='',kSegV='T',kBoardV='sum',kStepQ='sellout',kTrN=6;
 const kVis=u=>(!kMcs||u.mcs===kMcs)&&(!kBlk||u.blk===kBlk)&&(!kQ||[u.key,kWho(u.pid),P[u.pid]?.name,P[u.pid]?.emp,P[u.pid]?.th].join(' ').toLowerCase().includes(kQ));
 // ---------- zoom for KPI and System owner pages ----------
 const ZM={k:1,o:1};try{Object.assign(ZM,JSON.parse(localStorage.getItem('mcsZoom')||'{}'))}catch(_){}
@@ -1299,7 +1305,7 @@ function kDraw(){
  $('#kpis').innerHTML=''; // the hero cards below already show these
  const B=$('#kBody');const st=B.scrollTop;
  B.innerHTML=(C.demo&&kView!=='rules'?`<div class="knote">${kIco('star')}<div><b>Sample figures · ${esc(rgName(kFrom,kTo))}</b> · no Honda Control data or key-in for this period · pick a period with ● or open <button class="klink" data-kv="key">Key-in</button></div></div>`:'')+
-  (kView==='board'?kBoard(C,trs):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
+  (kView==='board'?kBoard(C,trs):kView==='trend'?kTrend(C):kView==='team'?kTeam(C):kView==='key'?kKey(C):kRules());
  B.scrollTop=st;kStatus();zApply('k');document.body.classList.toggle('knodw',!kCanKey());
 }
 // detail board: points per KPI for every person
@@ -1309,6 +1315,27 @@ function kDetail(list){const G=KGON(),Q=g=>KQ.filter(q=>q.grp===g&&kOn(q));
  <tr>${G.map(g=>Q(g).map(q=>`<th class="ksub">${esc(kSub(q))}<small>max ${Math.round(kNz(KR().w[q.k])*10)/10}</small></th>`).join('')+'<th class="ksub kgsum">Σ</th>').join('')}</tr></thead>
  <tbody>${list.map((s,i)=>`<tr class="krow" data-kk="${esc(s.u.key)}" tabindex="0"><td class="kst">${i+1}</td><td class="kst2"><div class="kwho">${kPh(s.u.pid)}<div><b>${esc(kWho(s.u.pid))}</b><small>${esc(s.u.label)}</small></div></div></td>${G.map(g=>Q(g).map(q=>cell(s.k.res[q.k])).join('')+`<td class="kgsum"><b>${(Q(g).reduce((a,q)=>a+(s.k.res[q.k].pts||0),0)).toFixed(1)}</b></td>`).join('')}<td class="ksc">${kF1(s.total)}</td><td>${kGd(s.grade)}</td></tr>`).join('')}</tbody></table></div>
  <p class="kfoot">Points per KPI (max in the header) · green = 85%+ of max · amber = 55–84% · red = below 55% · Σ = group total · Score includes the Look multiplier.</p>`}
+// ---- trend: one month at a time (vs the same month last year) for the last n months up to the period end ----
+function kHist(n){const sv={f:kFrom,t:kTo,cf:kCFrom,ct:kCTo},end=kTo,ms=[];for(let i=n-1;i>=0;i--)ms.push(ymAdd(end,-i));const out={ms,by:{}};
+ try{for(const m of ms){kFrom=kTo=m;kCFrom=kCTo=ymAdd(m,-12);const C=kCompute();if(C.demo){out.by[m]=null;continue}const o={};for(const k in C.S){const s=C.S[k];o[k]={t:s.total,r:s.rank,g:s.grade}}out.by[m]=o}}
+ finally{kFrom=sv.f;kTo=sv.t;kCFrom=sv.cf;kCTo=sv.ct;kCompute()}return out}
+function kTrend(C){const H=kHist(kTrN),ty=kRole==='mgr'?'BLK':'TR',last=H.ms[H.ms.length-1],prev=H.ms[H.ms.length-2];
+ const us=C.L.filter(u=>u.type===ty&&kVis(u)).sort((a,b)=>((H.by[last]?.[a.key]?.r)??999)-((H.by[last]?.[b.key]?.r)??999));
+ const spark=k=>{const v=H.ms.map(m=>H.by[m]?.[k]?.r??null),mx=Math.max(35,...v.filter(x=>x!=null)),pts=v.map((r,i)=>r==null?null:[6+i*(108/(v.length-1||1)),4+(r-1)/(mx-1||1)*28]).filter(Boolean);return`<svg viewBox="0 0 120 36" class="kspk" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#cc0000" stroke-width="2"/>${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#cc0000"/>`:''}</svg>`};
+ return`<div class="kcard kmain"><div class="kch"><h3>${kIco('board')} Rank by month</h3><div class="kseg" role="group" aria-label="Who"><button data-kr="tr" aria-pressed="${kRole!=='mgr'}">Sale</button><button data-kr="mgr" aria-pressed="${kRole==='mgr'}">Managers</button></div><div class="kseg" role="group" aria-label="Months">${[3,6,12].map(n=>`<button data-ktn="${n}" aria-pressed="${kTrN===n}">${n} months</button>`).join('')}</div></div>
+ <div class="ktw"><table class="ktab ktrd"><thead><tr><th>Person</th>${H.ms.map(m=>`<th>${esc(ymName(m))}</th>`).join('')}<th>Move</th><th>Trend</th></tr></thead><tbody>${us.map(u=>{const a=H.by[last]?.[u.key]?.r,b=H.by[prev]?.[u.key]?.r,d=a!=null&&b!=null?b-a:null;
+  return`<tr class="krow" data-kk="${esc(u.key)}" tabindex="0"><td><div class="kwho">${kPh(u.pid)}<div><b>${esc(kWho(u.pid))}</b><small>${esc(u.label)}</small></div></div></td>${H.ms.map(m=>{const c=H.by[m]?.[u.key];return c&&c.r!=null?`<td><span class="ktrk" style="--g:${kRC(c.g)}">${c.r}</span><small>${kF1(c.t)}</small></td>`:'<td class="kd0">—</td>'}).join('')}<td class="kmv ${d>0?'up':d<0?'dn':''}">${d==null?'—':d>0?'▲ '+d:d<0?'▼ '+(-d):'='}</td><td>${spark(u.key)}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="kfoot">Each month is scored on its own (vs the same month last year) with the current rules · rank colour = group ranking · Move = change from the month before · Campaign KPIs count only in campaign months (Nov–Mar).</p></div>`}
+// ---- printable report (Save as PDF from the print dialog) ----
+function kReport(){const C=kCalc0||kCompute(),G=KGON(),row=(s,i)=>`<tr><td>${s.rank??i+1}</td><td><b>${esc(kWho(s.u.pid))}</b><br><small>${esc(s.u.label)}${s.u.blk?' · '+esc(s.u.blk):''}</small></td>${G.map(g=>`<td>${KQ.filter(q=>q.grp===g&&kOn(q)).reduce((a,q)=>a+(s.k.res[q.k].pts||0),0).toFixed(1)}</td>`).join('')}<td>${s.mult.m>1?'×'+s.mult.m.toFixed(2):''}</td><td><b>${kF1(s.total)}</b></td><td><b style="color:${kRC(s.grade)}">${esc(s.grade)}</b></td></tr>`;
+ const tb=ty=>{const xs=C.L.filter(u=>u.type===ty).map(u=>C.S[u.key]).filter(s=>s.total!=null).sort((a,b)=>b.total-a.total);return`<table><thead><tr><th>#</th><th>${ty==='TR'?'Sale':'Manager'}</th>${G.map(g=>`<th>${esc(g)}<br><small>max ${KQ.filter(q=>q.grp===g&&kOn(q)).reduce((a,q)=>a+kNz(KR().w[q.k]),0)}</small></th>`).join('')}<th>Look</th><th>Score</th><th>Group</th></tr></thead><tbody>${xs.map(row).join('')}</tbody></table>`};
+ const vals=C.L.filter(u=>u.type==='TR').map(u=>C.S[u.key].total).filter(v=>v!=null),avg=kAvg(vals);
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SALE CHART & KPI · ${esc(rgName(kFrom,kTo))}</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px/1.35 "AP Honda Loop",Arial,sans-serif;color:#18191d;margin:0}h1{font-size:18px;margin:0;color:#cc0000}h2{font-size:13px;margin:14px 0 6px;border-bottom:2px solid #cc0000;padding-bottom:3px}.meta{color:#555;margin:2px 0 8px}table{width:100%;border-collapse:collapse;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #ddd;padding:3px 5px;text-align:center}th{background:#f3f3f3;font-size:10px}td:nth-child(2){text-align:left}small{color:#666}.cards{display:flex;gap:10px}.cards div{border:1px solid #ddd;border-radius:6px;padding:6px 10px}.cards b{font-size:16px;display:block}</style></head><body>
+ <h1>SALE CHART &amp; KPI · Score report</h1><div class="meta">${esc(rgName(kFrom,kTo))} vs ${esc(rgName(kCFrom,kCTo))} · Org ${kOrg==='cur'?'Current':'New'} · printed ${new Date().toLocaleString('en-GB')}</div>
+ <div class="cards"><div>Sale average<b>${kF1(avg)} / ${kF1(C.max)}</b></div><div>Points available<b>${kF1(C.max)}</b></div><div>Group ranking<b>${(KR().rankG||KDEF.rankG).map((g,i,a)=>`${esc(g[0])} ${i?kNz(a[i-1][1])+1:1}–${g[1]}`).join(' · ')}</b></div></div>
+ <h2>Sale ranking</h2>${tb('TR')}<h2>Managers</h2>${tb('BLK')}<div class="meta" style="margin-top:8px">Score = sum of KPI points (each KPI up to its max) × Look multiplier. Data: ${esc($('#kSrc')?.textContent||'')}</div><\/body><\/html>`;
+ let f=document.getElementById('kRptF');if(f)f.remove();f=document.createElement('iframe');f.id='kRptF';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+ const d=f.contentDocument;d.open();d.write(html);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Could not open the print dialog')}},350);kLog('report printed '+rgName(kFrom,kTo))}
 function kBoard(C,trs){
  const vals=trs.map(s=>s.total).filter(v=>v!=null),avg=kAvg(vals);
  const top=trs.filter(s=>s.total!=null).sort((a,b)=>b.total-a.total);
@@ -1472,7 +1499,7 @@ $('#kPP').onclick=()=>{const n=ymRange(kFrom,kTo).length;kCTo=ymAdd(kFrom,-1);kC
 $('#kMcs').onchange=e=>{kMcs=e.target.value;kDraw()};
 $('#kBlk').onchange=e=>{kBlk=e.target.value;kDraw()};
 $('#kQ').oninput=e=>{kQ=e.target.value.trim().toLowerCase();kDraw()};
-$('#kExp').onclick=kExport;
+$('#kExp').onclick=kExport;$('#kRpt').onclick=kReport;
 $('#kRe').onclick=()=>{kLoad(true)};
 $('#kFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)kImport(f)};
 let kRuleT=null;
@@ -1482,6 +1509,7 @@ function kOnClick(e){
  const so=e.target.closest('[data-ks]');if(so){kSort=so.dataset.ks;kRefresh();return}
  const sg=e.target.closest('[data-kseg]');if(sg){kSegV=sg.dataset.kseg;kRefresh();return}
  const bv=e.target.closest('[data-kbv]');if(bv){kBoardV=bv.dataset.kbv;kRefresh();return}
+ const tn=e.target.closest('[data-ktn]');if(tn){kTrN=+tn.dataset.ktn;kRefresh();return}
  const a=e.target.closest('[data-ka]');if(a){const k=a.dataset.ka,R=KR();
   if(k==='tpl')kTpl();else if(k==='imp')$('#kFile').click();
   else if(k==='clr')modal('Clear '+kPerName(kPer)+'?','Every keyed-in figure for this month is emptied for everyone.',[{t:'Clear month',k:'pri',f:()=>{const d=KST.data[kPer]?.tr||{};for(const t in d){d[t]={};kDirty.add(`d-${kPer}|${t}`)}kSave(null);kLog('cleared '+kPer);kRefresh()}},{t:'Cancel'}]);
