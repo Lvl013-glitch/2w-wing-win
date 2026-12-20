@@ -221,22 +221,14 @@ if CAMP:
     m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2})_(\d{2})(\d{2})', os.path.basename(CAMP))
     sd = dt.datetime(int(m[3]) + 1957, int(m[2]), int(m[1]), int(m[4]), int(m[5])) if m else dt.datetime.fromtimestamp(os.path.getmtime(CAMP))
     pace = max(0, min(1, (sd - dt.datetime(2026, 11, 1)) / (dt.datetime(2027, 4, 1) - dt.datetime(2026, 11, 1))))
-    # results and targets per dealer code (by Code sheet) → summed into the TR where each dealer sits
-    # (an owner's codes can sit in different TRs; the code sheet splits the owner's figures by code, sums match the Owner sheet)
+    # dealers counted per code (by Code sheet); results and targets come from the Owner sheets, summed into each owner's TR
+    # (same basis as the Campaign system: targets are set per Owner)
     Z = lambda: {'dealers': 0, 'owners': 0, 'oPass': 0, 'oPassFull': 0, 'reg': 0, 'regT': 0, 'sl': 0, 'slT': 0,
                  'act': 0, 'actT': 0, 'clips': 0, 'clipT': 0, 'tu': {}}
     ct = {}
     for code, r in RS.items():
-        g = TG.get(code)
         o = ct.setdefault('TR %g' % r[4], Z())
         o['dealers'] += 0 if (code in CLOSED or r[2] in CLOSED) else 1
-        o['reg'] += n(r[10]); o['sl'] += n(r[11]); o['act'] += n(r[12]); o['clips'] += n(r[13])
-        if g:
-            o['regT'] += n(g[10]); o['slT'] += n(g[11]); o['actT'] += n(g[12]); o['clipT'] += n(g[13])
-            # Top-Up per month: DLS vs minimum DLS (110%), NP vs 95% of DLS
-            for ym, rs, rr, gs, gr in (('2026-11', 17, 18, 18, 21), ('2026-12', 20, 21, 24, 27)):
-                u = o['tu'].setdefault(ym, {'s': 0, 'sMin': 0, 'r': 0, 'rT': 0})
-                u['s'] += n(r[rs]); u['r'] += n(r[rr]); u['sMin'] += n(g[gs]); u['rT'] += n(g[gr])
     snap = '%d-%02d-%02d %s:%s' % (int(m[3]) + 1957, int(m[2]), int(m[1]), m[4], m[5]) if m else None
     # campaign pass per Owner (Owner sheets): all 4 conditions met = passes the campaign
     ORS = {r[2]: r for r in cw['Result campaign by Owner'].iter_rows(values_only=True) if isinstance(r[2], (int, float)) and r[4] is not None}
@@ -247,8 +239,14 @@ if CAMP:
         g = OTG.get(code)
         o = ct.setdefault('TR %g' % r[4], Z())
         o['owners'] += 1
+        o['reg'] += n(r[10]); o['sl'] += n(r[11]); o['act'] += n(r[12]); o['clips'] += n(r[13])
         if not g:
             continue
+        o['regT'] += n(g[9]); o['slT'] += n(g[10]); o['actT'] += n(g[11]); o['clipT'] += n(g[12])
+        # Top-Up per month (Owner sheets): DLS vs minimum DLS (110%), NP vs 95% of DLS
+        for ym, rs, rr, gs, gr in (('2026-11', 17, 18, 17, 20), ('2026-12', 20, 21, 23, 26)):
+            u = o['tu'].setdefault(ym, {'s': 0, 'sMin': 0, 'r': 0, 'rT': 0})
+            u['s'] += n(r[rs]); u['r'] += n(r[rr]); u['sMin'] += n(g[gs]); u['rT'] += n(g[gr])
         # owner cols · results 10 NP, 11 NP Scoopy+Lead125, 12 activities, 13 clips · targets 9, 10, 11, 12
         # NP target is 95% of THS to date; Scoopy+Lead125 vs whole-campaign target × time passed;
         # activities and clips vs the whole-campaign target (dealers request activities and send clips early)
@@ -287,5 +285,5 @@ if camp:
     data['camp'] = camp
 json.dump(data, open(OUT, 'w'), separators=(',', ':'))
 print(json.dumps({'months': [months[0], months[-1]], 'territories': len(keep), 'country_trs': len(trm), 'last': last,
-                  'campaign': camp and {'snap': camp['snap'], 'territories': len(camp['tr']), 'dealers': sum(o['dealers'] for o in camp['tr'].values()), 'owners': sum(o['owners'] for o in camp['tr'].values()), 'owners_pass': sum(o['oPass'] for o in camp['tr'].values())},
+                  'campaign': camp and {'snap': camp['snap'], 'territories': len(camp['tr']), 'dealers': sum(o['dealers'] for o in camp['tr'].values()), 'owners': sum(o['owners'] for o in camp['tr'].values()), 'owners_pass': sum(o['oPassFull'] for o in camp['tr'].values())},
                   'bytes': os.path.getsize(OUT)}))
