@@ -975,7 +975,6 @@ function skeleton() {
         </div>
       </section>
       <div class="tiles" id="rk-tiles"></div>
-      <section class="panel"><h2>สรุปผู้ได้รับรางวัล Top-Up แต่ละเดือน</h2><div id="rk-win"></div></section>
       <section class="panel"><h2>Ranking Top-Up แยกตามไซส์ (TOP 10)</h2><div id="rk-body"></div><div id="sp-exp"></div></section>
     </div>`;
   else v.innerHTML = `
@@ -1268,19 +1267,19 @@ const rkTable = (g, n, cols) => { const pf = rkPf; return `<table class="rkt"><c
     </tbody></table>`; };
 const RK_COLS_IMG = [56, 52, 48, 150, 70, 104, 0, 70, 64, 62, 92, 64, 70, 92, 60, 40, 54].map(w => w ? `<col style="width:${w}px">` : "<col>").join("");
 const RK_COLS = [40, 40, 36, 104, 50, 78, 0, 56, 52, 50, 76, 50, 56, 76, 48, 32, 44].map(w => w ? `<col style="width:${w}px">` : "<col>").join("");
-const RK_OPEN = new Set();
-function rkWinners() {
-  const el = $("#rk-win"); if (!el) return;
-  el.innerHTML = MONTHS.map(mo => {
-    const gs = spGroups(mo.k), has = gs.some(g => g.rows.some(r => r.x.sl)), win = gs.map(g => ({ size: g.size, rows: g.rows.filter(r => rkStat(r) === "reward") })).filter(g => g.rows.length), tot = win.reduce((a, g) => a + g.rows.length, 0);
-    const body = !has ? `<div class="empty">ยังไม่มียอดขายของเดือน${esc(mo.label)}ในระบบ</div>` : !tot ? `<div class="empty">เดือน${esc(mo.label)}ยังไม่มี Owner ที่ได้รับรางวัล</div>` :
-      `<div class="scroll"><table class="rkt" style="min-width:760px"><colgroup><col style="width:56px"><col style="width:48px"><col style="width:44px"><col style="width:44px"><col style="width:120px"><col style="width:62px"><col><col style="width:64px"><col style="width:64px"><col style="width:56px"></colgroup><thead><tr><th class="c">ไซส์</th><th class="c">อันดับ</th><th class="c">Block</th><th class="c">Tr</th><th>Province</th><th>Main</th><th>Owner</th><th class="n">ขาย</th><th class="n">จด<br>ทะเบียน</th><th class="n">Diff</th></tr></thead><tbody>` +
-      win.map(g => g.rows.map(({ o, x, rank }) => `<tr data-code="${esc(o.code)}" class="rk-reward"><td class="c">${esc(g.size)}</td><td class="c"><span class="rank">${rank}</span></td><td class="c num">${esc(blk(o.zone))}</td><td class="c num">${esc(o.tr || "")}</td><td class="cut" title="${esc(o.province)}">${esc(o.province)}</td><td class="num">${esc(o.code)}</td><td class="cut" title="${esc(o.name)}">${esc(shortCo(o.name))}</td><td class="n">${nf(x.sl)}</td><td class="n">${nf(x.rg)}</td><td class="n"><b>${sgn(x.diff)}</b></td></tr>`).join("")).join("") + `</tbody></table></div>`;
-    return `<h3 style="margin:10px 0 6px">เดือน${esc(mo.label)} · ได้รับรางวัล ${nf(tot)} ราย${win.length ? " (" + win.map(g => esc(g.size) + " " + g.rows.length).join(" · ") + ")" : ""}</h3>${body}`;
+const RK_WIN = new Set();
+/* one size: reward winners of each Top-Up month side by side, names only (no target/sales columns) */
+function rkWinSize(size) {
+  const cols = MONTHS.map(mo => {
+    const g = spGroups(mo.k).find(x => x.size === size), rows = g ? g.rows.filter(r => rkStat(r) === "reward") : [], has = g && g.rows.some(r => r.x.sl);
+    const body = !has ? `<div class="empty">ยังไม่มียอดขายของเดือน${esc(mo.label)}</div>` : !rows.length ? `<div class="empty">ยังไม่มี Owner ที่ได้รับรางวัล</div>` :
+      `<table class="rkt" style="min-width:0"><colgroup><col style="width:48px"><col style="width:44px"><col style="width:44px"><col style="width:110px"><col style="width:60px"><col></colgroup><thead><tr><th class="c">อันดับ</th><th class="c">Block</th><th class="c">Tr</th><th>Province</th><th>Main</th><th>Owner</th></tr></thead><tbody>` +
+      rows.map(({ o, rank }) => `<tr data-code="${esc(o.code)}" class="rk-reward"><td class="c"><span class="rank">${rank}</span></td><td class="c num">${esc(blk(o.zone))}</td><td class="c num">${esc(o.tr || "")}</td><td class="cut" title="${esc(o.province)}">${esc(o.province)}</td><td class="num">${esc(o.code)}</td><td class="cut" title="${esc(o.name)}">${esc(shortCo(o.name))}</td></tr>`).join("") + `</tbody></table>`;
+    return `<div style="flex:1 1 360px;min-width:0"><h4 style="margin:0 0 6px">${IC_TROPHY} ได้รับรางวัลเดือน${esc(mo.label)} · ${nf(rows.length)} ราย</h4>${body}</div>`;
   }).join("");
+  return `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${cols}</div>`;
 }
 function renderRanking() {
-  rkWinners();
   const m = S.spM, mo = MONTHS.find(x => x.k === m), groups = spGroups(m), all = groups.flatMap(g => g.rows), n = all.length;
   const sizes = groups.map(g => g.size); if (!sizes.includes(S.spSize)) S.spSize = "";
   $("#rk-size").innerHTML = `<option value="">ทุกไซส์</option>` + sizes.map(z => `<option${z === S.spSize ? " selected" : ""}>${esc(z)}</option>`).join("");
@@ -1296,8 +1295,8 @@ function renderRanking() {
   if (!n) { body.innerHTML = emptyHtml(); return; }
   if (!sum("sl")) { body.innerHTML = `<div class="empty">ยังไม่มียอดขายของเดือน${esc(mo.label)}ในระบบ จึงยังไม่จัดอันดับ</div>`; return; }
   body.innerHTML = groups.filter(g => !S.spSize || g.size === S.spSize).map(g => `
-    <div class="sz"><h3>ไซส์ ${esc(g.size)}</h3><button class="btn sz-exp" data-act="sp-img-size" data-size="${esc(g.size)}" title="บันทึกรูป TOP 15 ของไซส์ ${esc(g.size)} เดือน${esc(mo.label)}">⤓ รูป TOP 15 ไซส์ ${esc(g.size)}</button><button class="btn sz-exp" data-act="rk-more" data-size="${esc(g.size)}">${RK_OPEN.has(g.size) ? "ย่อกลับ TOP 10" : "ดูแบบรายละเอียด (ทุก Owner)"}</button><span class="small muted">แสดง ${RK_OPEN.has(g.size) ? "ครบทั้ง " + nf(g.rows.length) + " Owner" : Math.min(10, g.rows.length) + " อันดับแรกจาก " + nf(g.rows.length) + " Owner"} · ผ่านทั้งสองเงื่อนไข ${nf(g.okN)} ราย · ได้รับรางวัล ${nf(g.rows.filter(r => rkStat(r) === "reward").length)} ราย · รายชื่อสำรอง ${nf(g.rows.filter(r => rkStat(r) === "wait").length)} ราย</span></div>
-    <div class="scroll">${rkTable(g, RK_OPEN.has(g.size) ? g.rows.length : 10)}</div>`).join("") + `<p class="small muted" style="margin-top:10px">อันดับภายในไซส์: Owner ที่ผ่านทั้งสองเงื่อนไขอยู่บนสุด จากนั้นเรียง Diff (จดทะเบียนลบเป้าจด) มากไปน้อย ถ้า Diff เท่ากัน รายที่ยอดจดทะเบียนรวมมากกว่าอยู่เหนือกว่า · <span class="rkt-lg">${rkSym("reward")}</span> ได้รับรางวัล = 8 อันดับแรกของไซส์ที่ผ่านทั้งสองเงื่อนไข · <span class="rkt-lg">${rkSym("wait")}</span> รายชื่อสำรอง = รายอื่นที่อยู่ใน 10 อันดับแรก · ✓ ผ่าน · ✕ ไม่ผ่าน · ชี้ที่ชื่อเพื่อดูข้อความเต็ม · ไฟล์ส่งออกมีครบทุก Owner · กดที่แถวเพื่อเปิดหน้าแสดงผลของ Owner</p>`;
+    <div class="sz"><h3>ไซส์ ${esc(g.size)}</h3><button class="btn sz-exp" data-act="sp-img-size" data-size="${esc(g.size)}" title="บันทึกรูป TOP 15 ของไซส์ ${esc(g.size)} เดือน${esc(mo.label)}">⤓ รูป TOP 15 ไซส์ ${esc(g.size)}</button><button class="btn sz-exp${RK_WIN.has(g.size) ? " primary" : ""}" data-act="rk-win" data-size="${esc(g.size)}">${RK_WIN.has(g.size) ? "กลับไปดูแบบรายละเอียด" : "ดูผู้ได้รับรางวัล " + MONTHS.map(x => x.short).join(" / ")}</button><span class="small muted">แสดง ${Math.min(10, g.rows.length)} อันดับแรกจาก ${nf(g.rows.length)} Owner · ผ่านทั้งสองเงื่อนไข ${nf(g.okN)} ราย · ได้รับรางวัล ${nf(g.rows.filter(r => rkStat(r) === "reward").length)} ราย · รายชื่อสำรอง ${nf(g.rows.filter(r => rkStat(r) === "wait").length)} ราย</span></div>
+    ${RK_WIN.has(g.size) ? rkWinSize(g.size) : `<div class="scroll">${rkTable(g, 10)}</div>`}`).join("") + `<p class="small muted" style="margin-top:10px">อันดับภายในไซส์: Owner ที่ผ่านทั้งสองเงื่อนไขอยู่บนสุด จากนั้นเรียง Diff (จดทะเบียนลบเป้าจด) มากไปน้อย ถ้า Diff เท่ากัน รายที่ยอดจดทะเบียนรวมมากกว่าอยู่เหนือกว่า · <span class="rkt-lg">${rkSym("reward")}</span> ได้รับรางวัล = 8 อันดับแรกของไซส์ที่ผ่านทั้งสองเงื่อนไข · <span class="rkt-lg">${rkSym("wait")}</span> รายชื่อสำรอง = รายอื่นที่อยู่ใน 10 อันดับแรก · ✓ ผ่าน · ✕ ไม่ผ่าน · ชี้ที่ชื่อเพื่อดูข้อความเต็ม · ไฟล์ส่งออกมีครบทุก Owner · กดที่แถวเพื่อเปิดหน้าแสดงผลของ Owner</p>`;
 }
 /* Top-Up ranking picture: one size, TOP 15, saved as PNG */
 function rkImgHtml(g, mo) {
@@ -2203,7 +2202,7 @@ document.addEventListener("click", async ev => {
   else if (act === "sp-export-size") saveTable(spExport(b.dataset.size), `Dealer ${b.dataset.size}-Update ${fileStamp()}`, true);
   else if (act === "sp-img-size") rkSaveImg(b);
   else if (act === "sp-img-all") rkSaveAll(b);
-  else if (act === "rk-more") { const z = b.dataset.size; RK_OPEN.has(z) ? RK_OPEN.delete(z) : RK_OPEN.add(z); renderRanking(); }
+  else if (act === "rk-win") { const z = b.dataset.size; RK_WIN.has(z) ? RK_WIN.delete(z) : RK_WIN.add(z); renderRanking(); }
   else if (act === "imp-go") doImport();
   else if (act === "h-pick") { S.hTouched = true; S[b.dataset.as === "a" ? "hA" : "hB"] = b.dataset.id; renderHistory(); }
   else if (act === "f-export") { const k = b.dataset.k, d = fData(); const x = d[k]; if (!x || !x.rows.length) return toast("ไม่มีรายการให้ส่งออก"); saveTable([x.head, ...x.rows.map(x.row)], ({ near: "ใกล้ถึงเป้าขาย Top-Up " + (MONTHS.find(m => m.k === S.spM) || MONTHS[0]).short, act: "ยังไม่ทำกิจกรรม", model: "Scoopy+Lead125 ต่ำกว่า " + d.mr + "%" })[k] + "-Update " + fileStamp(), true); }
